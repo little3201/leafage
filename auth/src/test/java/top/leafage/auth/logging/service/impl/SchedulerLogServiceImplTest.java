@@ -15,7 +15,7 @@
  *
  */
 
-package top.leafage.auth.logging.controller.service.impl;
+package top.leafage.auth.logging.service.impl;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;

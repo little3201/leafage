@@ -15,7 +15,7 @@
  *
  */
 
-package top.leafage.auth.logging.controller.service.impl;
+package top.leafage.auth.logging.service.impl;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,10 +29,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.jdbc.core.JdbcAggregateTemplate;
 import org.springframework.data.relational.core.query.Query;
-import top.leafage.auth.logging.domain.AuditLog;
-import top.leafage.auth.logging.domain.vo.AuditLogVO;
-import top.leafage.auth.logging.repository.AuditLogRepository;
-import top.leafage.auth.logging.service.impl.AuditLogServiceImpl;
+import top.leafage.auth.logging.domain.AccessLog;
+import top.leafage.auth.logging.domain.vo.AccessLogVO;
+import top.leafage.auth.logging.repository.AccessLogRepository;
+import top.leafage.auth.logging.service.impl.AccessLogServiceImpl;
 
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -41,86 +41,91 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * audit log service test
+ * access log service test
  *
  * @author wq li
  **/
 @ExtendWith(MockitoExtension.class)
-class AuditLogServiceImplTest {
+class AccessLogServiceImplTest {
 
     @Mock
-    private AuditLogRepository auditLogRepository;
+    private AccessLogRepository accessLogRepository;
 
     @Mock
     private JdbcAggregateTemplate jdbcAggregateTemplate;
 
     @InjectMocks
-    private AuditLogServiceImpl auditLogService;
+    private AccessLogServiceImpl accessLogService;
 
-    private AuditLog entity;
+    private AccessLog entity;
 
     @BeforeEach
     void setUp() {
-        entity = new AuditLog();
-        entity.setAction("test");
-        entity.setResource("test");
-        entity.setOldValue("old");
-        entity.setNewValue("new");
-        entity.setStatusCode(200);
+        entity = new AccessLog();
+        entity.setUrl("test");
+        entity.setHttpMethod("test");
+        entity.setParams("test");
     }
 
     @Test
     void retrieve() {
-        Mockito.when(jdbcAggregateTemplate.findAll(ArgumentMatchers.any(Query.class), ArgumentMatchers.eq(AuditLog.class)))
+        Mockito.when(jdbcAggregateTemplate.findAll(ArgumentMatchers.any(Query.class), ArgumentMatchers.eq(AccessLog.class)))
                 .thenReturn(List.of(entity));
 
-        Mockito.when(jdbcAggregateTemplate.count(ArgumentMatchers.any(Query.class), ArgumentMatchers.eq(AuditLog.class)))
+        Mockito.when(jdbcAggregateTemplate.count(ArgumentMatchers.any(Query.class), ArgumentMatchers.eq(AccessLog.class)))
                 .thenReturn(1L);
 
-        Page<AuditLogVO> voPage = auditLogService.retrieve(0, 2, "id", true, "test");
+        Page<AccessLogVO> voPage = accessLogService.retrieve(0, 2, "id", true, "test");
         Assertions.assertEquals(1, voPage.getTotalElements());
         Assertions.assertEquals(1, voPage.getContent().size());
     }
 
     @Test
     void fetch() {
-        Mockito.when(auditLogRepository.findById(ArgumentMatchers.anyLong())).thenReturn(Optional.of(entity));
+        Mockito.when(accessLogRepository.findById(ArgumentMatchers.anyLong())).thenReturn(Optional.of(entity));
 
-        AuditLogVO vo = auditLogService.fetch(ArgumentMatchers.anyLong());
+        AccessLogVO vo = accessLogService.fetch(ArgumentMatchers.anyLong());
         Assertions.assertNotNull(vo);
-        assertEquals("test", vo.action());
-        Mockito.verify(auditLogRepository).findById(ArgumentMatchers.anyLong());
+        assertEquals("test", vo.url());
+        Mockito.verify(accessLogRepository).findById(ArgumentMatchers.anyLong());
     }
 
     @Test
     void fetch_not_found() {
-        Mockito.when(auditLogRepository.findById(ArgumentMatchers.anyLong())).thenReturn(Optional.empty());
+        Mockito.when(accessLogRepository.findById(ArgumentMatchers.anyLong())).thenReturn(Optional.empty());
 
         NoSuchElementException exception = Assertions.assertThrows(
                 NoSuchElementException.class,
-                () -> auditLogService.fetch(ArgumentMatchers.anyLong())
+                () -> accessLogService.fetch(ArgumentMatchers.anyLong())
         );
-        Assertions.assertEquals("audit log not found: 0", exception.getMessage());
-        Mockito.verify(auditLogRepository).findById(ArgumentMatchers.anyLong());
+        Assertions.assertEquals("access log not found: 0", exception.getMessage());
+        Mockito.verify(accessLogRepository).findById(ArgumentMatchers.anyLong());
     }
 
     @Test
     void remove() {
-        Mockito.when(auditLogRepository.existsById(ArgumentMatchers.anyLong())).thenReturn(true);
-        auditLogService.remove(1L);
+        Mockito.when(accessLogRepository.existsById(ArgumentMatchers.anyLong())).thenReturn(true);
+        accessLogService.remove(1L);
 
-        Mockito.verify(auditLogRepository).deleteById(ArgumentMatchers.anyLong());
+        Mockito.verify(accessLogRepository).deleteById(ArgumentMatchers.anyLong());
     }
 
     @Test
     void remove_not_found() {
-        Mockito.when(auditLogRepository.existsById(ArgumentMatchers.anyLong())).thenReturn(false);
+        Mockito.when(accessLogRepository.existsById(ArgumentMatchers.anyLong())).thenReturn(false);
 
         NoSuchElementException exception = Assertions.assertThrows(
                 NoSuchElementException.class,
-                () -> auditLogService.remove(ArgumentMatchers.anyLong())
+                () -> accessLogService.remove(ArgumentMatchers.anyLong())
         );
-        Assertions.assertEquals("audit log not found: 0", exception.getMessage());
+        Assertions.assertEquals("access log not found: 0", exception.getMessage());
+    }
+
+    @Test
+    void clear() {
+        accessLogService.clear();
+
+        Mockito.verify(accessLogRepository).deleteAll();
     }
 
 }

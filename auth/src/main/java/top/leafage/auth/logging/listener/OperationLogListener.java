@@ -46,5 +46,6 @@ public class OperationLogListener {
                 event.getDuration(),
                 event.getMessage()
         );
+        operationLogRepository.save(entity);
     }
 }

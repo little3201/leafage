@@ -21,8 +21,9 @@ spring:
             - id: auth
               uri: http://127.0.0.1:8761
               predicates:
-                - Path=/userinfo
+                - Path=/auth/**
               filters:
+                - StripPrefix=1
                 - TokenRelay=
             - id: hypervisor
               uri: http://127.0.0.1:8762
