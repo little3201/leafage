@@ -26,9 +26,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.jdbc.core.JdbcAggregateTemplate;
 import org.springframework.data.relational.core.query.Query;
-import top.leafage.common.data.core.domain.TreeNode;
+import top.leafage.auth.identity.domain.*;
 import top.leafage.auth.identity.domain.dto.PrivilegeDTO;
 import top.leafage.auth.identity.domain.vo.PrivilegeVO;
+import top.leafage.auth.identity.repository.*;
+import top.leafage.common.data.core.domain.TreeNode;
 
 import java.util.Collections;
 import java.util.List;

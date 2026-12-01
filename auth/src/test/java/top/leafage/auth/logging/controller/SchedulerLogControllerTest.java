@@ -17,9 +17,12 @@
 
 package top.leafage.auth.logging.controller;
 
+import org.assertj.core.api.Assertions;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentMatchers;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.data.domain.Page;
@@ -29,17 +32,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
-import top.leafage.auth.identity.domain.vo.SchedulerLogVO;
-import top.leafage.auth.identity.service.SchedulerLogService;
+import top.leafage.auth.logging.domain.vo.SchedulerLogVO;
+import top.leafage.auth.logging.service.SchedulerLogService;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.BDDMockito.when;
-import static org.mockito.Mockito.*;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
 /**
@@ -72,12 +72,12 @@ class SchedulerLogControllerTest {
                 ArgumentMatchers.anyBoolean(), ArgumentMatchers.anyString())).thenReturn(voPage);
 
         Assertions.assertThat(mvc.get().uri("/scheduler-logs")
-                .queryParam("page", "0")
-                .queryParam("size", "2")
-                .queryParam("sortBy", "id")
-                .queryParam("descending", "true")
-                .queryParam("filters", "scheduler:like:test")
-        )
+                        .queryParam("page", "0")
+                        .queryParam("size", "2")
+                        .queryParam("sortBy", "id")
+                        .queryParam("descending", "true")
+                        .queryParam("filters", "scheduler:like:test")
+                )
                 .hasStatusOk()
                 .bodyJson().extractingPath("$.content")
                 .convertTo(InstanceOfAssertFactories.list(SchedulerLogVO.class))
@@ -93,12 +93,12 @@ class SchedulerLogControllerTest {
                 ArgumentMatchers.anyBoolean(), ArgumentMatchers.anyString())).thenThrow(new RuntimeException());
 
         Assertions.assertThat(mvc.get().uri("/scheduler-logs")
-                .queryParam("page", "0")
-                .queryParam("size", "2")
-                .queryParam("sortBy", "id")
-                .queryParam("descending", "true")
-                .queryParam("filters", "scheduler:like:test")
-        )
+                        .queryParam("page", "0")
+                        .queryParam("size", "2")
+                        .queryParam("sortBy", "id")
+                        .queryParam("descending", "true")
+                        .queryParam("filters", "scheduler:like:test")
+                )
                 .hasStatus5xxServerError();
     }
 

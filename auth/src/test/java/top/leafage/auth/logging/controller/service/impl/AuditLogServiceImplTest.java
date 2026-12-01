@@ -17,27 +17,28 @@
 
 package top.leafage.auth.logging.controller.service.impl;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentMatchers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.jdbc.core.JdbcAggregateTemplate;
 import org.springframework.data.relational.core.query.Query;
-import top.leafage.auth.identity.domain.AuditLog;
-import top.leafage.auth.identity.domain.vo.AuditLogVO;
-import top.leafage.auth.identity.repository.AuditLogRepository;
+import top.leafage.auth.logging.domain.AuditLog;
+import top.leafage.auth.logging.domain.vo.AuditLogVO;
+import top.leafage.auth.logging.repository.AuditLogRepository;
+import top.leafage.auth.logging.service.impl.AuditLogServiceImpl;
 
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.BDDMockito.when;
-import static org.mockito.Mockito.verify;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * audit log service test

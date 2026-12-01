@@ -17,9 +17,12 @@
 
 package top.leafage.auth.platform.controller;
 
+import org.assertj.core.api.Assertions;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentMatchers;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.data.domain.Page;
@@ -32,20 +35,16 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import tools.jackson.databind.ObjectMapper;
-import top.leafage.auth.identity.domain.dto.DictionaryDTO;
-import top.leafage.auth.identity.domain.vo.DictionaryVO;
-import top.leafage.auth.identity.service.DictionaryService;
+import top.leafage.auth.ImportTestUtils;
+import top.leafage.auth.platform.domain.dto.DictionaryDTO;
+import top.leafage.auth.platform.domain.vo.DictionaryVO;
+import top.leafage.auth.platform.service.DictionaryService;
 
 import java.util.List;
 import java.util.NoSuchElementException;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.BDDMockito.when;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static top.leafage.auth.ImportTestUtils.createMinimalXlsxBytes;
 
 /**
  * dictionary controller test
@@ -86,12 +85,12 @@ class DictionaryControllerTest {
                 ArgumentMatchers.anyBoolean(), ArgumentMatchers.anyString())).thenReturn(voPage);
 
         Assertions.assertThat(mvc.get().uri("/dictionaries")
-                .queryParam("page", "0")
-                .queryParam("size", "2")
-                .queryParam("sortBy", "id")
-                .queryParam("descending", "false")
-                .queryParam("filters", "name:like:test")
-        )
+                        .queryParam("page", "0")
+                        .queryParam("size", "2")
+                        .queryParam("sortBy", "id")
+                        .queryParam("descending", "false")
+                        .queryParam("filters", "name:like:test")
+                )
                 .hasStatusOk()
                 .bodyJson().extractingPath("$.content")
                 .convertTo(InstanceOfAssertFactories.list(DictionaryVO.class))
@@ -107,12 +106,12 @@ class DictionaryControllerTest {
                 ArgumentMatchers.anyBoolean(), ArgumentMatchers.anyString())).thenThrow(new RuntimeException());
 
         Assertions.assertThat(mvc.get().uri("/dictionaries")
-                .queryParam("page", "0")
-                .queryParam("size", "2")
-                .queryParam("sortBy", "id")
-                .queryParam("descending", "false")
-                .queryParam("filters", "name:like:test")
-        )
+                        .queryParam("page", "0")
+                        .queryParam("size", "2")
+                        .queryParam("sortBy", "id")
+                        .queryParam("descending", "false")
+                        .queryParam("filters", "name:like:test")
+                )
                 .hasStatus5xxServerError();
     }
 
@@ -160,7 +159,7 @@ class DictionaryControllerTest {
         Mockito.when(dictionaryService.create(ArgumentMatchers.any(DictionaryDTO.class))).thenReturn(vo);
 
         Assertions.assertThat(mvc.post().uri("/dictionaries").contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(dto)).with(csrf().asHeader()))
+                        .content(mapper.writeValueAsString(dto)).with(csrf().asHeader()))
                 .hasStatus(HttpStatus.CREATED)
                 .bodyJson()
                 .convertTo(DictionaryVO.class)
@@ -172,7 +171,7 @@ class DictionaryControllerTest {
         Mockito.when(dictionaryService.create(ArgumentMatchers.any(DictionaryDTO.class))).thenThrow(new RuntimeException());
 
         Assertions.assertThat(mvc.post().uri("/dictionaries").contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(dto)).with(csrf().asHeader()))
+                        .content(mapper.writeValueAsString(dto)).with(csrf().asHeader()))
                 .hasStatus5xxServerError();
     }
 
@@ -181,7 +180,7 @@ class DictionaryControllerTest {
         Mockito.when(dictionaryService.modify(ArgumentMatchers.anyLong(), ArgumentMatchers.any(DictionaryDTO.class))).thenReturn(vo);
 
         Assertions.assertThat(mvc.put().uri("/dictionaries/{id}", 1L).contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(dto)).with(csrf().asHeader()))
+                        .content(mapper.writeValueAsString(dto)).with(csrf().asHeader()))
                 .hasStatus(HttpStatus.ACCEPTED)
                 .bodyJson()
                 .convertTo(DictionaryVO.class)
@@ -193,7 +192,7 @@ class DictionaryControllerTest {
         Mockito.when(dictionaryService.modify(ArgumentMatchers.anyLong(), ArgumentMatchers.any(DictionaryDTO.class))).thenThrow(new RuntimeException());
 
         Assertions.assertThat(mvc.put().uri("/dictionaries/{id}", ArgumentMatchers.anyLong()).contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(dto)).with(csrf().asHeader()))
+                        .content(mapper.writeValueAsString(dto)).with(csrf().asHeader()))
                 .hasStatus5xxServerError();
     }
 

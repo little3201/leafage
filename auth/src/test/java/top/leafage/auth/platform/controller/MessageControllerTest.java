@@ -17,9 +17,12 @@
 
 package top.leafage.auth.platform.controller;
 
+import org.assertj.core.api.Assertions;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentMatchers;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.data.domain.Page;
@@ -31,17 +34,13 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import tools.jackson.databind.ObjectMapper;
-import top.leafage.auth.identity.controller.MessageController;
-import top.leafage.auth.identity.domain.dto.MessageDTO;
-import top.leafage.auth.identity.domain.vo.MessageVO;
-import top.leafage.auth.identity.service.MessageService;
+import top.leafage.auth.platform.domain.dto.MessageDTO;
+import top.leafage.auth.platform.domain.vo.MessageVO;
+import top.leafage.auth.platform.service.MessageService;
 
 import java.util.List;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.BDDMockito.when;
-import static org.mockito.Mockito.*;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
 /**
@@ -84,12 +83,12 @@ class MessageControllerTest {
                 ArgumentMatchers.anyBoolean(), ArgumentMatchers.anyString())).thenReturn(voPage);
 
         Assertions.assertThat(mvc.get().uri("/messages")
-                .queryParam("page", "0")
-                .queryParam("size", "2")
-                .queryParam("sortBy", "id")
-                .queryParam("descending", "true")
-                .queryParam("filters", "title:like:test")
-        )
+                        .queryParam("page", "0")
+                        .queryParam("size", "2")
+                        .queryParam("sortBy", "id")
+                        .queryParam("descending", "true")
+                        .queryParam("filters", "title:like:test")
+                )
                 .hasStatusOk()
                 .bodyJson().extractingPath("$.content")
                 .convertTo(InstanceOfAssertFactories.list(MessageVO.class))
@@ -105,12 +104,12 @@ class MessageControllerTest {
                 ArgumentMatchers.anyBoolean(), ArgumentMatchers.anyString())).thenThrow(new RuntimeException());
 
         Assertions.assertThat(mvc.get().uri("/messages")
-                .queryParam("page", "0")
-                .queryParam("size", "2")
-                .queryParam("sortBy", "id")
-                .queryParam("descending", "false")
-                .queryParam("filters", "title:like:test")
-        )
+                        .queryParam("page", "0")
+                        .queryParam("size", "2")
+                        .queryParam("sortBy", "id")
+                        .queryParam("descending", "false")
+                        .queryParam("filters", "title:like:test")
+                )
                 .hasStatus5xxServerError();
     }
 
@@ -138,8 +137,8 @@ class MessageControllerTest {
         Mockito.when(messageService.create(ArgumentMatchers.any(MessageDTO.class))).thenReturn(vo);
 
         Assertions.assertThat(mvc.post().uri("/messages").contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(dto)).with(csrf().asHeader())
-        )
+                        .content(mapper.writeValueAsString(dto)).with(csrf().asHeader())
+                )
                 .hasStatus(HttpStatus.CREATED)
                 .bodyJson()
                 .convertTo(MessageVO.class)
@@ -151,8 +150,8 @@ class MessageControllerTest {
         Mockito.when(messageService.create(ArgumentMatchers.any(MessageDTO.class))).thenThrow(new RuntimeException());
 
         Assertions.assertThat(mvc.post().uri("/messages").contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(dto)).with(csrf().asHeader())
-        )
+                        .content(mapper.writeValueAsString(dto)).with(csrf().asHeader())
+                )
                 .hasStatus5xxServerError();
     }
 
@@ -161,8 +160,8 @@ class MessageControllerTest {
         Mockito.when(messageService.modify(ArgumentMatchers.anyLong(), ArgumentMatchers.any(MessageDTO.class))).thenReturn(vo);
 
         Assertions.assertThat(mvc.put().uri("/messages/{id}", 1L).contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(dto)).with(csrf().asHeader())
-        )
+                        .content(mapper.writeValueAsString(dto)).with(csrf().asHeader())
+                )
                 .hasStatus(HttpStatus.ACCEPTED)
                 .bodyJson()
                 .convertTo(MessageVO.class)
@@ -174,8 +173,8 @@ class MessageControllerTest {
         Mockito.when(messageService.modify(ArgumentMatchers.anyLong(), ArgumentMatchers.any(MessageDTO.class))).thenThrow(new RuntimeException());
 
         Assertions.assertThat(mvc.put().uri("/messages/{id}", 1L).contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(dto)).with(csrf().asHeader())
-        )
+                        .content(mapper.writeValueAsString(dto)).with(csrf().asHeader())
+                )
                 .hasStatus5xxServerError();
     }
 

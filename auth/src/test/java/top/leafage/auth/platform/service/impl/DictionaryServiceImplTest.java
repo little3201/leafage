@@ -17,30 +17,29 @@
 
 package top.leafage.auth.platform.service.impl;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentMatchers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.jdbc.core.JdbcAggregateTemplate;
 import org.springframework.data.relational.core.query.Query;
-import top.leafage.auth.identity.domain.Dictionary;
-import top.leafage.auth.identity.domain.dto.DictionaryDTO;
-import top.leafage.auth.identity.domain.vo.DictionaryVO;
-import top.leafage.auth.identity.repository.DictionaryRepository;
+import top.leafage.auth.platform.domain.Dictionary;
+import top.leafage.auth.platform.domain.dto.DictionaryDTO;
+import top.leafage.auth.platform.domain.vo.DictionaryVO;
+import top.leafage.auth.platform.repository.DictionaryRepository;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.BDDMockito.when;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * dictionary controller test
