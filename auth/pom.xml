@@ -57,6 +57,14 @@
             <groupId>io.micrometer</groupId>
             <artifactId>micrometer-registry-prometheus</artifactId>
         </dependency>
+        <dependency>
+            <groupId>top.leafage</groupId>
+            <artifactId>common-data-jdbc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>top.leafage</groupId>
+            <artifactId>common-logging</artifactId>
+        </dependency>
         <!-- test -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

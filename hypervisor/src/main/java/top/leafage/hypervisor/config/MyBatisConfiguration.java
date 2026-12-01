@@ -20,7 +20,6 @@ package top.leafage.hypervisor.config;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.mybatis.spring.SqlSessionFactoryBean;
 import org.mybatis.spring.SqlSessionTemplate;
-import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
@@ -35,7 +34,6 @@ import javax.sql.DataSource;
  */
 @Configuration(proxyBeanMethods = false)
 @Import(MyBatisJdbcConfiguration.class)
-@MapperScan(basePackages = "top.leafage.**.mapper")
 public class MyBatisConfiguration {
 
     @Bean

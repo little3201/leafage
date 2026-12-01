@@ -19,7 +19,14 @@ package top.leafage.hypervisor;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.scheduling.annotation.EnableAsync;
 
+/**
+ * hypervisor application.
+ *
+ * @author wq li
+ */
+@EnableAsync
 @SpringBootApplication
 public class HypervisorApplication {
 

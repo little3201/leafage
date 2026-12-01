@@ -18,33 +18,23 @@
 package top.leafage.hypervisor.logging.listener;
 
 import org.springframework.context.event.EventListener;
+import org.springframework.data.jdbc.core.JdbcAggregateTemplate;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import top.leafage.common.logging.event.OperationLogEvent;
-import top.leafage.hypervisor.system.domain.OperationLog;
-import top.leafage.hypervisor.system.repository.OperationLogRepository;
 
 @Component
 public class OperationLogListener {
 
-    private final OperationLogRepository operationLogRepository;
+    private final JdbcAggregateTemplate jdbcAggregateTemplate;
 
-    public OperationLogListener(OperationLogRepository operationLogRepository) {
-        this.operationLogRepository = operationLogRepository;
+    public OperationLogListener(JdbcAggregateTemplate jdbcAggregateTemplate) {
+        this.jdbcAggregateTemplate = jdbcAggregateTemplate;
     }
 
     @Async
     @EventListener
     public void handle(OperationLogEvent event) {
-        OperationLog entity = new OperationLog(
-                event.getModule(),
-                event.getAction(),
-                event.getTargetId(),
-                event.getParams(),
-                event.getResponse(),
-                event.getStatus(),
-                event.getDuration(),
-                event.getMessage()
-        );
+        jdbcAggregateTemplate.save(event);
     }
 }

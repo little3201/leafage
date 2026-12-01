@@ -22,7 +22,7 @@
     <parent>
         <groupId>top.leafage</groupId>
         <artifactId>leafage-starter-parent</artifactId>
-        <version>0.4.3</version>
+        <version>0.4.4</version>
         <relativePath/>
     </parent>
 
@@ -40,7 +40,7 @@
         <sonar.coverage.jacoco.xmlReportPaths>**/target/site/jacoco-aggregate/jacoco.xml
         </sonar.coverage.jacoco.xmlReportPaths>
 
-        <leafage-common.version>0.4.3</leafage-common.version>
+        <leafage-common.version>0.4.4</leafage-common.version>
         <mybatis.version>3.6.0</mybatis.version>
         <mybatis-spring.version>4.1.0</mybatis-spring.version>
     </properties>
