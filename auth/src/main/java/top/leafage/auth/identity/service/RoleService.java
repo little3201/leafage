@@ -16,9 +16,9 @@
  */
 package top.leafage.auth.identity.service;
 
-import top.leafage.common.data.jdbc.JdbcCrudService;
 import top.leafage.auth.identity.domain.dto.RoleDTO;
 import top.leafage.auth.identity.domain.vo.RoleVO;
+import top.leafage.common.data.jdbc.JdbcCrudService;
 
 /**
  * role service.

@@ -17,8 +17,8 @@
 
 package top.leafage.auth.logging.service;
 
-import top.leafage.common.data.jdbc.JdbcCrudService;
 import top.leafage.auth.logging.domain.vo.SchedulerLogVO;
+import top.leafage.common.data.jdbc.JdbcCrudService;
 
 /**
  * service for scheduler_logs.

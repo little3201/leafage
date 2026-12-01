@@ -40,14 +40,14 @@ java -jar auth/target/auth-0.0.1.jar
 
 ## 核心依赖
 
-| 依赖 | 用途 |
-| --- | --- |
-| Spring Authorization Server | OAuth2/OIDC 授权服务器 |
-| Spring Security | 登录与安全链配置 |
-| Thymeleaf | 登录页渲染 |
-| Spring Data JDBC | 用户与授权数据访问 |
-| PostgreSQL | 认证数据存储 |
-| Actuator、Micrometer Prometheus | 健康检查与指标 |
+| 依赖                            | 用途                   |
+|---------------------------------|------------------------|
+| Spring Authorization Server     | OAuth2/OIDC 授权服务器 |
+| Spring Security                 | 登录与安全链配置       |
+| Thymeleaf                       | 登录页渲染             |
+| Spring Data JDBC                | 用户与授权数据访问     |
+| PostgreSQL                      | 认证数据存储           |
+| Actuator、Micrometer Prometheus | 健康检查与指标         |
 
 ## Docker
 

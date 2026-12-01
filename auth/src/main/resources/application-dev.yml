@@ -7,5 +7,5 @@ spring:
 
   security:
     oauth2:v
-      authorizationserver:
-        issuer: http://127.0.0.1:8761
+    authorizationserver:
+      issuer: http://127.0.0.1:8761

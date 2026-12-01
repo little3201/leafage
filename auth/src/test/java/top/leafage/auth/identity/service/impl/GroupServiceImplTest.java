@@ -27,11 +27,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.jdbc.core.JdbcAggregateTemplate;
 import org.springframework.data.relational.core.query.Query;
 import org.springframework.test.util.ReflectionTestUtils;
-import top.leafage.common.data.core.domain.TreeNode;
 import top.leafage.auth.identity.domain.Group;
 import top.leafage.auth.identity.domain.dto.GroupDTO;
 import top.leafage.auth.identity.domain.vo.GroupVO;
 import top.leafage.auth.identity.repository.GroupRepository;
+import top.leafage.common.data.core.domain.TreeNode;
 
 import java.util.Collections;
 import java.util.List;

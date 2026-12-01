@@ -32,7 +32,6 @@ public class GroupDTO {
     private Long superiorId;
 
 
-
     public static Group toEntity(GroupDTO dto) {
         return new Group(
                 dto.getName(),

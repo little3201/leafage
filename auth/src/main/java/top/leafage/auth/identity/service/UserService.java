@@ -16,9 +16,9 @@
  */
 package top.leafage.auth.identity.service;
 
-import top.leafage.common.data.jdbc.JdbcCrudService;
 import top.leafage.auth.identity.domain.dto.UserDTO;
 import top.leafage.auth.identity.domain.vo.UserVO;
+import top.leafage.common.data.jdbc.JdbcCrudService;
 
 /**
  * user service.

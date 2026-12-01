@@ -18,7 +18,6 @@
 package top.leafage.auth.platform.domain;
 
 
-import jakarta.validation.constraints.NotBlank;
 import org.springframework.data.relational.core.mapping.Table;
 import top.leafage.common.data.jdbc.domain.AbstractAuditable;
 

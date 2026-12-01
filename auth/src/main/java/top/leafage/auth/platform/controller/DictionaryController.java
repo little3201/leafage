@@ -24,10 +24,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import top.leafage.common.poi.excel.ExcelReader;
 import top.leafage.auth.platform.domain.dto.DictionaryDTO;
 import top.leafage.auth.platform.domain.vo.DictionaryVO;
 import top.leafage.auth.platform.service.DictionaryService;
+import top.leafage.common.poi.excel.ExcelReader;
 
 import java.io.IOException;
 import java.util.List;

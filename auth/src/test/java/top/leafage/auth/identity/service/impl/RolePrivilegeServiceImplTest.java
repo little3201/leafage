@@ -32,7 +32,6 @@ import top.leafage.auth.identity.repository.GroupAuthoritiesRepository;
 import top.leafage.auth.identity.repository.GroupRolesRepository;
 import top.leafage.auth.identity.repository.PrivilegeRepository;
 import top.leafage.auth.identity.repository.RolePrivilegesRepository;
-import top.leafage.auth.identity.service.impl.RolePrivilegesServiceImpl;
 
 import java.util.List;
 import java.util.Optional;

@@ -20,9 +20,9 @@ package top.leafage.auth.logging.listener;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
-import top.leafage.common.logging.event.OperationLogEvent;
 import top.leafage.auth.logging.domain.OperationLog;
 import top.leafage.auth.logging.repository.OperationLogRepository;
+import top.leafage.common.logging.event.OperationLogEvent;
 
 @Component
 public class OperationLogListener {

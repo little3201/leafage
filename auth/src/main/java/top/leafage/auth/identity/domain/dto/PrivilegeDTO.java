@@ -46,7 +46,6 @@ public class PrivilegeDTO {
     private Set<String> actions;
 
 
-
     public static Privilege toEntity(PrivilegeDTO dto) {
         return new Privilege(
                 dto.getName(),

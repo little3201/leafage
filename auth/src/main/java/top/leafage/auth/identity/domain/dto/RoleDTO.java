@@ -28,7 +28,6 @@ public class RoleDTO {
     private String name;
 
 
-
     public static Role toEntity(RoleDTO dto) {
         return new Role(
                 dto.getName()

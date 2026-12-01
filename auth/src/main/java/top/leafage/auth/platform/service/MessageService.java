@@ -17,9 +17,9 @@
 
 package top.leafage.auth.platform.service;
 
-import top.leafage.common.data.jdbc.JdbcCrudService;
 import top.leafage.auth.platform.domain.dto.MessageDTO;
 import top.leafage.auth.platform.domain.vo.MessageVO;
+import top.leafage.common.data.jdbc.JdbcCrudService;
 
 /**
  * message service.

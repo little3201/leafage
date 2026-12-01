@@ -17,8 +17,8 @@
 
 package top.leafage.auth.logging.domain.vo;
 
-import top.leafage.common.logging.event.OperationLogEvent;
 import top.leafage.auth.logging.domain.OperationLog;
+import top.leafage.common.logging.event.OperationLogEvent;
 
 import java.time.LocalDateTime;
 import java.util.Map;

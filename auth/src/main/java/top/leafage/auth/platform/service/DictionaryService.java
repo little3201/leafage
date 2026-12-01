@@ -17,9 +17,9 @@
 
 package top.leafage.auth.platform.service;
 
-import top.leafage.common.data.jdbc.JdbcCrudService;
 import top.leafage.auth.platform.domain.dto.DictionaryDTO;
 import top.leafage.auth.platform.domain.vo.DictionaryVO;
+import top.leafage.common.data.jdbc.JdbcCrudService;
 
 import java.util.List;
 

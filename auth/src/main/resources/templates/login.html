@@ -47,7 +47,7 @@
                     </div>
 
                     <div class="my-10">
-                        <div th:if="${param.error}" style="color: red;">
+                        <div style="color: red;" th:if="${param.error}">
                             Invalid username and password.
                         </div>
                         <form class="mt-2 space-y-6" method="post" th:action="@{/login}">

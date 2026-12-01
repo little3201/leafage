@@ -26,20 +26,20 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
 import org.springframework.util.CollectionUtils;
-import top.leafage.common.data.core.domain.TreeNode;
 import top.leafage.auth.identity.domain.Group;
 import top.leafage.auth.identity.domain.dto.GroupDTO;
 import top.leafage.auth.identity.domain.vo.GroupVO;
 import top.leafage.auth.identity.repository.GroupRepository;
 import top.leafage.auth.identity.service.GroupService;
+import top.leafage.common.data.core.domain.TreeNode;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.NoSuchElementException;
 
 import static org.springframework.data.relational.core.query.Query.query;
-import static top.leafage.common.data.core.converter.ModelToTreeNodeConverter.toTree;
 import static top.leafage.auth.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
+import static top.leafage.common.data.core.converter.ModelToTreeNodeConverter.toTree;
 
 
 /**

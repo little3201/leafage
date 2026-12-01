@@ -31,7 +31,6 @@ import static top.leafage.auth.constants.GlobalConstant._MUST_NOT_BE_EMPTY;
 import static top.leafage.auth.constants.GlobalConstant._MUST_NOT_BE_NULL;
 
 
-
 /**
  * role members service impl.
  *
