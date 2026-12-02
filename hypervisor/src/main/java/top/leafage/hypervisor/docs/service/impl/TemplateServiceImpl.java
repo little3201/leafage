@@ -34,7 +34,7 @@ import top.leafage.hypervisor.docs.service.TemplateService;
 
 import java.util.List;
 
-import static top.leafage.hypervisor.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
+import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
 
 /**
  * template service impl

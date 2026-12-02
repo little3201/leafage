@@ -27,7 +27,7 @@ import top.leafage.hypervisor.audits.domain.vo.AuditLogVO;
 import top.leafage.hypervisor.audits.repository.AuditLogRepository;
 import top.leafage.hypervisor.audits.service.AuditLogService;
 
-import static top.leafage.hypervisor.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
+import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
 
 /**
  * audit log service impl.

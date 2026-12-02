@@ -36,7 +36,7 @@ import top.leafage.hypervisor.regions.service.RegionService;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static top.leafage.hypervisor.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
+import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
 
 /**
  * region service impl.

@@ -17,7 +17,6 @@ package top.leafage.hypervisor.messages.service.impl;
 
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.cglib.beans.BeanCopier;
-import org.springframework.data.domain.Example;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -25,6 +24,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
 import top.leafage.common.logging.annotation.OperationLog;
+import top.leafage.hypervisor.identity.IdentityClient;
+import top.leafage.hypervisor.identity.IdentityUser;
 import top.leafage.hypervisor.messages.domain.Message;
 import top.leafage.hypervisor.messages.domain.MessageInbox;
 import top.leafage.hypervisor.messages.domain.MessageTarget;
@@ -35,18 +36,12 @@ import top.leafage.hypervisor.messages.repository.MessageInboxRepository;
 import top.leafage.hypervisor.messages.repository.MessageRepository;
 import top.leafage.hypervisor.messages.repository.MessageTargetRepository;
 import top.leafage.hypervisor.messages.service.MessageService;
-import top.leafage.hypervisor.system.domain.Group;
-import top.leafage.hypervisor.system.domain.Role;
-import top.leafage.hypervisor.system.domain.User;
-import top.leafage.hypervisor.system.repository.GroupRepository;
-import top.leafage.hypervisor.system.repository.RoleRepository;
-import top.leafage.hypervisor.system.repository.UserRepository;
 
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import static top.leafage.hypervisor.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
+import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
 
 /**
  * message service impl.
@@ -62,9 +57,7 @@ public class MessageServiceImpl implements MessageService {
     private final MessageRepository messageRepository;
     private final MessageInboxRepository messageInboxRepository;
     private final MessageTargetRepository messageTargetRepository;
-    private final UserRepository userRepository;
-    private final GroupRepository groupRepository;
-    private final RoleRepository roleRepository;
+    private final IdentityClient identityClient;
 
     /**
      * Constructor for MessageServiceImpl.
@@ -72,18 +65,14 @@ public class MessageServiceImpl implements MessageService {
      * @param messageRepository       a {@link MessageRepository} object
      * @param messageInboxRepository  a {@link MessageInboxRepository} object
      * @param messageTargetRepository a {@link MessageTargetRepository} object
-     * @param userRepository          a {@link UserRepository} object
-     * @param groupRepository         a {@link GroupRepository} object
-     * @param roleRepository          a {@link RoleRepository} object
+     * @param identityClient          a {@link IdentityClient} object
      */
-    public MessageServiceImpl(MessageRepository messageRepository, MessageInboxRepository messageInboxRepository, MessageTargetRepository messageTargetRepository,
-                              UserRepository userRepository, GroupRepository groupRepository, RoleRepository roleRepository) {
+    public MessageServiceImpl(MessageRepository messageRepository, MessageInboxRepository messageInboxRepository,
+                              MessageTargetRepository messageTargetRepository, IdentityClient identityClient) {
         this.messageRepository = messageRepository;
         this.messageInboxRepository = messageInboxRepository;
         this.messageTargetRepository = messageTargetRepository;
-        this.userRepository = userRepository;
-        this.groupRepository = groupRepository;
-        this.roleRepository = roleRepository;
+        this.identityClient = identityClient;
     }
 
     /**
@@ -228,9 +217,11 @@ public class MessageServiceImpl implements MessageService {
 
         int published = messageRepository.updateStatusAndPublishedAtById(id, Message.Status.PUBLISHED);
         if (published > 0) {
-            List<User> receivers = resolveReceivers(message);
+            List<IdentityUser> receivers = resolveReceivers(message);
 
-            List<MessageInbox> inboxList = receivers.stream().map(receiver -> new MessageInbox(message, receiver)).toList();
+            List<MessageInbox> inboxList = receivers.stream()
+                    .map(receiver -> new MessageInbox(message, receiver.username()))
+                    .toList();
             messageInboxRepository.saveAll(inboxList);
         }
 
@@ -275,11 +266,11 @@ public class MessageServiceImpl implements MessageService {
                 .distinct()
                 .toList();
 
-        return userRepository.findAllById(ids)
+        return identityClient.usersByIds(ids)
                 .stream()
                 .collect(Collectors.toMap(
-                        User::getId,
-                        User::getFullName
+                        IdentityUser::uid,
+                        user -> user.fullName() == null ? user.username() : user.fullName()
                 ));
     }
 
@@ -290,12 +281,7 @@ public class MessageServiceImpl implements MessageService {
                 .distinct()
                 .toList();
 
-        return groupRepository.findAllById(ids)
-                .stream()
-                .collect(Collectors.toMap(
-                        Group::getId,
-                        Group::getName
-                ));
+        return identityClient.groupNames(ids);
     }
 
     private Map<Long, String> resolveTargetRoles(List<MessageTarget> targets) {
@@ -305,53 +291,19 @@ public class MessageServiceImpl implements MessageService {
                 .distinct()
                 .toList();
 
-        return roleRepository.findAllById(ids)
-                .stream()
-                .collect(Collectors.toMap(
-                        Role::getId,
-                        Role::getName
-                ));
+        return identityClient.roleNames(ids);
     }
 
-    private List<User> resolveReceivers(Message message) {
-        return switch (message.getScope()) {
-            case ALL -> userRepository.findAll(Example.of(new User()));
-            case USER -> resolveUsers(message);
-            case GROUP -> resolveGroups(message);
-            case ROLE -> resolveRoles(message);
-        };
-    }
-
-    private List<User> resolveUsers(Message message) {
-        List<Long> ids =
-                message.getTargets()
-                        .stream()
-                        .map(MessageTarget::getTargetId)
-                        .toList();
-
-        return userRepository.findAllById(ids);
-    }
-
-    private List<User> resolveGroups(Message message) {
-        List<Long> groupIds =
-                message.getTargets()
-                        .stream()
-                        .map(MessageTarget::getTargetId)
-                        .toList();
-
-        return groupRepository.findWithMembersByIdIn(groupIds)
-                .stream().flatMap(group -> group.getMembers().stream())
-                .distinct()
+    private List<IdentityUser> resolveReceivers(Message message) {
+        List<Long> ids = message.getTargets().stream()
+                .map(MessageTarget::getTargetId)
                 .toList();
-    }
 
-    private List<User> resolveRoles(Message message) {
-        List<Long> roleIds =
-                message.getTargets()
-                        .stream()
-                        .map(MessageTarget::getTargetId)
-                        .toList();
-
-        return userRepository.findByRolesIdIn(roleIds);
+        return switch (message.getScope()) {
+            case ALL -> identityClient.allUsers();
+            case USER -> identityClient.usersByIds(ids);
+            case GROUP -> identityClient.usersByGroupIds(ids);
+            case ROLE -> identityClient.usersByRoleIds(ids);
+        };
     }
 }

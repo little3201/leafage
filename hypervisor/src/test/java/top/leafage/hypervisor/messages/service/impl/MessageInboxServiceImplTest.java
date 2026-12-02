@@ -35,7 +35,6 @@ import top.leafage.hypervisor.messages.domain.Message;
 import top.leafage.hypervisor.messages.domain.MessageInbox;
 import top.leafage.hypervisor.messages.domain.vo.MessageInboxVO;
 import top.leafage.hypervisor.messages.repository.MessageInboxRepository;
-import top.leafage.hypervisor.system.domain.User;
 
 import java.util.List;
 import java.util.Optional;
@@ -61,9 +60,7 @@ class MessageInboxServiceImplTest {
     void setUp() {
         Message message = new Message("test", "body", "notice", Message.Scope.ALL);
         ReflectionTestUtils.setField(message, "id", 1L);
-        User receiver = new User("test", "password", "test", "test@example.com");
-        inbox = new MessageInbox(message, receiver);
-        ReflectionTestUtils.setField(inbox, "id", 2L);
+        inbox = new MessageInbox(message, "test");        ReflectionTestUtils.setField(inbox, "id", 2L);
         SecurityContextHolder.getContext()
                 .setAuthentication(new TestingAuthenticationToken("test", "password"));
     }

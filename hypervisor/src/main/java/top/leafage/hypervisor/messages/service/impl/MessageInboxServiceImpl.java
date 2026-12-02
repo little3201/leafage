@@ -34,7 +34,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-import static top.leafage.hypervisor.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
+import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
 
 /**
  * message service impl.
@@ -69,7 +69,7 @@ public class MessageInboxServiceImpl implements MessageInboxService {
             Predicate basePredicate = predicate.orElse(cb.conjunction());
             // receiver
             Predicate receiverPredicate = cb.equal(
-                    root.get("receiver").get("username"),
+                    root.get("receiver"),
                     Objects.requireNonNull(SecurityContextHolder
                                     .getContext()
                                     .getAuthentication())

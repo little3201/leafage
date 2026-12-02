@@ -27,7 +27,7 @@ import top.leafage.hypervisor.schedulers.domain.vo.SchedulerLogVO;
 import top.leafage.hypervisor.schedulers.repository.SchedulerLogRepository;
 import top.leafage.hypervisor.schedulers.service.SchedulerLogService;
 
-import static top.leafage.hypervisor.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
+import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
 
 /**
  * service for scheduler_logs.

@@ -19,7 +19,6 @@ import jakarta.persistence.*;
 import org.jspecify.annotations.NonNull;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import top.leafage.common.data.jpa.domain.JpaAbstractAuditable;
-import top.leafage.hypervisor.system.domain.User;
 
 import java.time.LocalDateTime;
 
@@ -37,12 +36,11 @@ public class MessageInbox extends JpaAbstractAuditable<@NonNull String, @NonNull
     @JoinColumn(name = "message_id", nullable = false)
     private Message message;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(
-            name = "receiver",
-            referencedColumnName = "username"
-    )
-    private User receiver;
+    /**
+     * Username snapshot. The user itself is owned by the auth service.
+     */
+    @Column(name = "receiver", nullable = false, length = 64)
+    private String receiver;
 
     @Enumerated(EnumType.STRING)
     private Status status = Status.UNREAD;
@@ -52,7 +50,7 @@ public class MessageInbox extends JpaAbstractAuditable<@NonNull String, @NonNull
     public MessageInbox() {
     }
 
-    public MessageInbox(Message message, User receiver) {
+    public MessageInbox(Message message, String receiver) {
         this.message = message;
         this.receiver = receiver;
     }
@@ -70,11 +68,11 @@ public class MessageInbox extends JpaAbstractAuditable<@NonNull String, @NonNull
         this.message = message;
     }
 
-    public User getReceiver() {
+    public String getReceiver() {
         return receiver;
     }
 
-    public void setReceiver(User receiver) {
+    public void setReceiver(String receiver) {
         this.receiver = receiver;
     }
 

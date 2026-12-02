@@ -20,13 +20,20 @@ spring:
         webmvc:
           routes:
             - id: auth
-              uri: http://127.0.0.1:8761
+              uri: ${AUTH_URI:http://127.0.0.1:8761}
               predicates:
                 - Path=/userinfo
               filters:
                 - TokenRelay=
+            - id: auth-identity
+              uri: ${AUTH_URI:http://127.0.0.1:8761}
+              predicates:
+                - Path=/hypervisor/users/**,/hypervisor/roles/**,/hypervisor/privileges/**,/hypervisor/groups/**,/hypervisor/dictionaries/**,/hypervisor/calendar-events/**,/hypervisor/audit-patrols/**
+              filters:
+                - StripPrefix=1
+                - TokenRelay=
             - id: hypervisor
-              uri: http://127.0.0.1:8762
+              uri: ${HYPERVISOR_URI:http://127.0.0.1:8762}
               predicates:
                 - Path=/hypervisor/**
               filters:

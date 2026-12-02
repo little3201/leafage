@@ -29,21 +29,18 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.test.util.ReflectionTestUtils;
+import top.leafage.hypervisor.identity.IdentityClient;
+import top.leafage.hypervisor.identity.IdentityUser;
 import top.leafage.hypervisor.messages.domain.Message;
 import top.leafage.hypervisor.messages.domain.MessageTarget;
 import top.leafage.hypervisor.messages.domain.dto.MessageDTO;
 import top.leafage.hypervisor.messages.domain.vo.MessageVO;
-import top.leafage.hypervisor.system.domain.Group;
-import top.leafage.hypervisor.system.domain.Role;
-import top.leafage.hypervisor.system.domain.User;
 import top.leafage.hypervisor.messages.repository.MessageInboxRepository;
 import top.leafage.hypervisor.messages.repository.MessageRepository;
 import top.leafage.hypervisor.messages.repository.MessageTargetRepository;
-import top.leafage.hypervisor.system.repository.GroupRepository;
-import top.leafage.hypervisor.system.repository.RoleRepository;
-import top.leafage.hypervisor.system.repository.UserRepository;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -73,13 +70,7 @@ class MessageServiceImplTest {
     private MessageTargetRepository messageTargetRepository;
 
     @Mock
-    private UserRepository userRepository;
-
-    @Mock
-    private GroupRepository groupRepository;
-
-    @Mock
-    private RoleRepository roleRepository;
+    private IdentityClient identityClient;
 
     @InjectMocks
     private MessageServiceImpl messageService;
@@ -102,12 +93,7 @@ class MessageServiceImplTest {
     @Test
     void retrieve() {
         ReflectionTestUtils.setField(entity, "id", 1L);
-        User user = new User("test", "password", "full name", "test@example.com");
-        ReflectionTestUtils.setField(user, "id", 2L);
-        Group group = new Group("group", null);
-        ReflectionTestUtils.setField(group, "id", 3L);
-        Role role = new Role("role", "ROLE");
-        ReflectionTestUtils.setField(role, "id", 4L);
+        IdentityUser user = new IdentityUser(2L, "test", "full name", "test@example.com");
         List<MessageTarget> targets = List.of(
                 new MessageTarget(entity, MessageTarget.TargetType.USER, 2L),
                 new MessageTarget(entity, MessageTarget.TargetType.GROUP, 3L),
@@ -118,9 +104,9 @@ class MessageServiceImplTest {
         when(messageRepository.findAll(ArgumentMatchers.<Specification<Message>>any(),
                 any(Pageable.class))).thenReturn(page);
         when(messageTargetRepository.findByMessageIdIn(anyList())).thenReturn(targets);
-        when(userRepository.findAllById(List.of(2L))).thenReturn(List.of(user));
-        when(groupRepository.findAllById(List.of(3L))).thenReturn(List.of(group));
-        when(roleRepository.findAllById(List.of(4L))).thenReturn(List.of(role));
+        when(identityClient.usersByIds(List.of(2L))).thenReturn(List.of(user));
+        when(identityClient.groupNames(List.of(3L))).thenReturn(Map.of(3L, "group"));
+        when(identityClient.roleNames(List.of(4L))).thenReturn(Map.of(4L, "ROLE"));
 
         Page<MessageVO> voPage = messageService.retrieve(0, 2, "id", true, "test");
         assertEquals(1, voPage.getTotalElements());
@@ -258,10 +244,10 @@ class MessageServiceImplTest {
     @Test
     void publish() {
         ReflectionTestUtils.setField(entity, "id", 1L);
-        User receiver = new User("test", "password", "test", "test@example.com");
+        IdentityUser receiver = new IdentityUser(2L, "test", "test", "test@example.com");
         when(messageRepository.findById(1L)).thenReturn(Optional.of(entity));
         when(messageRepository.updateStatusAndPublishedAtById(1L, Message.Status.PUBLISHED)).thenReturn(1);
-        when(userRepository.findAll(ArgumentMatchers.<Example<User>>any())).thenReturn(List.of(receiver));
+        when(identityClient.allUsers()).thenReturn(List.of(receiver));
 
         assertTrue(messageService.publish(1L));
         verify(messageInboxRepository).saveAll(anyList());
@@ -272,10 +258,10 @@ class MessageServiceImplTest {
         ReflectionTestUtils.setField(entity, "id", 1L);
         entity.setScope(Message.Scope.USER);
         entity.addTarget(MessageTarget.TargetType.USER, 2L);
-        User receiver = new User("test", "password", "test", "test@example.com");
+        IdentityUser receiver = new IdentityUser(2L, "test", "test", "test@example.com");
         when(messageRepository.findById(1L)).thenReturn(Optional.of(entity));
         when(messageRepository.updateStatusAndPublishedAtById(1L, Message.Status.PUBLISHED)).thenReturn(1);
-        when(userRepository.findAllById(List.of(2L))).thenReturn(List.of(receiver));
+        when(identityClient.usersByIds(List.of(2L))).thenReturn(List.of(receiver));
 
         assertTrue(messageService.publish(1L));
         verify(messageInboxRepository).saveAll(anyList());
@@ -286,12 +272,10 @@ class MessageServiceImplTest {
         ReflectionTestUtils.setField(entity, "id", 1L);
         entity.setScope(Message.Scope.GROUP);
         entity.addTarget(MessageTarget.TargetType.GROUP, 3L);
-        User receiver = new User("test", "password", "test", "test@example.com");
-        Group group = new Group("group", null);
-        group.addMember(receiver);
+        IdentityUser receiver = new IdentityUser(2L, "test", "test", "test@example.com");
         when(messageRepository.findById(1L)).thenReturn(Optional.of(entity));
         when(messageRepository.updateStatusAndPublishedAtById(1L, Message.Status.PUBLISHED)).thenReturn(1);
-        when(groupRepository.findWithMembersByIdIn(List.of(3L))).thenReturn(List.of(group));
+        when(identityClient.usersByGroupIds(List.of(3L))).thenReturn(List.of(receiver));
 
         assertTrue(messageService.publish(1L));
         verify(messageInboxRepository).saveAll(anyList());
@@ -302,10 +286,10 @@ class MessageServiceImplTest {
         ReflectionTestUtils.setField(entity, "id", 1L);
         entity.setScope(Message.Scope.ROLE);
         entity.addTarget(MessageTarget.TargetType.ROLE, 4L);
-        User receiver = new User("test", "password", "test", "test@example.com");
+        IdentityUser receiver = new IdentityUser(2L, "test", "test", "test@example.com");
         when(messageRepository.findById(1L)).thenReturn(Optional.of(entity));
         when(messageRepository.updateStatusAndPublishedAtById(1L, Message.Status.PUBLISHED)).thenReturn(1);
-        when(userRepository.findByRolesIdIn(List.of(4L))).thenReturn(List.of(receiver));
+        when(identityClient.usersByRoleIds(List.of(4L))).thenReturn(List.of(receiver));
 
         assertTrue(messageService.publish(1L));
         verify(messageInboxRepository).saveAll(anyList());

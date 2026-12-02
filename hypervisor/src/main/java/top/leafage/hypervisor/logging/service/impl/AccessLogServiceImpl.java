@@ -27,7 +27,7 @@ import top.leafage.hypervisor.logging.domain.vo.AccessLogVO;
 import top.leafage.hypervisor.logging.repository.AccessLogRepository;
 import top.leafage.hypervisor.logging.service.AccessLogService;
 
-import static top.leafage.hypervisor.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
+import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
 
 /**
  * access log service impl.

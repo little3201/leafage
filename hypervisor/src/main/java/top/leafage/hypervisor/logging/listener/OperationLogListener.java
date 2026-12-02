@@ -15,12 +15,18 @@
 
 package top.leafage.hypervisor.logging.listener;
 
+import jakarta.transaction.Transactional;
 import org.springframework.context.event.EventListener;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
+import top.leafage.common.logging.constants.LoggingConstant;
 import top.leafage.common.logging.event.OperationLogEvent;
 import top.leafage.hypervisor.logging.domain.OperationLog;
 import top.leafage.hypervisor.logging.repository.OperationLogRepository;
+
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
 
 /**
  * Operation log listener
@@ -30,26 +36,20 @@ import top.leafage.hypervisor.logging.repository.OperationLogRepository;
 @Component
 public class OperationLogListener {
 
-    private final OperationLogRepository operationLogRepository;
 
-    public OperationLogListener(OperationLogRepository operationLogRepository) {
-        this.operationLogRepository = operationLogRepository;
+    private final JdbcTemplate jdbcTemplate;
+
+    public OperationLogListener(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     @Async
     @EventListener
+    @Transactional
     public void handle(OperationLogEvent event) {
-        OperationLog entity = new OperationLog(
-                event.getModule(),
-                event.getAction(),
-                event.getTargetId(),
-                event.getParams(),
-                event.getResponse(),
-                event.getStatus(),
-                event.getDuration(),
-                event.getMessage()
-        );
-        entity.setCreatedBy(event.getOperator());
-        operationLogRepository.save(entity);
+        jdbcTemplate.update(LoggingConstant.EXECUTE_SQL,
+                event.getModule(), event.getAction(), event.getTargetId(), event.getParams(),
+                event.getStatus(), event.getDuration(), event.getMessage(),
+                Timestamp.valueOf(LocalDateTime.now()), event.getOperator());
     }
 }

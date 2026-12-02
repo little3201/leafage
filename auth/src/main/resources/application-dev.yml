@@ -8,3 +8,13 @@ spring:
     oauth2:
       authorizationserver:
         issuer: http://127.0.0.1:8761
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+app:
+  internal:
+    client-id: internal-client
+    client-secret: ${INTERNAL_CLIENT_SECRET:dev-internal-secret}
+    scope: identity.read

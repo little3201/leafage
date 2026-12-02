@@ -22,3 +22,9 @@ management:
   metrics:
     tags:
       application: ${spring.application.name}
+
+app:
+  identity:
+    base-url: ${IDENTITY_URI:http://127.0.0.1:8761}
+    client-id: internal-client
+    scope: identity.read

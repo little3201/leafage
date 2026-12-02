@@ -13,10 +13,10 @@
  * limitations under the License.
  */
 
-package top.leafage.hypervisor.constants;
+package top.leafage.common.core.constants;
 
 
-import static top.leafage.hypervisor.constants.FieldEnum.Type.*;
+import static top.leafage.common.core.constants.FieldEnum.Type.*;
 
 /**
  * 数据库类型映射到Java类型、组件名和TypeScript类型

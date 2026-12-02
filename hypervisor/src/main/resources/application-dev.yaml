@@ -23,3 +23,7 @@ spring:
     multipart:
       max-file-size: 100MB
       max-request-size: 100MB
+
+app:
+  identity:
+    client-secret: ${INTERNAL_CLIENT_SECRET:dev-internal-secret}

@@ -69,6 +69,10 @@ public class OAuth2ResourceServerSecurityConfiguration {
         return jwtAuthenticationConverter;
     }
 
+    /**
+     * Support for spring security and spring data
+     * @return SecurityEvaluationContextExtension
+     */
     @Bean
     public SecurityEvaluationContextExtension securityEvaluationContextExtension() {
         return new SecurityEvaluationContextExtension();
