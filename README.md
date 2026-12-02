@@ -17,12 +17,10 @@ Browser / leafage-ui
         │
         ▼
 Gateway :8760 ───────► Auth :8761
-        │                 OAuth2 / OIDC 授权服务器 + 身份管理
+        │                 OAuth2 / OIDC 授权服务器、身份管理、消息
         │
         └──────────────► Hypervisor :8762
                           业务资源服务器
-                              │
-                              └──► Auth /internal/**（读取用户、组、角色）
 ```
 
 前端项目见 [leafage-ui](https://github.com/little3201/leafage-ui)。
@@ -32,10 +30,10 @@ Gateway :8760 ───────► Auth :8761
 | 模块 | 端口 | 职责 |
 | --- | ---: | --- |
 | `gateway` | 8760 | BFF 网关、OAuth2 Client 登录、会话、CSRF、路由与 Token Relay |
-| `auth` | 8761 | OAuth2/OIDC 授权服务器、登录页、身份域（用户、角色、权限、用户组、巡检）、内部身份 API |
-| `hypervisor` | 8762 | 业务资源服务器；资产、文档、文件、消息、审计、调度、区域、字典等 API |
+| `auth` | 8761 | OAuth2/OIDC 授权服务器、登录页、身份域（用户、角色、权限、用户组、巡检）与消息 |
+| `hypervisor` | 8762 | 业务资源服务器；资产、文档、文件、审计、调度、区域、字典等 API |
 
-身份数据（`users`、`roles`、`privileges`、`groups` 及其关联表）归 `auth` 所有；`hypervisor` 不再直接映射这些表，通过 `auth` 的 `/internal/**` 读取用户、组成员和角色成员。该内部接口使用 OAuth2 **client credentials**，`auth` 与 `hypervisor` 需要配置相同的 `INTERNAL_CLIENT_SECRET`（dev 默认 `dev-internal-secret`）。
+身份表和消息表归 `auth` 所有；`hypervisor` 不再映射这些表，也不再需要通过内部 API 查询用户、组、角色。
 
 ## 技术栈
 
@@ -74,8 +72,8 @@ DB_PASSWORD=your-password
 
 默认连接的数据库名为 `postgres`。首次运行前，请根据部署方式初始化认证与业务数据：
 
-- `auth/src/main/resources/schema.sql`：身份表（用户、角色、权限、用户组）以及 OAuth2/OIDC 授权表；脚本按全新数据库设计，包含 OAuth2 表的 `DROP TABLE`，只应在初始化环境执行。
-- `hypervisor/src/main/resources/schema.sql`：仅包含业务表；身份与 OAuth2 表已移到 `auth` 的脚本中。两份脚本都按全新数据库设计，数据迁移需要单独执行。
+- `auth/src/main/resources/schema.sql`：身份表（用户、角色、权限、用户组）、消息表、操作日志表以及 OAuth2/OIDC 授权表；脚本按全新数据库设计，包含 OAuth2 表的 `DROP TABLE`，只应在初始化环境执行。
+- `hypervisor/src/main/resources/schema.sql`：业务表与平台表（字典等）；身份、消息与 OAuth2 表已移到 `auth` 的脚本中。两份脚本都按全新数据库设计，数据迁移需要单独执行。
 
 开发配置中 Hypervisor 使用 `spring.jpa.hibernate.ddl-auto=update`；生产环境应使用版本化数据库迁移，而不是依赖该配置自动建表。
 

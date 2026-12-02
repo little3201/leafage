@@ -18,7 +18,3 @@ spring:
 logging:
   file:
     name: logs/${spring.application.name}.log
-
-app:
-  identity:
-    client-secret: ${INTERNAL_CLIENT_SECRET}

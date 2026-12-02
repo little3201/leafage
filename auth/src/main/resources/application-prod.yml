@@ -13,12 +13,6 @@ spring:
     hibernate:
       ddl-auto: validate
 
-app:
-  internal:
-    client-id: internal-client
-    client-secret: ${INTERNAL_CLIENT_SECRET}
-    scope: identity.read
-
 logging:
   file:
     name: logs/${spring.application.name}.log

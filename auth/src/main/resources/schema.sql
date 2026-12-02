@@ -14,12 +14,11 @@
  */
 
 -- ---------------------------------------------------------------------------
--- Identity tables. Owned by the auth service.
+-- Identity, message and operation-log tables. Owned by the auth service.
 -- Generated from the JPA entities with Hibernate's schema exporter.
 -- Run this script against a fresh database; it is not a data migration.
 -- ---------------------------------------------------------------------------
 
-create sequence dictionaries_seq start with 1 increment by 50;
 create sequence group_privileges_seq start with 1 increment by 50;
 create sequence groups_seq start with 1 increment by 50;
 create sequence privileges_seq start with 1 increment by 50;
@@ -30,7 +29,6 @@ create sequence message_inbox_seq start with 1 increment by 50;
 create sequence message_targets_seq start with 1 increment by 50;
 create sequence messages_seq start with 1 increment by 50;
 create table authorities (authority varchar(255), username varchar(255) not null, unique (username, authority));
-create table dictionaries (enabled boolean not null, created_date timestamp(6) with time zone, id bigint not null, last_modified_date timestamp(6) with time zone, superior_id bigint, name varchar(50) not null, created_by varchar(255), last_modified_by varchar(255), primary key (id));
 create table group_authorities (group_id bigint not null, authority varchar(255), unique (group_id, authority));
 create table group_members (group_id bigint not null, username varchar(255) not null, primary key (group_id, username));
 create table group_privilege_actions (group_privilege_id bigint not null, actions varchar(255), unique (group_privilege_id, actions));
@@ -63,6 +61,13 @@ alter table if exists user_roles add constraint FKh8ciramu9cc9q3qcqiv4ue8a6 fore
 alter table if exists user_roles add constraint FKhfh9dx7w3ubf1co1vdev94g3f foreign key (user_id) references users;
 alter table if exists message_inbox add constraint FKs7wabucg2fafsco701iy76mhk foreign key (message_id) references messages;
 alter table if exists message_targets add constraint FK1wo72tib2k3odojt5pcndgaiu foreign key (message_id) references messages;
+
+-- ---------------------------------------------------------------------------
+-- Operation logs. Owned by the auth service.
+-- ---------------------------------------------------------------------------
+
+create sequence operation_logs_seq start with 1 increment by 50;
+create table operation_logs (created_date timestamp(6) with time zone, duration bigint not null, id bigint not null, last_modified_date timestamp(6) with time zone, target_id bigint, action varchar(255), created_by varchar(255), last_modified_by varchar(255), message text, module varchar(255), response text, status varchar(255) check ((status in ('SUCCEED','FAILED'))), params jsonb, primary key (id));
 
 -- ---------------------------------------------------------------------------
 -- OAuth2 / OIDC tables. Owned by the auth service.

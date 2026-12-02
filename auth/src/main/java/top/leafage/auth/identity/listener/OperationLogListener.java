@@ -15,43 +15,65 @@
 
 package top.leafage.auth.identity.listener;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.transaction.Transactional;
 import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
-import top.leafage.common.logging.constants.LoggingConstant;
 import top.leafage.common.logging.event.OperationLogEvent;
 
-import java.sql.Timestamp;
-import java.time.LocalDateTime;
+import java.util.Map;
 
 /**
- * Temporary listener for operation logs.
- * <p>
- * The operation log table belongs to the business database, so the identity service
- * only writes to the application log for now. Replace this with an identity audit
- * table when the identity-side audit model is defined.
+ * Persists operation logs emitted by the identity and message services.
  *
  * @author wq li
  */
 @Component
 public class OperationLogListener {
 
-    private final JdbcTemplate jdbcTemplate;
+    private static final String INSERT_SQL = """
+            INSERT INTO operation_logs
+                (id, module, action, target_id, params, response, status, duration, message, created_by, created_date)
+            VALUES
+                (nextval('operation_logs_seq'), ?, ?, ?, CAST(? AS jsonb), ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+            """;
 
-    public OperationLogListener(JdbcTemplate jdbcTemplate) {
+    private final JdbcTemplate jdbcTemplate;
+    private final ObjectMapper objectMapper;
+
+    public OperationLogListener(JdbcTemplate jdbcTemplate, ObjectMapper objectMapper) {
         this.jdbcTemplate = jdbcTemplate;
+        this.objectMapper = objectMapper;
     }
 
     @Async
     @EventListener
     @Transactional
     public void handle(OperationLogEvent event) {
-        jdbcTemplate.update(LoggingConstant.EXECUTE_SQL,
-                event.getModule(), event.getAction(), event.getTargetId(), event.getParams(),
-                event.getStatus(), event.getDuration(), event.getMessage(),
-                Timestamp.valueOf(LocalDateTime.now()), event.getOperator());
+        jdbcTemplate.update(INSERT_SQL,
+                event.getModule(),
+                event.getAction(),
+                event.getTargetId(),
+                toJson(event.getParams()),
+                event.getResponse(),
+                event.getStatus() == null ? null : event.getStatus().name(),
+                event.getDuration(),
+                event.getMessage(),
+                event.getOperator());
+    }
+
+    private String toJson(Map<String, Object> params) {
+        if (params == null) {
+            return null;
+        }
+        try {
+            return objectMapper.writeValueAsString(params);
+        } catch (JsonProcessingException ex) {
+            return null;
+        }
     }
 
 }

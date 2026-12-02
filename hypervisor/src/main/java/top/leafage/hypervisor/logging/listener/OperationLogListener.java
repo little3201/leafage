@@ -15,41 +15,65 @@
 
 package top.leafage.hypervisor.logging.listener;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.transaction.Transactional;
 import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
-import top.leafage.common.logging.constants.LoggingConstant;
 import top.leafage.common.logging.event.OperationLogEvent;
-import top.leafage.hypervisor.logging.domain.OperationLog;
-import top.leafage.hypervisor.logging.repository.OperationLogRepository;
 
-import java.sql.Timestamp;
-import java.time.LocalDateTime;
+import java.util.Map;
 
 /**
- * Operation log listener
+ * Operation log listener.
  *
  * @author wq li
  */
 @Component
 public class OperationLogListener {
 
+    private static final String INSERT_SQL = """
+            INSERT INTO operation_logs
+                (id, module, action, target_id, params, response, status, duration, message, created_by, created_date)
+            VALUES
+                (nextval('operation_logs_seq'), ?, ?, ?, CAST(? AS jsonb), ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+            """;
 
     private final JdbcTemplate jdbcTemplate;
+    private final ObjectMapper objectMapper;
 
-    public OperationLogListener(JdbcTemplate jdbcTemplate) {
+    public OperationLogListener(JdbcTemplate jdbcTemplate, ObjectMapper objectMapper) {
         this.jdbcTemplate = jdbcTemplate;
+        this.objectMapper = objectMapper;
     }
 
     @Async
     @EventListener
     @Transactional
     public void handle(OperationLogEvent event) {
-        jdbcTemplate.update(LoggingConstant.EXECUTE_SQL,
-                event.getModule(), event.getAction(), event.getTargetId(), event.getParams(),
-                event.getStatus(), event.getDuration(), event.getMessage(),
-                Timestamp.valueOf(LocalDateTime.now()), event.getOperator());
+        jdbcTemplate.update(INSERT_SQL,
+                event.getModule(),
+                event.getAction(),
+                event.getTargetId(),
+                toJson(event.getParams()),
+                event.getResponse(),
+                event.getStatus() == null ? null : event.getStatus().name(),
+                event.getDuration(),
+                event.getMessage(),
+                event.getOperator());
     }
+
+    private String toJson(Map<String, Object> params) {
+        if (params == null) {
+            return null;
+        }
+        try {
+            return objectMapper.writeValueAsString(params);
+        } catch (JsonProcessingException ex) {
+            return null;
+        }
+    }
+
 }

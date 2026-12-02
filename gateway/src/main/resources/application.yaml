@@ -24,6 +24,7 @@ spring:
               predicates:
                 - Path=/auth/**
               filters:
+                - StripPrefix=1
                 - TokenRelay=
             - id: hypervisor
               uri: ${HYPERVISOR_URI:http://127.0.0.1:8762}

@@ -61,7 +61,6 @@ import java.util.UUID;
  */
 @Configuration
 @EnableWebSecurity
-@EnableMethodSecurity
 public class AuthorizationServerConfiguration {
 
     private static KeyPair generateRsaKey() {
@@ -101,11 +100,13 @@ public class AuthorizationServerConfiguration {
     }
 
     @Bean
-    @Order(4)
+    @Order(2)
     public SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http) {
         http
+                .securityMatcher("/login", "/assets/**", "/favicon.ico", "/actuator/**", "/logout", "/error")
                 .authorizeHttpRequests((authorize) ->
-                        authorize.requestMatchers("/actuator/**", "/assets/**", "/login").permitAll()
+                        authorize.requestMatchers("/actuator/**", "/assets/**", "/favicon.ico", "/login", "/error")
+                                .permitAll()
                                 .anyRequest().authenticated())
                 .rememberMe(Customizer.withDefaults())
                 .formLogin(formLogin -> formLogin.loginPage("/login"));
