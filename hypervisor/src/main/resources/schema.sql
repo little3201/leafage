@@ -27,9 +27,6 @@ create sequence connections_seq start with 1 increment by 50;
 create sequence fields_seq start with 1 increment by 50;
 create sequence file_records_seq start with 1 increment by 50;
 create sequence fragments_seq start with 1 increment by 50;
-create sequence message_inbox_seq start with 1 increment by 50;
-create sequence message_targets_seq start with 1 increment by 50;
-create sequence messages_seq start with 1 increment by 50;
 create sequence module_samples_seq start with 1 increment by 50;
 create sequence modules_seq start with 1 increment by 50;
 create sequence operation_logs_seq start with 1 increment by 50;
@@ -53,9 +50,6 @@ create table connections (port integer, created_date timestamp(6) with time zone
 create table fields (editable boolean not null, is_unique boolean, length integer, nullable boolean not null, queryable boolean not null, sortable boolean not null, created_date timestamp(6) with time zone, id bigint not null, last_modified_date timestamp(6) with time zone, scheme_id bigint not null, created_by varchar(255), data_type varchar(255), field_type varchar(255), form_type varchar(255), last_modified_by varchar(255), name varchar(255), query_type varchar(255), table_name varchar(255) not null, ts_type varchar(255), primary key (id));
 create table file_records (directory boolean not null, enabled boolean not null, created_date timestamp(6) with time zone, id bigint not null, last_modified_date timestamp(6) with time zone, size bigint, superior_id bigint, name varchar(50) not null unique, content_type varchar(255), created_by varchar(255), extension varchar(255), last_modified_by varchar(255), path varchar(255), primary key (id));
 create table fragments (enabled boolean not null, version integer not null, created_date timestamp(6) with time zone, id bigint not null, last_modified_date timestamp(6) with time zone, body text, created_by varchar(255), imports text, language varchar(255) check ((language in ('JAVA','YML','XML','SQL','TS','TSX','JS','JSX','VUE','REACT'))), last_modified_by varchar(255), name varchar(255), primary key (id));
-create table message_inbox (created_date timestamp(6) with time zone, id bigint not null, last_modified_date timestamp(6) with time zone, message_id bigint not null, read_at timestamp(6), receiver varchar(64) not null, created_by varchar(255), last_modified_by varchar(255), status varchar(255) check ((status in ('READ','UNREAD'))), primary key (id));
-create table message_targets (id bigint not null, message_id bigint, target_id bigint, type varchar(255) check ((type in ('USER','GROUP','ROLE'))), primary key (id));
-create table messages (created_date timestamp(6) with time zone, id bigint not null, last_modified_date timestamp(6) with time zone, published_at timestamp(6), body varchar(255), created_by varchar(255), last_modified_by varchar(255), scope varchar(255) check ((scope in ('ALL','USER','GROUP','ROLE'))), status varchar(255) check ((status in ('DRAFT','PUBLISHED','REVOKED'))), title varchar(255), type varchar(255), primary key (id));
 create table module_samples (id bigint not null, module_id bigint, sample_id bigint, primary key (id));
 create table modules (enabled boolean not null, version integer not null, created_date timestamp(6) with time zone, id bigint not null, last_modified_date timestamp(6) with time zone, created_by varchar(255), last_modified_by varchar(255), name varchar(255), primary key (id));
 create table operation_logs (created_date timestamp(6) with time zone, duration bigint not null, id bigint not null, last_modified_date timestamp(6) with time zone, target_id bigint, action varchar(255), created_by varchar(255), last_modified_by varchar(255), message text, module varchar(255), response text, status varchar(255) check ((status in ('SUCCEED','FAILED'))), params jsonb, primary key (id));
@@ -73,8 +67,6 @@ create table section_datas (created_date timestamp(6) with time zone, id bigint 
 create table section_fields (length integer, required boolean not null, created_date timestamp(6) with time zone, id bigint not null, last_modified_date timestamp(6) with time zone, section_id bigint, created_by varchar(255), field varchar(255), last_modified_by varchar(255), name varchar(255), type varchar(255) check ((type in ('STRING','NUMBER','BOOLEAN','DATE','DATETIME'))), primary key (id));
 create table sections (enabled boolean not null, level integer, sequence integer, created_date timestamp(6) with time zone, id bigint not null, last_modified_date timestamp(6) with time zone, owner_id bigint, superior_id bigint, created_by varchar(255), last_modified_by varchar(255), name varchar(255), owner_type varchar(255) check ((owner_type in ('ARCHIVE','TEMPLATE','REPORT'))), body jsonb, primary key (id));
 create table templates (enabled boolean not null, version integer not null, created_date timestamp(6) with time zone, id bigint not null, last_modified_date timestamp(6) with time zone, created_by varchar(255), last_modified_by varchar(255), name varchar(255), status varchar(255) check ((status in ('DRAFT','PUBLISHED','ARCHIVED'))), type varchar(255) check ((type in ('WORD','EXCEL'))), primary key (id));
-alter table if exists message_inbox add constraint FKs7wabucg2fafsco701iy76mhk foreign key (message_id) references messages;
-alter table if exists message_targets add constraint FK1wo72tib2k3odojt5pcndgaiu foreign key (message_id) references messages;
 alter table if exists scheme_tables add constraint FKgjisamonsjf6e0ax11k083dh1 foreign key (scheme_id) references schemes;
 
 -- ---------------------------------------------------------------------------

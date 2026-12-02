@@ -28,6 +28,9 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.test.util.ReflectionTestUtils;
+import top.leafage.auth.identity.repository.GroupRepository;
+import top.leafage.auth.identity.repository.RoleRepository;
+import top.leafage.auth.identity.repository.UserRepository;
 import top.leafage.auth.messages.domain.Message;
 import top.leafage.auth.messages.domain.MessageTarget;
 import top.leafage.auth.messages.domain.dto.MessageDTO;
@@ -62,6 +65,15 @@ class MessageServiceImplTest {
 
     @Mock
     private MessageTargetRepository messageTargetRepository;
+
+    @Mock
+    private UserRepository userRepository;
+
+    @Mock
+    private GroupRepository groupRepository;
+
+    @Mock
+    private RoleRepository roleRepository;
 
     @InjectMocks
     private MessageServiceImpl messageService;
