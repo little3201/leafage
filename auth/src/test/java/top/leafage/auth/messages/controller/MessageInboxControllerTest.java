@@ -27,11 +27,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
-import top.leafage.hypervisor.messages.domain.Message;
-import top.leafage.hypervisor.messages.domain.MessageInbox;
-import top.leafage.hypervisor.messages.domain.vo.MessageInboxVO;
-import top.leafage.hypervisor.messages.domain.vo.MessageVO;
-import top.leafage.hypervisor.messages.service.MessageInboxService;
+import top.leafage.auth.messages.domain.Message;
+import top.leafage.auth.messages.domain.MessageInbox;
+import top.leafage.auth.messages.domain.vo.MessageInboxVO;
+import top.leafage.auth.messages.domain.vo.MessageVO;
+import top.leafage.auth.messages.service.MessageInboxService;
 
 import java.util.List;
 
