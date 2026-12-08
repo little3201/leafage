@@ -42,11 +42,10 @@ public class OperationLogListener {
             """;
 
     private final JdbcTemplate jdbcTemplate;
-    private final ObjectMapper objectMapper;
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
-    public OperationLogListener(JdbcTemplate jdbcTemplate, ObjectMapper objectMapper) {
+    public OperationLogListener(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
-        this.objectMapper = objectMapper;
     }
 
     @Async
