@@ -8,18 +8,9 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true
-    properties:
-      hibernate:
-        format_sql: true
 
   security:
     oauth2:
       resourceserver:
         jwt:
           issuer-uri: http://127.0.0.1:8761
-
-  servlet:
-    multipart:
-      max-file-size: 100MB
-      max-request-size: 100MB
