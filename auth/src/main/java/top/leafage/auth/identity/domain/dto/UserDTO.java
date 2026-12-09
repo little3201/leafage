@@ -21,7 +21,7 @@ import jakarta.validation.constraints.NotBlank;
 import top.leafage.auth.identity.domain.User;
 
 /**
- * dto class for user.
+ * vo class for user.
  *
  * @author wq li
  */

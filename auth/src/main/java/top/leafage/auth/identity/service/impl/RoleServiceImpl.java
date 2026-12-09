@@ -35,7 +35,7 @@ import java.util.List;
 import java.util.NoSuchElementException;
 
 import static org.springframework.data.relational.core.query.Query.query;
-import static top.leafage.auth.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
+import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
 
 /**
  * role service impl.

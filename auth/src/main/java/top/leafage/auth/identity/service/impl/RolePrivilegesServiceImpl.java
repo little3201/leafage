@@ -34,7 +34,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-import static top.leafage.auth.constants.GlobalConstant._MUST_NOT_BE_NULL;
+import static top.leafage.common.core.constants.GlobalConstant._MUST_NOT_BE_NULL;
 
 
 /**

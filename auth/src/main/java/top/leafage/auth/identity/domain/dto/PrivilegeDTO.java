@@ -22,7 +22,7 @@ import top.leafage.auth.identity.domain.Privilege;
 import java.util.Set;
 
 /**
- * dto class for privilege.
+ * vo class for privilege.
  *
  * @author wq li
  */

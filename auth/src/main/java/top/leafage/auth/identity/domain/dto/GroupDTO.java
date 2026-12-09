@@ -20,7 +20,7 @@ import jakarta.validation.constraints.NotBlank;
 import top.leafage.auth.identity.domain.Group;
 
 /**
- * dto class for group.
+ * vo class for group.
  *
  * @author wq li
  */

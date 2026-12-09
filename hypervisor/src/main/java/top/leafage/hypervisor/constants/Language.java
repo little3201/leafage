@@ -15,7 +15,7 @@
  *
  */
 
-package top.leafage.hypervisor.constants;
+package top.leafage.common.core.constants;
 
 /**
  * code language

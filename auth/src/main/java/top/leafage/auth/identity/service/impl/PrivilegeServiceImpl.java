@@ -37,7 +37,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static org.springframework.data.relational.core.query.Query.query;
-import static top.leafage.auth.constants.GlobalConstant.*;
+import static top.leafage.common.core.constants.GlobalConstant.*;
 import static top.leafage.common.data.core.converter.ModelToTreeNodeConverter.toTree;
 
 /**

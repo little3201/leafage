@@ -19,7 +19,7 @@ package top.leafage.auth.identity.domain.dto;
 import top.leafage.auth.identity.domain.Role;
 
 /**
- * dto class for role.
+ * vo class for role.
  *
  * @author wq li
  */
