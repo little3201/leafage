@@ -39,7 +39,6 @@ import top.leafage.auth.identity.service.RolePrivilegesService;
 import top.leafage.auth.identity.service.RoleService;
 
 import java.util.List;
-import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.*;
@@ -237,7 +236,7 @@ class RoleControllerTest {
 
     @Test
     void relationPrivileges() {
-        when(rolePrivilegesService.relation(anyLong(), anyLong(), anyString())).thenReturn(mock(RolePrivileges.class));
+        when(rolePrivilegesService.authorize(anyLong(), anyLong(), anyString())).thenReturn(mock(RolePrivileges.class));
 
         assertThat(mvc.patch().uri("/roles/{id}/privileges/{privilegeId}", 1L, 1L)
                 .queryParam("action", "create")
@@ -250,7 +249,7 @@ class RoleControllerTest {
 
     @Test
     void relationPrivileges_error() {
-        doThrow(new RuntimeException()).when(rolePrivilegesService).relation(anyLong(), anyLong(), anyString());
+        doThrow(new RuntimeException()).when(rolePrivilegesService).authorize(anyLong(), anyLong(), anyString());
 
         assertThat(mvc.patch().uri("/roles/{id}/privileges/{privilegeId}", 1L, 1L)
                 .queryParam("action", "create")

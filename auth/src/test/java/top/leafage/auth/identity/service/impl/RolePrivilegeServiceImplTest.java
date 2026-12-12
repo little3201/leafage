@@ -86,7 +86,7 @@ class RolePrivilegeServiceImplTest {
         when(rolePrivilegesRepository.findByRoleIdAndPrivilegeId(anyLong(), anyLong())).thenReturn(Optional.empty());
         when(rolePrivilegesRepository.save(any(RolePrivileges.class))).thenReturn(rolePrivilege);
 
-        RolePrivileges relation = rolePrivilegesService.relation(1L, 1L, "test");
+        RolePrivileges relation = rolePrivilegesService.authorize(1L, 1L, "test");
         assertEquals(1, relation.getRoleId().getId());
         verify(rolePrivilegesRepository).save(any(RolePrivileges.class));
         verify(authoritySyncService).refreshByRole(1L);

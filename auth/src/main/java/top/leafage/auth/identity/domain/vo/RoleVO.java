@@ -26,12 +26,16 @@ import top.leafage.auth.identity.domain.Role;
 public record RoleVO(
         Long id,
         String name,
+        String code,
+        boolean builtIn,
         boolean enabled
 ) {
     public static RoleVO from(Role entity) {
         return new RoleVO(
                 entity.getId(),
                 entity.getName(),
+                entity.getCode(),
+                entity.isBuiltIn(),
                 entity.isEnabled()
         );
     }

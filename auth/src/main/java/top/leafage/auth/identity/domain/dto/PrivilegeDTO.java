@@ -58,7 +58,6 @@ public class PrivilegeDTO {
                 dto.getPath(),
                 dto.getRedirect(),
                 dto.getComponent(),
-                dto.getIcon(),
                 toActions(dto.getActions())
         );
     }
@@ -69,7 +68,6 @@ public class PrivilegeDTO {
         entity.setPath(this.path);
         entity.setRedirect(this.redirect);
         entity.setComponent(this.component);
-        entity.setIcon(this.icon);
         entity.setActions(toActions(this.actions));
     }
 

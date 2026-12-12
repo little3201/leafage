@@ -32,7 +32,6 @@ import top.leafage.common.poi.excel.ExcelReader;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.Set;
 
 /**
  * role controller.
@@ -121,7 +120,7 @@ public class RoleController {
      *
      * @param id the pk.
      */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_roles:remove')")
+    @PreAuthorize("hasRole('ADMIN') || hasRole('ADMIN') || hasAuthority('SCOPE_roles:remove')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> remove(@PathVariable Long id) {
         roleService.remove(id);
@@ -134,7 +133,7 @@ public class RoleController {
      * @param id the pk.
      * @return the result.
      */
-    @PreAuthorize("hasAuthority('SCOPE_roles:enable')")
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_roles:enable')")
     @PatchMapping("/{id}")
     public ResponseEntity<Boolean> enable(@PathVariable Long id) {
         boolean enabled = roleService.enable(id);
@@ -146,7 +145,7 @@ public class RoleController {
      *
      * @return the result.
      */
-    @PreAuthorize("hasAuthority('SCOPE_roles:import')")
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_roles:import')")
     @PostMapping("/import")
     public ResponseEntity<List<RoleVO>> importFromFile(MultipartFile file) throws IOException {
         List<RoleDTO> dtoList = ExcelReader.read(file.getInputStream(), RoleDTO.class);
@@ -163,10 +162,11 @@ public class RoleController {
      * @param action      操作
      * @return 操作结果
      */
-    @PatchMapping("/{id}/privileges/{privilegeId}")
-    public ResponseEntity<RolePrivileges> relationPrivileges(@PathVariable Long id, @PathVariable Long privilegeId,
-                                                             String action) {
-        RolePrivileges rolePrivilege = rolePrivilegesService.relation(id, privilegeId, action);
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('roles:authorize')")
+    @PatchMapping("/{id}/privileges")
+    public ResponseEntity<RolePrivileges> authorize(@PathVariable Long id, @PathVariable Long privilegeId,
+                                                    String action) {
+        RolePrivileges rolePrivilege = rolePrivilegesService.authorize(id, privilegeId, action);
         return ResponseEntity.ok(rolePrivilege);
     }
 
@@ -180,20 +180,5 @@ public class RoleController {
     public ResponseEntity<List<RolePrivileges>> privileges(@PathVariable Long id) {
         List<RolePrivileges> privileges = rolePrivilegesService.privileges(id);
         return ResponseEntity.ok(privileges);
-    }
-
-    /**
-     * 删除 role-privilege关联
-     *
-     * @param id          role id
-     * @param privilegeId privilege id
-     * @param action      操作
-     * @return 操作结果
-     */
-    @DeleteMapping("/{id}/privileges/{privilegeId}")
-    public ResponseEntity<Void> removePrivileges(@PathVariable Long id, @PathVariable Long privilegeId,
-                                                 String action) {
-        rolePrivilegesService.removeRelation(id, privilegeId, action);
-        return ResponseEntity.noContent().build();
     }
 }

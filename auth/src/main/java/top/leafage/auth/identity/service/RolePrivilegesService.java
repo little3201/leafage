@@ -52,7 +52,7 @@ public interface RolePrivilegesService {
      * @param action      操作
      * @return 结果集
      */
-    RolePrivileges relation(Long roleId, Long privilegeId, String action);
+    RolePrivileges authorize(Long roleId, Long privilegeId, String action);
 
     /**
      * 移除role-privilege关系

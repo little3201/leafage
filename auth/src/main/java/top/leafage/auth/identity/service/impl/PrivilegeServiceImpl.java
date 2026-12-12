@@ -256,7 +256,6 @@ public class PrivilegeServiceImpl implements PrivilegeService {
             meta.put("path", privilege.getPath());
             meta.put("redirect", privilege.getRedirect());
             meta.put("component", privilege.getComponent());
-            meta.put("icon", privilege.getIcon());
             if (privilege.getActions() != null) {
                 meta.put("actions", privilege.getActions().stream()
                         .map(PrivilegeActions::getAction)

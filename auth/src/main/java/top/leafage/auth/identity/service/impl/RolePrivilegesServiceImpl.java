@@ -76,7 +76,7 @@ public class RolePrivilegesServiceImpl implements RolePrivilegesService {
      */
     @Transactional
     @Override
-    public RolePrivileges relation(Long roleId, Long privilegeId, String action) {
+    public RolePrivileges authorize(Long roleId, Long privilegeId, String action) {
         Assert.notNull(roleId, String.format(_MUST_NOT_BE_NULL, "roleId"));
         Assert.notNull(privilegeId, String.format(_MUST_NOT_BE_NULL, "privilegeId"));
 
