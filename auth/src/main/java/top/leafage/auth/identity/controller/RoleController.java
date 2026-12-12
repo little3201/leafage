@@ -1,18 +1,16 @@
 /*
+ * Copyright(c) 2019-present the original author or authors.
  *
- *  * Copyright(c) 2019-present the original author or authors.
- *  *
- *  * Licensed under the Apache License, Version 2.0 (the "License");
- *  * you may not use this file except in compliance with the License.
- *  * You may obtain a copy of the License at
- *  *       https://www.apache.org/licenses/LICENSE-2.0
- *  *
- *  * Unless required by applicable law or agreed to in writing, software
- *  * distributed under the License is distributed on an "AS IS" BASIS,
- *  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- *  * See the License for the specific language governing permissions and
- *  * limitations under the License.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *       https://www.apache.org/licenses/LICENSE-2.0
  *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 package top.leafage.auth.identity.controller;
 
@@ -23,18 +21,18 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import top.leafage.auth.identity.domain.RolePrivileges;
-import top.leafage.auth.identity.domain.dto.RoleDTO;
-import top.leafage.auth.identity.domain.vo.RoleVO;
-import top.leafage.auth.identity.service.RolePrivilegesService;
-import top.leafage.auth.identity.service.RoleService;
 import top.leafage.common.poi.excel.ExcelReader;
+import top.leafage.auth.identity.domain.dto.PrivilegeActionsDTO;
+import top.leafage.auth.identity.domain.dto.RoleDTO;
+import top.leafage.auth.identity.domain.vo.PrivilegeActionsVO;
+import top.leafage.auth.identity.domain.vo.RoleVO;
+import top.leafage.auth.identity.service.RoleService;
 
 import java.io.IOException;
 import java.util.List;
 
 /**
- * role controller.
+ * Role controller.
  *
  * @author wq li
  */
@@ -43,19 +41,15 @@ import java.util.List;
 public class RoleController {
 
     private final RoleService roleService;
-    private final RolePrivilegesService rolePrivilegesService;
 
     /**
      * Constructor for RoleController.
      *
-     * @param roleService           a {@link RoleService} object
-     * @param rolePrivilegesService a {@link RolePrivilegesService} object
+     * @param roleService a {@link RoleService} object
      */
-    public RoleController(RoleService roleService, RolePrivilegesService rolePrivilegesService) {
+    public RoleController(RoleService roleService) {
         this.roleService = roleService;
-        this.rolePrivilegesService = rolePrivilegesService;
     }
-
 
     /**
      * Retrieves a paginated list of records.
@@ -67,7 +61,7 @@ public class RoleController {
      * @param filters    The filters.
      * @return A paginated list of records, or 204 status code if an error occurs.
      */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_roles')")
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('roles')")
     @GetMapping
     public ResponseEntity<Page<RoleVO>> retrieve(@RequestParam int page, @RequestParam int size,
                                                  String sortBy, boolean descending, String filters) {
@@ -78,10 +72,10 @@ public class RoleController {
     /**
      * fetch by id.
      *
-     * @param id the pk.
+     * @param id The pk.
      * @return 如果查询到数据，返回查询到的信息，否则返回204状态码
      */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_roles')")
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('roles')")
     @GetMapping("/{id}")
     public ResponseEntity<RoleVO> fetch(@PathVariable Long id) {
         RoleVO vo = roleService.fetch(id);
@@ -94,7 +88,7 @@ public class RoleController {
      * @param dto the request body.
      * @return the result.
      */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_roles:create')")
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('roles:create')")
     @PostMapping
     public ResponseEntity<RoleVO> create(@Valid @RequestBody RoleDTO dto) {
         RoleVO vo = roleService.create(dto);
@@ -104,11 +98,11 @@ public class RoleController {
     /**
      * modify.
      *
-     * @param id  the pk.
+     * @param id  The pk.
      * @param dto the request body.
      * @return the result.
      */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_roles:modify')")
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('roles:modify')")
     @PutMapping("/{id}")
     public ResponseEntity<RoleVO> modify(@PathVariable Long id, @Valid @RequestBody RoleDTO dto) {
         RoleVO vo = roleService.modify(id, dto);
@@ -116,11 +110,11 @@ public class RoleController {
     }
 
     /**
-     * remove.
+     * Remove.
      *
-     * @param id the pk.
+     * @param id The pk.
      */
-    @PreAuthorize("hasRole('ADMIN') || hasRole('ADMIN') || hasAuthority('SCOPE_roles:remove')")
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('roles:remove')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> remove(@PathVariable Long id) {
         roleService.remove(id);
@@ -128,24 +122,37 @@ public class RoleController {
     }
 
     /**
-     * enable.
+     * Enable.
      *
-     * @param id the pk.
+     * @param id The pk.
      * @return the result.
      */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_roles:enable')")
-    @PatchMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('roles:enable')")
+    @PatchMapping("/{id}/enable")
     public ResponseEntity<Boolean> enable(@PathVariable Long id) {
         boolean enabled = roleService.enable(id);
         return ResponseEntity.ok(enabled);
     }
 
     /**
-     * import..
+     * Disable.
+     *
+     * @param id The pk.
+     * @return 编辑后的信息，否则返回417状态码
+     */
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('roles:disable')")
+    @PatchMapping("/{id}/disable")
+    public ResponseEntity<Boolean> disable(@PathVariable Long id) {
+        boolean disable = roleService.disable(id);
+        return ResponseEntity.ok(disable);
+    }
+
+    /**
+     * import.
      *
      * @return the result.
      */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_roles:import')")
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('roles:import')")
     @PostMapping("/import")
     public ResponseEntity<List<RoleVO>> importFromFile(MultipartFile file) throws IOException {
         List<RoleDTO> dtoList = ExcelReader.read(file.getInputStream(), RoleDTO.class);
@@ -157,17 +164,15 @@ public class RoleController {
     /**
      * 保存role-privilege关联
      *
-     * @param id          role id
-     * @param privilegeId privilege id
-     * @param action      操作
+     * @param id   role id
+     * @param dtos privilege actions dto
      * @return 操作结果
      */
     @PreAuthorize("hasRole('ADMIN') || hasAuthority('roles:authorize')")
     @PatchMapping("/{id}/privileges")
-    public ResponseEntity<RolePrivileges> authorize(@PathVariable Long id, @PathVariable Long privilegeId,
-                                                    String action) {
-        RolePrivileges rolePrivilege = rolePrivilegesService.authorize(id, privilegeId, action);
-        return ResponseEntity.ok(rolePrivilege);
+    public ResponseEntity<Void> authorize(@PathVariable Long id, @RequestBody List<PrivilegeActionsDTO> dtos) {
+        roleService.authorize(id, dtos);
+        return ResponseEntity.ok().build();
     }
 
     /**
@@ -176,9 +181,11 @@ public class RoleController {
      * @param id role代码
      * @return 操作结果
      */
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('roles:authorize')")
     @GetMapping("/{id}/privileges")
-    public ResponseEntity<List<RolePrivileges>> privileges(@PathVariable Long id) {
-        List<RolePrivileges> privileges = rolePrivilegesService.privileges(id);
+    public ResponseEntity<List<PrivilegeActionsVO>> privileges(@PathVariable Long id) {
+        List<PrivilegeActionsVO> privileges = roleService.privileges(id);
         return ResponseEntity.ok(privileges);
     }
+
 }

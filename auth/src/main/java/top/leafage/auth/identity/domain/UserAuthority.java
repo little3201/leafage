@@ -23,14 +23,14 @@ import org.springframework.data.relational.core.mapping.Table;
  * @author wq li
  */
 @Table(name = "authorities")
-public class UserAuthorities {
+public class UserAuthority {
 
     private String authority;
 
-    public UserAuthorities() {
+    public UserAuthority() {
     }
 
-    public UserAuthorities(String authority) {
+    public UserAuthority(String authority) {
         this.authority = authority;
     }
 

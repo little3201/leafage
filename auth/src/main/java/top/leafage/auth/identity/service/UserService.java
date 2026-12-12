@@ -18,8 +18,8 @@
 
 package top.leafage.auth.identity.service;
 
-import top.leafage.auth.identity.domain.UserRoles;
 import top.leafage.auth.identity.domain.dto.UserDTO;
+import top.leafage.auth.identity.domain.vo.RoleVO;
 import top.leafage.auth.identity.domain.vo.UserVO;
 import top.leafage.common.data.jdbc.JdbcCrudService;
 
@@ -36,27 +36,27 @@ public interface UserService extends JdbcCrudService<UserDTO, UserVO> {
     UserVO fetch();
 
     /**
-     * 查询用户关联的角色.
+     * 添加 role
      *
-     * @param userId the pk of user.
+     * @param id      the pk of group.
+     * @param roleIds the pk of roles.
+     */
+    void addRoles(Long id, Set<Long> roleIds);
+
+    /**
+     * 查询 role
+     *
+     * @param id the pk of group.
      * @return 数据集
      */
-    List<UserRoles> roles(Long userId);
+    List<RoleVO> roles(Long id);
 
     /**
-     * 保存 user-roles 关系.
+     * 移除 role
      *
-     * @param userId  user id
-     * @param roleIds role ids
-     * @return 结果集
+     * @param id      the pk of group.
+     * @param roleIds the pk of roles.
      */
-    List<UserRoles> relationRoles(Long userId, Set<Long> roleIds);
+    void removeRoles(Long id, Set<Long> roleIds);
 
-    /**
-     * 移除 user-roles 关系.
-     *
-     * @param userId  user id
-     * @param roleIds role ids
-     */
-    void removeRoles(Long userId, Set<Long> roleIds);
 }

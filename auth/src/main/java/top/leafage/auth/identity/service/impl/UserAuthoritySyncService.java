@@ -42,19 +42,16 @@ public class UserAuthoritySyncService {
 
     private final UserRepository userRepository;
     private final GroupRepository groupRepository;
-    private final RolePrivilegesRepository rolePrivilegesRepository;
-    private final GroupPrivilegesRepository groupPrivilegesRepository;
+    private final RolePrivilegeRepository rolePrivilegeRepository;
     private final PrivilegeRepository privilegeRepository;
     private final JdbcTemplate jdbcTemplate;
 
     public UserAuthoritySyncService(UserRepository userRepository, GroupRepository groupRepository,
-                                    RolePrivilegesRepository rolePrivilegesRepository,
-                                    GroupPrivilegesRepository groupPrivilegesRepository,
+                                    RolePrivilegeRepository rolePrivilegeRepository,
                                     PrivilegeRepository privilegeRepository, JdbcTemplate jdbcTemplate) {
         this.userRepository = userRepository;
         this.groupRepository = groupRepository;
-        this.rolePrivilegesRepository = rolePrivilegesRepository;
-        this.groupPrivilegesRepository = groupPrivilegesRepository;
+        this.rolePrivilegeRepository = rolePrivilegeRepository;
         this.privilegeRepository = privilegeRepository;
         this.jdbcTemplate = jdbcTemplate;
     }
@@ -93,11 +90,13 @@ public class UserAuthoritySyncService {
         Assert.notNull(group.getId(), String.format(_MUST_NOT_BE_NULL, "group id"));
 
         Set<String> authorities = new HashSet<>();
-        groupPrivilegesRepository.findAllByGroupId(group.getId()).forEach(gp -> addGroupPrivilege(authorities, gp));
+        if (group.getGroupPrivileges() != null) {
+            group.getGroupPrivileges().forEach(gp -> addGroupPrivilege(authorities, gp));
+        }
         if (group.getRoles() != null) {
             group.getRoles().forEach(groupRole -> addRolePrivileges(authorities, groupRole.getRoleId().getId()));
         }
-        group.setAuthorities(authorities.stream().map(GroupAuthorities::new).collect(Collectors.toSet()));
+        group.setAuthorities(authorities.stream().map(GroupAuthority::new).collect(Collectors.toSet()));
         groupRepository.save(group);
     }
 
@@ -135,36 +134,35 @@ public class UserAuthoritySyncService {
         groupRepository.findAll().forEach(this::refreshGroup);
     }
 
-    private Set<String> userAuthorities(Set<UserRoles> roles) {
-        Assert.notEmpty(roles, String.format(_MUST_NOT_BE_NULL, "roles"));
-
+    private Set<String> userAuthorities(Set<UserRole> roles) {
         Set<String> authorities = new HashSet<>();
-        roles.forEach(userRole -> addRolePrivileges(authorities, userRole.getRoleId().getId()));
+        if (roles != null) {
+            roles.forEach(userRole -> addRolePrivileges(authorities, userRole.getRoleId().getId()));
+        }
         return authorities;
     }
 
     private void addRolePrivileges(Set<String> authorities, Long roleId) {
-        Assert.notEmpty(authorities, String.format(_MUST_NOT_BE_NULL, "authorities"));
         Assert.notNull(roleId, String.format(_MUST_NOT_BE_NULL, "roleId"));
 
-        rolePrivilegesRepository.findAllByRoleId(roleId).forEach(rolePrivilege ->
+        rolePrivilegeRepository.findAllByRoleId(roleId).forEach(rolePrivilege ->
                 privilegeRepository.findById(rolePrivilege.getPrivilegeId().getId()).ifPresent(privilege -> {
                     authorities.add(privilege.getName());
                     if (rolePrivilege.getActions() != null) {
                         rolePrivilege.getActions().stream()
-                                .map(RolePrivilegeActions::getAction)
+                                .map(RolePrivilegeAction::getAction)
                                 .filter(StringUtils::hasText)
                                 .forEach(action -> authorities.add(privilege.getName() + ":" + action));
                     }
                 }));
     }
 
-    private void addGroupPrivilege(Set<String> authorities, GroupPrivileges groupPrivilege) {
+    private void addGroupPrivilege(Set<String> authorities, GroupPrivilege groupPrivilege) {
         privilegeRepository.findById(groupPrivilege.getPrivilegeId().getId()).ifPresent(privilege -> {
             authorities.add(privilege.getName());
             if (groupPrivilege.getActions() != null) {
                 groupPrivilege.getActions().stream()
-                        .map(GroupPrivilegeActions::getAction)
+                        .map(GroupPrivilegeAction::getAction)
                         .filter(StringUtils::hasText)
                         .forEach(action -> authorities.add(privilege.getName() + ":" + action));
             }

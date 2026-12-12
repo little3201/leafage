@@ -42,7 +42,7 @@ public class Privilege extends AbstractAuditable<String, Long> {
     private String component;
 
     @MappedCollection(idColumn = "privilege_id")
-    private Set<PrivilegeActions> actions;
+    private Set<PrivilegeAction> actions;
 
 
     private boolean enabled = true;
@@ -52,7 +52,7 @@ public class Privilege extends AbstractAuditable<String, Long> {
     }
 
     public Privilege(String name, AggregateReference<Privilege, Long> superiorId, String path, String redirect,
-                     String component, Set<PrivilegeActions> actions) {
+                     String component, Set<PrivilegeAction> actions) {
         this.name = name;
         this.superiorId = superiorId;
         this.path = path;
@@ -101,11 +101,11 @@ public class Privilege extends AbstractAuditable<String, Long> {
         this.component = component;
     }
 
-    public Set<PrivilegeActions> getActions() {
+    public Set<PrivilegeAction> getActions() {
         return actions;
     }
 
-    public void setActions(Set<PrivilegeActions> actions) {
+    public void setActions(Set<PrivilegeAction> actions) {
         this.actions = actions;
     }
 

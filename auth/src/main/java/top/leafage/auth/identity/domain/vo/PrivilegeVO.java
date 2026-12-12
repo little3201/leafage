@@ -17,7 +17,7 @@
 package top.leafage.auth.identity.domain.vo;
 
 import top.leafage.auth.identity.domain.Privilege;
-import top.leafage.auth.identity.domain.PrivilegeActions;
+import top.leafage.auth.identity.domain.PrivilegeAction;
 
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -51,7 +51,7 @@ public record PrivilegeVO(
                 entity.getRedirect(),
                 entity.getComponent(),
                 entity.getActions() == null ? Set.of()
-                        : entity.getActions().stream().map(PrivilegeActions::getAction)
+                        : entity.getActions().stream().map(PrivilegeAction::getAction)
                         .collect(Collectors.toSet()),
                 entity.isEnabled(),
                 count

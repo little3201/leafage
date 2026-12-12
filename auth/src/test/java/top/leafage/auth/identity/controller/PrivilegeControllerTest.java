@@ -35,7 +35,6 @@ import tools.jackson.databind.ObjectMapper;
 import top.leafage.auth.identity.domain.dto.PrivilegeDTO;
 import top.leafage.auth.identity.domain.vo.PrivilegeVO;
 import top.leafage.auth.identity.service.PrivilegeService;
-import top.leafage.auth.identity.service.RolePrivilegesService;
 import top.leafage.common.data.core.domain.TreeNode;
 
 import java.util.Collections;
@@ -68,16 +67,13 @@ class PrivilegeControllerTest {
     @MockitoBean
     private PrivilegeService privilegeService;
 
-    @MockitoBean
-    private RolePrivilegesService rolePrivilegesService;
-
     private PrivilegeVO vo;
 
     private PrivilegeDTO dto;
 
     @BeforeEach
     void setUp() {
-        vo = new PrivilegeVO(1L, "test", null, "test", "test", "#", "icon", Set.of("create,modify"), true, 0);
+        vo = new PrivilegeVO(1L, "test", null, "test", "test", "#", Set.of("create,modify"), true, 0);
 
         dto = new PrivilegeDTO();
         dto.setName("test");

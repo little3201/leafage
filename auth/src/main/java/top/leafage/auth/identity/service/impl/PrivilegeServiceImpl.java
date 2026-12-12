@@ -27,10 +27,10 @@ import org.springframework.data.relational.core.query.Criteria;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
-import top.leafage.auth.identity.domain.GroupPrivilegeActions;
+import top.leafage.auth.identity.domain.GroupPrivilegeAction;
 import top.leafage.auth.identity.domain.Privilege;
-import top.leafage.auth.identity.domain.PrivilegeActions;
-import top.leafage.auth.identity.domain.RolePrivilegeActions;
+import top.leafage.auth.identity.domain.PrivilegeAction;
+import top.leafage.auth.identity.domain.RolePrivilegeAction;
 import top.leafage.auth.identity.domain.dto.PrivilegeDTO;
 import top.leafage.auth.identity.domain.vo.PrivilegeVO;
 import top.leafage.auth.identity.repository.*;
@@ -52,30 +52,30 @@ import static top.leafage.common.data.core.converter.AbstractTreeNodeConverter.b
 @Service
 public class PrivilegeServiceImpl implements PrivilegeService {
 
-    private final RolePrivilegesRepository rolePrivilegesRepository;
+    private final RolePrivilegeRepository rolePrivilegeRepository;
     private final PrivilegeRepository privilegeRepository;
     private final GroupRepository groupRepository;
     private final UserRepository userRepository;
-    private final GroupPrivilegesRepository groupPrivilegesRepository;
+    private final GroupPrivilegeRepository groupPrivilegeRepository;
     private final UserAuthoritySyncService authoritySyncService;
     private final JdbcAggregateTemplate jdbcAggregateTemplate;
 
     /**
      * Constructor for PrivilegeServiceImpl.
      *
-     * @param rolePrivilegesRepository a {@link RolePrivilegesRepository} object
+     * @param rolePrivilegeRepository a {@link RolePrivilegeRepository} object
      * @param privilegeRepository      a {@link PrivilegeRepository} object
      */
-    public PrivilegeServiceImpl(RolePrivilegesRepository rolePrivilegesRepository,
+    public PrivilegeServiceImpl(RolePrivilegeRepository rolePrivilegeRepository,
                                 PrivilegeRepository privilegeRepository, GroupRepository groupRepository,
-                                UserRepository userRepository, GroupPrivilegesRepository groupPrivilegesRepository,
+                                UserRepository userRepository, GroupPrivilegeRepository groupPrivilegeRepository,
                                 UserAuthoritySyncService authoritySyncService,
                                 JdbcAggregateTemplate jdbcAggregateTemplate) {
-        this.rolePrivilegesRepository = rolePrivilegesRepository;
+        this.rolePrivilegeRepository = rolePrivilegeRepository;
         this.privilegeRepository = privilegeRepository;
         this.groupRepository = groupRepository;
         this.userRepository = userRepository;
-        this.groupPrivilegesRepository = groupPrivilegesRepository;
+        this.groupPrivilegeRepository = groupPrivilegeRepository;
         this.authoritySyncService = authoritySyncService;
         this.jdbcAggregateTemplate = jdbcAggregateTemplate;
     }
@@ -108,12 +108,12 @@ public class PrivilegeServiceImpl implements PrivilegeService {
         Map<Long, Set<String>> privilegeActionsMap = new HashMap<>();
         // Group
         groupRepository.findAllByMemberUsername(username).forEach(group -> {
-            groupPrivilegesRepository.findAllByGroupId(group.getId())
+            groupPrivilegeRepository.findAllByGroupId(group.getId())
                     .forEach(gp -> mergeActions(gp.getPrivilegeId().getId(), groupActionValues(gp.getActions()),
                             privilegeActionsMap));
             if (group.getRoles() != null) {
                 group.getRoles().forEach(groupRole ->
-                        rolePrivilegesRepository.findAllByRoleId(groupRole.getRoleId().getId())
+                        rolePrivilegeRepository.findAllByRoleId(groupRole.getRoleId().getId())
                                 .forEach(rp -> mergeActions(rp.getPrivilegeId().getId(), roleActionValues(rp.getActions()),
                                         privilegeActionsMap)));
             }
@@ -123,7 +123,7 @@ public class PrivilegeServiceImpl implements PrivilegeService {
         userRepository.findByUsername(username).ifPresent(user -> {
             if (user.getRoles() != null) {
                 user.getRoles().forEach(userRole ->
-                        rolePrivilegesRepository.findAllByRoleId(userRole.getRoleId().getId())
+                        rolePrivilegeRepository.findAllByRoleId(userRole.getRoleId().getId())
                                 .forEach(rp -> mergeActions(rp.getPrivilegeId().getId(), roleActionValues(rp.getActions()),
                                         privilegeActionsMap)));
             }
@@ -141,7 +141,7 @@ public class PrivilegeServiceImpl implements PrivilegeService {
         privilegeActionsMap.forEach((id, actions) -> {
             Privilege privilege = privilegeMap.get(id);
             if (privilege != null) {
-                privilege.setActions(actions.stream().map(PrivilegeActions::new).collect(Collectors.toSet()));
+                privilege.setActions(actions.stream().map(PrivilegeAction::new).collect(Collectors.toSet()));
             }
         });
 
@@ -214,12 +214,12 @@ public class PrivilegeServiceImpl implements PrivilegeService {
         return PrivilegeVO.from(entity);
     }
 
-    private Set<String> groupActionValues(Set<GroupPrivilegeActions> actions) {
-        return actions.stream().map(GroupPrivilegeActions::getAction).collect(Collectors.toSet());
+    private Set<String> groupActionValues(Set<GroupPrivilegeAction> actions) {
+        return actions.stream().map(GroupPrivilegeAction::getAction).collect(Collectors.toSet());
     }
 
-    private Set<String> roleActionValues(Set<RolePrivilegeActions> actions) {
-        return actions.stream().map(RolePrivilegeActions::getAction).collect(Collectors.toSet());
+    private Set<String> roleActionValues(Set<RolePrivilegeAction> actions) {
+        return actions.stream().map(RolePrivilegeAction::getAction).collect(Collectors.toSet());
     }
 
     private void mergeActions(Long privilegeId, Set<String> actions, Map<Long, Set<String>> map) {
@@ -258,7 +258,7 @@ public class PrivilegeServiceImpl implements PrivilegeService {
             meta.put("component", privilege.getComponent());
             if (privilege.getActions() != null) {
                 meta.put("actions", privilege.getActions().stream()
-                        .map(PrivilegeActions::getAction)
+                        .map(PrivilegeAction::getAction)
                         .collect(Collectors.toSet()));
             }
             return TreeNode.<Long>withId(privilege.getId())

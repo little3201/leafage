@@ -25,19 +25,26 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.jdbc.core.JdbcAggregateTemplate;
 import org.springframework.data.relational.core.query.Query;
+import org.springframework.test.util.ReflectionTestUtils;
+import top.leafage.auth.identity.domain.Role;
 import top.leafage.auth.identity.domain.User;
+import top.leafage.auth.identity.domain.UserRole;
 import top.leafage.auth.identity.domain.dto.UserDTO;
+import top.leafage.auth.identity.domain.vo.RoleVO;
 import top.leafage.auth.identity.domain.vo.UserVO;
 import top.leafage.auth.identity.repository.RoleRepository;
 import top.leafage.auth.identity.repository.UserRepository;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anySet;
 import static org.mockito.BDDMockito.when;
 import static org.mockito.Mockito.*;
 
@@ -174,11 +181,14 @@ class UserServiceImplTest {
     }
 
     @Test
-    void relationRoles() {
+    void addRoles() {
+        Role role = new Role("role", "ROLE");
+        ReflectionTestUtils.setField(role, "id", 2L);
         when(userRepository.findById(anyLong())).thenReturn(Optional.of(entity));
+        when(roleRepository.findAllById(anySet())).thenReturn(List.of(role));
 
-        var roles = userService.relationRoles(1L, java.util.Set.of(2L));
-        assertEquals(1, roles.size());
+        userService.addRoles(1L, Set.of(2L));
+
         verify(authoritySyncService).refreshUser(entity);
     }
 
@@ -221,4 +231,45 @@ class UserServiceImplTest {
         assertEquals("user not found: 1", exception.getMessage());
     }
 
+
+    @Test
+    void roles_with_data() {
+        entity.setRoles(new HashSet<>(Set.of(new UserRole(2L))));
+        when(userRepository.findById(1L)).thenReturn(Optional.of(entity));
+        when(roleRepository.findAllById(Set.of(2L))).thenReturn(List.of(role(2L)));
+
+        List<RoleVO> roles = userService.roles(1L);
+
+        assertEquals(1, roles.size());
+        assertEquals(2L, roles.getFirst().id());
+    }
+
+    @Test
+    void removeRoles() {
+        entity.setRoles(new HashSet<>(Set.of(new UserRole(2L))));
+        when(userRepository.findById(1L)).thenReturn(Optional.of(entity));
+        when(roleRepository.findAllById(Set.of(2L))).thenReturn(List.of(role(2L)));
+
+        userService.removeRoles(1L, Set.of(2L));
+
+        assertTrue(entity.getRoles().isEmpty());
+        verify(authoritySyncService).refreshUser(entity);
+    }
+
+    @Test
+    void addRoles_existing() {
+        entity.setRoles(new HashSet<>(Set.of(new UserRole(2L))));
+        when(userRepository.findById(1L)).thenReturn(Optional.of(entity));
+
+        userService.addRoles(1L, Set.of(2L));
+
+        verify(roleRepository, never()).findAllById(any());
+        verify(authoritySyncService, never()).refreshUser(any(User.class));
+    }
+
+    private Role role(Long id) {
+        Role role = new Role("role", "ROLE");
+        ReflectionTestUtils.setField(role, "id", id);
+        return role;
+    }
 }

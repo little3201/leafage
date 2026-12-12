@@ -24,14 +24,14 @@ import org.springframework.data.relational.core.mapping.Table;
  * entity class for privilege actions
  */
 @Table(name = "privilege_actions")
-public class PrivilegeActions {
+public class PrivilegeAction {
 
     private String action;
 
-    public PrivilegeActions() {
+    public PrivilegeAction() {
     }
 
-    public PrivilegeActions(String action) {
+    public PrivilegeAction(String action) {
         this.action = action;
     }
 

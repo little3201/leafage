@@ -21,6 +21,7 @@ import org.springframework.data.relational.core.mapping.MappedCollection;
 import org.springframework.data.relational.core.mapping.Table;
 import top.leafage.common.data.jdbc.domain.AbstractAuditable;
 
+import java.util.HashSet;
 import java.util.Set;
 
 /**
@@ -40,7 +41,7 @@ public class User extends AbstractAuditable<String, Long> {
     private String email;
 
     @MappedCollection(idColumn = "user_id")
-    private Set<UserRoles> roles;
+    private Set<UserRole> roles;
 
     private boolean enabled = true;
 
@@ -87,11 +88,28 @@ public class User extends AbstractAuditable<String, Long> {
         this.email = email;
     }
 
-    public Set<UserRoles> getRoles() {
+    public void addRole(Role role) {
+        if (roles == null) {
+            roles = new HashSet<>();
+        }
+        boolean exists = roles.stream()
+                .anyMatch(userRole -> role.getId().equals(userRole.getRoleId().getId()));
+        if (!exists) {
+            roles.add(new UserRole(role.getId()));
+        }
+    }
+
+    public void removeRole(Role role) {
+        if (roles != null) {
+            roles.removeIf(userRole -> role.getId().equals(userRole.getRoleId().getId()));
+        }
+    }
+
+    public Set<UserRole> getRoles() {
         return roles;
     }
 
-    public void setRoles(Set<UserRoles> roles) {
+    public void setRoles(Set<UserRole> roles) {
         this.roles = roles;
     }
 

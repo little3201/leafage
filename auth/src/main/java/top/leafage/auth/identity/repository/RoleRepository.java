@@ -48,4 +48,12 @@ public interface RoleRepository extends CrudRepository<Role, Long> {
     @Modifying
     @Query("UPDATE roles SET enabled = CASE WHEN enabled = true THEN false ELSE true END WHERE id = :id")
     int updateEnabledById(Long id);
+
+    @Modifying
+    @Query("UPDATE roles SET enabled = true WHERE id = :id")
+    int enableById(Long id);
+
+    @Modifying
+    @Query("UPDATE roles SET enabled = false WHERE id = :id")
+    int disableById(Long id);
 }

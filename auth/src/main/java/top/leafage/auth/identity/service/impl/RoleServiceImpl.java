@@ -26,17 +26,28 @@ import org.springframework.data.relational.core.query.Criteria;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
+import top.leafage.auth.identity.domain.Privilege;
+import top.leafage.auth.identity.domain.PrivilegeAction;
 import top.leafage.auth.identity.domain.Role;
+import top.leafage.auth.identity.domain.RolePrivilege;
+import top.leafage.auth.identity.domain.dto.PrivilegeActionsDTO;
 import top.leafage.auth.identity.domain.dto.RoleDTO;
+import top.leafage.auth.identity.domain.vo.PrivilegeActionsVO;
 import top.leafage.auth.identity.domain.vo.RoleVO;
 import top.leafage.auth.identity.repository.GroupRepository;
-import top.leafage.auth.identity.repository.RolePrivilegesRepository;
+import top.leafage.auth.identity.repository.PrivilegeRepository;
 import top.leafage.auth.identity.repository.RoleRepository;
 import top.leafage.auth.identity.repository.UserRepository;
 import top.leafage.auth.identity.service.RoleService;
 
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import static org.springframework.data.relational.core.query.Query.query;
 import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
@@ -52,23 +63,18 @@ public class RoleServiceImpl implements RoleService {
     private final RoleRepository roleRepository;
     private final UserRepository userRepository;
     private final GroupRepository groupRepository;
-    private final RolePrivilegesRepository rolePrivilegesRepository;
+    private final PrivilegeRepository privilegeRepository;
     private final UserAuthoritySyncService authoritySyncService;
     private final JdbcAggregateTemplate jdbcAggregateTemplate;
 
-    /**
-     * Constructor for RoleServiceImpl.
-     *
-     * @param roleRepository a {@link RoleRepository} object
-     */
     public RoleServiceImpl(RoleRepository roleRepository, UserRepository userRepository,
-                           GroupRepository groupRepository, RolePrivilegesRepository rolePrivilegesRepository,
+                           GroupRepository groupRepository, PrivilegeRepository privilegeRepository,
                            UserAuthoritySyncService authoritySyncService,
                            JdbcAggregateTemplate jdbcAggregateTemplate) {
         this.roleRepository = roleRepository;
         this.userRepository = userRepository;
         this.groupRepository = groupRepository;
-        this.rolePrivilegesRepository = rolePrivilegesRepository;
+        this.privilegeRepository = privilegeRepository;
         this.authoritySyncService = authoritySyncService;
         this.jdbcAggregateTemplate = jdbcAggregateTemplate;
     }
@@ -103,11 +109,20 @@ public class RoleServiceImpl implements RoleService {
     @Override
     public boolean enable(Long id) {
         Assert.notNull(id, ID_MUST_NOT_BE_NULL);
-
         if (!roleRepository.existsById(id)) {
             throw new NoSuchElementException("role not found: " + id);
         }
-        return roleRepository.updateEnabledById(id) > 0;
+        return roleRepository.enableById(id) > 0;
+    }
+
+    @Transactional
+    @Override
+    public boolean disable(Long id) {
+        Assert.notNull(id, ID_MUST_NOT_BE_NULL);
+        if (!roleRepository.existsById(id)) {
+            throw new NoSuchElementException("role not found: " + id);
+        }
+        return roleRepository.disableById(id) > 0;
     }
 
     /**
@@ -150,7 +165,6 @@ public class RoleServiceImpl implements RoleService {
     @Override
     public void remove(Long id) {
         Assert.notNull(id, ID_MUST_NOT_BE_NULL);
-
         if (!roleRepository.existsById(id)) {
             throw new NoSuchElementException("role not found: " + id);
         }
@@ -168,9 +182,68 @@ public class RoleServiceImpl implements RoleService {
             }
         });
 
-        rolePrivilegesRepository.deleteAll(rolePrivilegesRepository.findAllByRoleId(id));
         roleRepository.deleteById(id);
         authoritySyncService.refreshAll();
     }
 
+    @Override
+    @Transactional
+    public void authorize(Long id, Collection<PrivilegeActionsDTO> dtos) {
+        Assert.notNull(id, ID_MUST_NOT_BE_NULL);
+
+        Role role = roleRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("role not found: " + id));
+
+        Set<Long> privilegeIds = dtos.stream()
+                .map(PrivilegeActionsDTO::getPrivilegeId)
+                .collect(Collectors.toSet());
+        Map<Long, Privilege> privileges = privilegeRepository.findAllById(privilegeIds)
+                .stream()
+                .collect(Collectors.toMap(Privilege::getId, Function.identity()));
+        if (privileges.size() != privilegeIds.size()) {
+            throw new IllegalArgumentException("Invalid privilege");
+        }
+
+        if (role.getRolePrivileges() == null) {
+            role.setRolePrivileges(new HashSet<>());
+        }
+        Map<Long, RolePrivilege> existing = role.getRolePrivileges().stream()
+                .collect(Collectors.toMap(item -> item.getPrivilegeId().getId(), Function.identity()));
+        Set<Long> toKeep = new HashSet<>();
+
+        for (PrivilegeActionsDTO dto : dtos) {
+            Privilege privilege = privileges.get(dto.getPrivilegeId());
+            Set<String> actions = dto.getActions() == null ? Set.of() : dto.getActions();
+            Set<String> allowed = privilege.getActions() == null ? Set.of()
+                    : privilege.getActions().stream().map(PrivilegeAction::getAction).collect(Collectors.toSet());
+            if (!allowed.containsAll(actions)) {
+                throw new IllegalArgumentException("Invalid action: " + actions);
+            }
+
+            RolePrivilege rolePrivilege = existing.get(dto.getPrivilegeId());
+            if (rolePrivilege != null) {
+                rolePrivilege.updateActions(actions);
+            } else {
+                rolePrivilege = new RolePrivilege(dto.getPrivilegeId(), actions);
+                role.getRolePrivileges().add(rolePrivilege);
+            }
+            toKeep.add(dto.getPrivilegeId());
+        }
+
+        role.getRolePrivileges().removeIf(item -> !toKeep.contains(item.getPrivilegeId().getId()));
+        roleRepository.save(role);
+        authoritySyncService.refreshByRole(role.getId());
+    }
+
+    @Override
+    public List<PrivilegeActionsVO> privileges(Long id) {
+        Assert.notNull(id, ID_MUST_NOT_BE_NULL);
+
+        Role role = roleRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("role not found: " + id));
+        if (role.getRolePrivileges() == null) {
+            return List.of();
+        }
+        return role.getRolePrivileges().stream().map(PrivilegeActionsVO::from).toList();
+    }
 }

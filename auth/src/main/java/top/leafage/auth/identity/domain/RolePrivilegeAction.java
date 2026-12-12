@@ -14,5 +14,33 @@
  *  * limitations under the License.
  *
  */
-@org.jspecify.annotations.NullMarked
-package top.leafage.auth.identity.service.impl;
+
+package top.leafage.auth.identity.domain;
+
+import com.fasterxml.jackson.annotation.JsonValue;
+import org.springframework.data.relational.core.mapping.Table;
+
+/**
+ * entity class for privilege actions
+ */
+@Table(name = "role_privilege_actions")
+public class RolePrivilegeAction {
+
+    private String action;
+
+    public RolePrivilegeAction() {
+    }
+
+    public RolePrivilegeAction(String action) {
+        this.action = action;
+    }
+
+    @JsonValue
+    public String getAction() {
+        return action;
+    }
+
+    public void setAction(String action) {
+        this.action = action;
+    }
+}

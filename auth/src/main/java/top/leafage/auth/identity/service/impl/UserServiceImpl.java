@@ -28,8 +28,9 @@ import org.springframework.data.relational.core.query.Criteria;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
+import top.leafage.auth.identity.domain.Role;
 import top.leafage.auth.identity.domain.User;
-import top.leafage.auth.identity.domain.UserRoles;
+import top.leafage.auth.identity.domain.UserRole;
 import top.leafage.auth.identity.domain.dto.UserDTO;
 import top.leafage.auth.identity.domain.vo.RoleVO;
 import top.leafage.auth.identity.domain.vo.UserVO;
@@ -42,6 +43,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.springframework.data.relational.core.query.Query.query;
 import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
@@ -122,60 +124,6 @@ public class UserServiceImpl implements UserService {
     /**
      * {@inheritDoc}
      */
-    @Override
-    public List<UserRoles> roles(Long userId) {
-        Assert.notNull(userId, String.format(_MUST_NOT_BE_NULL, "userId"));
-
-        return userRepository.findById(userId)
-                .map(user -> user.getRoles() == null ? List.<UserRoles>of() : List.copyOf(user.getRoles()))
-                .orElse(List.of());
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Transactional
-    @Override
-    public List<UserRoles> relationRoles(Long userId, Set<Long> roleIds) {
-        Assert.notNull(userId, String.format(_MUST_NOT_BE_NULL, "userId"));
-        Assert.notEmpty(roleIds, String.format(_MUST_NOT_BE_EMPTY, "roleIds"));
-
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new NoSuchElementException("user not found: " + userId));
-        if (user.getRoles() == null) {
-            user.setRoles(new HashSet<>());
-        }
-        roleIds.forEach(roleId -> {
-            boolean exists = user.getRoles().stream()
-                    .anyMatch(userRole -> roleId.equals(userRole.getRoleId().getId()));
-            if (!exists) {
-                user.getRoles().add(new UserRoles(roleId));
-            }
-        });
-        authoritySyncService.refreshUser(user);
-        return List.copyOf(user.getRoles());
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Transactional
-    @Override
-    public void removeRoles(Long userId, Set<Long> roleIds) {
-        Assert.notNull(userId, String.format(_MUST_NOT_BE_NULL, "userId"));
-        Assert.notEmpty(roleIds, String.format(_MUST_NOT_BE_EMPTY, "roleIds"));
-
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new NoSuchElementException("user not found: " + userId));
-        if (user.getRoles() != null) {
-            user.getRoles().removeIf(userRole -> roleIds.contains(userRole.getRoleId().getId()));
-            authoritySyncService.refreshUser(user);
-        }
-    }
-
-    /**
-     * {@inheritDoc}
-     */
     @Transactional
     @Override
     public UserVO create(UserDTO dto) {
@@ -227,13 +175,56 @@ public class UserServiceImpl implements UserService {
         userRepository.deleteById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Transactional
+    @Override
+    public void addRoles(Long id, Set<Long> roleIds) {
+        Assert.notNull(id, ID_MUST_NOT_BE_NULL);
+
+        User user = userRepository.findById(id).orElseThrow();
+        Set<Long> existing = user.getRoles() == null ? Set.of()
+                : user.getRoles().stream().map(userRole -> userRole.getRoleId().getId()).collect(Collectors.toSet());
+
+        Set<Long> collect = roleIds.stream().filter(roleId -> !existing.contains(roleId)).collect(Collectors.toSet());
+        if (collect.isEmpty()) {
+            return;
+        }
+        roleRepository.findAllById(collect).forEach(user::addRole);
+        authoritySyncService.refreshUser(user);
+    }
+
+    @Override
+    public List<RoleVO> roles(Long id) {
+        Assert.notNull(id, ID_MUST_NOT_BE_NULL);
+
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("user not found: " + id));
+        return rolesOf(user);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Transactional
+    @Override
+    public void removeRoles(Long id, Set<Long> roleIds) {
+        Assert.notNull(id, ID_MUST_NOT_BE_NULL);
+
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("user not found: " + id));
+        roleRepository.findAllById(roleIds).forEach(user::removeRole);
+        authoritySyncService.refreshUser(user);
+    }
+
     private List<RoleVO> rolesOf(User user) {
         if (user.getRoles() == null || user.getRoles().isEmpty()) {
             return List.of();
         }
         Set<Long> roleIds = user.getRoles().stream()
                 .map(userRole -> userRole.getRoleId().getId())
-                .collect(java.util.stream.Collectors.toSet());
+                .collect(Collectors.toSet());
         List<RoleVO> roles = new ArrayList<>(roleIds.size());
         roleRepository.findAllById(roleIds).forEach(role -> roles.add(RoleVO.from(role)));
         return roles;

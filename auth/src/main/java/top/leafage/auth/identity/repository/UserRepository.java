@@ -23,6 +23,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import top.leafage.auth.identity.domain.User;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -60,6 +61,24 @@ public interface UserRepository extends CrudRepository<User, Long> {
      * @return the result.
      */
     Optional<User> findByUsername(String username);
+
+    /**
+     * find users by usernames.
+     *
+     * @param usernames usernames.
+     * @return the result.
+     */
+    List<User> findAllByUsernameIn(Collection<String> usernames);
+
+    /**
+     * find user with roles by id.
+     *
+     * @param id the pk.
+     * @return the result.
+     */
+    default Optional<User> findWithRolesById(Long id) {
+        return findById(id);
+    }
 
     /**
      * find users by role id.

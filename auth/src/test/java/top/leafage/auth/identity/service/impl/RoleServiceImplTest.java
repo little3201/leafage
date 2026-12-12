@@ -26,14 +26,31 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.jdbc.core.JdbcAggregateTemplate;
 import org.springframework.data.relational.core.query.Query;
+import org.springframework.test.util.ReflectionTestUtils;
+import top.leafage.auth.identity.domain.Group;
+import top.leafage.auth.identity.domain.Privilege;
+import top.leafage.auth.identity.domain.PrivilegeAction;
 import top.leafage.auth.identity.domain.Role;
+import top.leafage.auth.identity.domain.RolePrivilege;
+import top.leafage.auth.identity.domain.User;
+import top.leafage.auth.identity.domain.dto.PrivilegeActionsDTO;
 import top.leafage.auth.identity.domain.dto.RoleDTO;
+import top.leafage.auth.identity.domain.vo.PrivilegeActionsVO;
 import top.leafage.auth.identity.domain.vo.RoleVO;
+import top.leafage.auth.identity.repository.GroupRepository;
+import top.leafage.auth.identity.repository.PrivilegeRepository;
+import top.leafage.auth.identity.repository.RolePrivilegeRepository;
 import top.leafage.auth.identity.repository.RoleRepository;
+import top.leafage.auth.identity.repository.UserRepository;
 
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -53,7 +70,22 @@ class RoleServiceImplTest {
     private RoleRepository roleRepository;
 
     @Mock
+    private PrivilegeRepository privilegeRepository;
+
+    @Mock
     private JdbcAggregateTemplate jdbcAggregateTemplate;
+
+    @Mock
+    private UserRepository userRepository;
+
+    @Mock
+    private GroupRepository groupRepository;
+
+    @Mock
+    private RolePrivilegeRepository rolePrivilegeRepository;
+
+    @Mock
+    private UserAuthoritySyncService userAuthoritySyncService;
 
     @InjectMocks
     private RoleServiceImpl roleService;
@@ -156,9 +188,11 @@ class RoleServiceImplTest {
     @Test
     void remove() {
         when(roleRepository.existsById(anyLong())).thenReturn(true);
-
+        when(userRepository.findAllByRoleId(anyLong())).thenReturn(Collections.singletonList(mock(User.class)));
+        when(groupRepository.findAllByRoleId(anyLong())).thenReturn(Collections.singletonList(mock(Group.class)));
         roleService.remove(anyLong());
         verify(roleRepository).deleteById(anyLong());
+        verify(userAuthoritySyncService).refreshAll();
     }
 
     @Test
@@ -175,7 +209,7 @@ class RoleServiceImplTest {
     @Test
     void enable() {
         when(roleRepository.existsById(anyLong())).thenReturn(true);
-        when(roleRepository.updateEnabledById(anyLong())).thenReturn(1);
+        when(roleRepository.enableById(anyLong())).thenReturn(1);
 
         boolean enabled = roleService.enable(1L);
         assertTrue(enabled);
@@ -190,5 +224,81 @@ class RoleServiceImplTest {
                 () -> roleService.enable(1L)
         );
         assertEquals("role not found: 1", exception.getMessage());
+    }
+
+    @Test
+    void disable() {
+        when(roleRepository.existsById(anyLong())).thenReturn(true);
+        when(roleRepository.disableById(anyLong())).thenReturn(1);
+
+        assertTrue(roleService.disable(1L));
+    }
+
+    @Test
+    void disable_not_found() {
+        when(roleRepository.existsById(anyLong())).thenReturn(false);
+
+        assertThrows(NoSuchElementException.class, () -> roleService.disable(1L));
+    }
+
+    @Test
+    void authorize() {
+        Role role = entity;
+        ReflectionTestUtils.setField(role, "id", 1L);
+        role.setRolePrivileges(new HashSet<>());
+        when(roleRepository.findById(1L)).thenReturn(Optional.of(role));
+        when(privilegeRepository.findAllById(Set.of(10L)))
+                .thenReturn(List.of(privilege(10L, "users", "view")));
+        when(roleRepository.save(role)).thenReturn(role);
+
+        roleService.authorize(1L, List.of(privilegeActions(10L, "view")));
+
+        assertEquals(1, role.getRolePrivileges().size());
+        verify(roleRepository).save(role);
+        verify(userAuthoritySyncService).refreshByRole(1L);
+    }
+
+    @Test
+    void authorize_invalid_action() {
+        Role role = entity;
+        ReflectionTestUtils.setField(role, "id", 1L);
+        role.setRolePrivileges(new HashSet<>());
+        when(roleRepository.findById(1L)).thenReturn(Optional.of(role));
+        when(privilegeRepository.findAllById(Set.of(10L)))
+                .thenReturn(List.of(privilege(10L, "users", "view")));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> roleService.authorize(1L, List.of(privilegeActions(10L, "delete"))));
+    }
+
+    @Test
+    void privileges() {
+        Role role = entity;
+        ReflectionTestUtils.setField(role, "id", 1L);
+        RolePrivilege rolePrivilege = new RolePrivilege(10L, Set.of("view"));
+        ReflectionTestUtils.setField(rolePrivilege, "id", 1L);
+        role.setRolePrivileges(Set.of(rolePrivilege));
+        when(roleRepository.findById(1L)).thenReturn(Optional.of(role));
+
+        List<PrivilegeActionsVO> privileges = roleService.privileges(1L);
+
+        assertEquals(1, privileges.size());
+        assertEquals(10L, privileges.getFirst().privilegeId());
+        assertEquals(Set.of("view"), privileges.getFirst().actions());
+    }
+
+    private Privilege privilege(Long id, String name, String... actions) {
+        Privilege privilege = new Privilege();
+        ReflectionTestUtils.setField(privilege, "id", id);
+        privilege.setName(name);
+        privilege.setActions(Arrays.stream(actions).map(PrivilegeAction::new).collect(Collectors.toSet()));
+        return privilege;
+    }
+
+    private PrivilegeActionsDTO privilegeActions(Long privilegeId, String... actions) {
+        PrivilegeActionsDTO dto = new PrivilegeActionsDTO();
+        dto.setPrivilegeId(privilegeId);
+        dto.setActions(Set.of(actions));
+        return dto;
     }
 }

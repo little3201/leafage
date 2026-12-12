@@ -14,33 +14,34 @@
  *  * limitations under the License.
  *
  */
-
 package top.leafage.auth.identity.domain;
 
-import com.fasterxml.jackson.annotation.JsonValue;
+
 import org.springframework.data.relational.core.mapping.Table;
 
 /**
- * entity class for privilege actions
+ * entity class for group roles.
+ *
+ * @author wq li
  */
-@Table(name = "group_privilege_actions")
-public class GroupPrivilegeActions {
+@Table(name = "group_authorities")
+public class GroupAuthority {
 
-    private String action;
+    private String authority;
 
-    public GroupPrivilegeActions() {
+
+    public GroupAuthority() {
     }
 
-    public GroupPrivilegeActions(String action) {
-        this.action = action;
+    public GroupAuthority(String authority) {
+        this.authority = authority;
     }
 
-    @JsonValue
-    public String getAction() {
-        return action;
+    public String getAuthority() {
+        return authority;
     }
 
-    public void setAction(String action) {
-        this.action = action;
+    public void setAuthority(String authority) {
+        this.authority = authority;
     }
 }

@@ -21,7 +21,7 @@ package top.leafage.auth.identity.domain.dto;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import top.leafage.auth.identity.domain.Privilege;
-import top.leafage.auth.identity.domain.PrivilegeActions;
+import top.leafage.auth.identity.domain.PrivilegeAction;
 
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -75,9 +75,9 @@ public class PrivilegeDTO {
         return id == null ? null : AggregateReference.to(id);
     }
 
-    private static Set<PrivilegeActions> toActions(Set<String> actions) {
+    private static Set<PrivilegeAction> toActions(Set<String> actions) {
         return actions == null ? null
-                : actions.stream().map(PrivilegeActions::new).collect(Collectors.toSet());
+                : actions.stream().map(PrivilegeAction::new).collect(Collectors.toSet());
     }
 
     public String getName() {

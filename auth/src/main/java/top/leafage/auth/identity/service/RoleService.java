@@ -16,9 +16,14 @@
  */
 package top.leafage.auth.identity.service;
 
+import top.leafage.auth.identity.domain.dto.PrivilegeActionsDTO;
 import top.leafage.auth.identity.domain.dto.RoleDTO;
+import top.leafage.auth.identity.domain.vo.PrivilegeActionsVO;
 import top.leafage.auth.identity.domain.vo.RoleVO;
 import top.leafage.common.data.jdbc.JdbcCrudService;
+
+import java.util.Collection;
+import java.util.List;
 
 /**
  * role service.
@@ -27,4 +32,19 @@ import top.leafage.common.data.jdbc.JdbcCrudService;
  */
 public interface RoleService extends JdbcCrudService<RoleDTO, RoleVO> {
 
+    /**
+     * 添加 privilege
+     *
+     * @param id   the pk of role.
+     * @param dtos privilege actions dto.
+     */
+    void authorize(Long id, Collection<PrivilegeActionsDTO> dtos);
+
+    /**
+     * 查询 privilege
+     *
+     * @param id the pk of role.
+     * @return 数据集
+     */
+    List<PrivilegeActionsVO> privileges(Long id);
 }

@@ -20,45 +20,45 @@ import org.springframework.data.jdbc.repository.query.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import top.leafage.auth.identity.domain.RolePrivileges;
+import top.leafage.auth.identity.domain.GroupPrivilege;
 
 import java.util.List;
 import java.util.Optional;
 
 /**
- * role privileges repository.
+ * group privileges repository.
  *
  * @author wq li
  */
 @Repository
-public interface RolePrivilegesRepository extends CrudRepository<RolePrivileges, Long> {
+public interface GroupPrivilegeRepository extends CrudRepository<GroupPrivilege, Long> {
 
     /**
-     * find by role id.
+     * 根据group查privilege
      *
-     * @param roleId the pk of privilege.
+     * @param groupId the pk of privilege.
      * @return the result.
      */
-    @Query("SELECT * FROM role_privileges WHERE role_id = :roleId")
-    List<RolePrivileges> findAllByRoleId(@Param("roleId") Long roleId);
+    @Query("SELECT * FROM group_privileges WHERE group_id = :groupId")
+    List<GroupPrivilege> findAllByGroupId(@Param("groupId") Long groupId);
 
     /**
-     * 根据role, privilege查
+     * 根据group, privilege查
      *
-     * @param roleId the pk of privilege.
+     * @param groupId the pk of privilege.
      * @return the result.
      */
-    @Query("SELECT * FROM role_privileges WHERE role_id = :roleId AND privilege_id = :privilegeId")
-    Optional<RolePrivileges> findByRoleIdAndPrivilegeId(@Param("roleId") Long roleId,
-                                                        @Param("privilegeId") Long privilegeId);
+    @Query("SELECT * FROM group_privileges WHERE group_id = :groupId AND privilege_id = :privilegeId")
+    Optional<GroupPrivilege> findByGroupIdAndPrivilegeId(@Param("groupId") Long groupId,
+                                                         @Param("privilegeId") Long privilegeId);
 
     /**
-     * find by privilege id.
+     * 根据privilege查group
      *
      * @param privilegeId the pk of privilege.
      * @return the result.
      */
-    @Query("SELECT * FROM role_privileges WHERE privilege_id = :privilegeId")
-    List<RolePrivileges> findAllByPrivilegeId(@Param("privilegeId") Long privilegeId);
+    @Query("SELECT * FROM group_privileges WHERE privilege_id = :privilegeId")
+    List<GroupPrivilege> findAllByPrivilegeId(@Param("privilegeId") Long privilegeId);
 
 }

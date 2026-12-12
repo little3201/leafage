@@ -16,37 +16,27 @@
  */
 package top.leafage.auth.identity.domain;
 
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.data.jdbc.core.mapping.AggregateReference;
-import org.springframework.data.relational.core.mapping.MappedCollection;
 import org.springframework.data.relational.core.mapping.Table;
-import top.leafage.common.data.jdbc.domain.AbstractPersistable;
-
-import java.util.Set;
 
 /**
- * entity class for role privileges.
+ * entity class for group roles.
  *
  * @author wq li
  */
-@Table(name = "role_privileges")
-public class RolePrivileges extends AbstractPersistable<Long> {
+@Table(name = "group_roles")
+public class GroupRole {
 
     private AggregateReference<Role, Long> roleId;
 
-    private AggregateReference<Privilege, Long> privilegeId;
-
-    @MappedCollection(idColumn = "role_privilege_id")
-    private Set<RolePrivilegeActions> actions;
-
-    public RolePrivileges() {
+    public GroupRole() {
     }
 
-    public RolePrivileges(Long roleId, Long privilegeId, Set<RolePrivilegeActions> actions) {
-        this.roleId = AggregateReference.to(roleId);
-        this.privilegeId = AggregateReference.to(privilegeId);
-        this.actions = actions;
+    public GroupRole(AggregateReference<Role, Long> roleId) {
+        this.roleId = roleId;
     }
 
     @JsonIgnore
@@ -58,30 +48,8 @@ public class RolePrivileges extends AbstractPersistable<Long> {
         this.roleId = roleId;
     }
 
-    @JsonIgnore
-    public AggregateReference<Privilege, Long> getPrivilegeId() {
-        return privilegeId;
-    }
-
-    public void setPrivilegeId(AggregateReference<Privilege, Long> privilegeId) {
-        this.privilegeId = privilegeId;
-    }
-
-    public Set<RolePrivilegeActions> getActions() {
-        return actions;
-    }
-
-    public void setActions(Set<RolePrivilegeActions> actions) {
-        this.actions = actions;
-    }
-
     @JsonProperty("roleId")
     public Long getRoleIdValue() {
         return roleId == null ? null : roleId.getId();
-    }
-
-    @JsonProperty("privilegeId")
-    public Long getPrivilegeIdValue() {
-        return privilegeId == null ? null : privilegeId.getId();
     }
 }

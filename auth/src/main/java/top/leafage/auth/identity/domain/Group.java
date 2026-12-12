@@ -5,6 +5,7 @@
  *  * Licensed under the Apache License, Version 2.0 (the "License");
  *  * you may not use this file except in compliance with the License.
  *  * You may obtain a copy of the License at
+ *  *
  *  *       https://www.apache.org/licenses/LICENSE-2.0
  *  *
  *  * Unless required by applicable law or agreed to in writing, software
@@ -14,6 +15,7 @@
  *  * limitations under the License.
  *
  */
+
 package top.leafage.auth.identity.domain;
 
 
@@ -23,6 +25,7 @@ import org.springframework.data.relational.core.mapping.MappedCollection;
 import org.springframework.data.relational.core.mapping.Table;
 import top.leafage.common.data.jdbc.domain.AbstractAuditable;
 
+import java.util.HashSet;
 import java.util.Set;
 
 /**
@@ -39,13 +42,16 @@ public class Group extends AbstractAuditable<String, Long> {
     private AggregateReference<Group, Long> superiorId;
 
     @MappedCollection(idColumn = "group_id")
-    private Set<GroupMembers> members;
+    private Set<GroupMember> members;
 
     @MappedCollection(idColumn = "group_id")
-    private Set<GroupAuthorities> authorities;
+    private Set<GroupAuthority> authorities;
 
     @MappedCollection(idColumn = "group_id")
-    private Set<GroupRoles> roles;
+    private Set<GroupRole> roles;
+
+    @MappedCollection(idColumn = "group_id")
+    private Set<GroupPrivilege> groupPrivileges;
 
     private boolean enabled = true;
 
@@ -56,6 +62,40 @@ public class Group extends AbstractAuditable<String, Long> {
     public Group(String name, AggregateReference<Group, Long> superiorId) {
         this.name = name;
         this.superiorId = superiorId;
+    }
+
+    public void addMember(User user) {
+        if (members == null) {
+            members = new HashSet<>();
+        }
+        boolean exists = members.stream()
+                .anyMatch(member -> user.getUsername().equals(member.getUsername()));
+        if (!exists) {
+            members.add(new GroupMember(user.getUsername()));
+        }
+    }
+
+    public void removeMember(User user) {
+        if (members != null) {
+            members.removeIf(member -> user.getUsername().equals(member.getUsername()));
+        }
+    }
+
+    public void addRole(Role role) {
+        if (roles == null) {
+            roles = new HashSet<>();
+        }
+        boolean exists = roles.stream()
+                .anyMatch(groupRole -> role.getId().equals(groupRole.getRoleId().getId()));
+        if (!exists) {
+            roles.add(new GroupRole(AggregateReference.to(role.getId())));
+        }
+    }
+
+    public void removeRole(Role role) {
+        if (roles != null) {
+            roles.removeIf(groupRole -> role.getId().equals(groupRole.getRoleId().getId()));
+        }
     }
 
     public String getName() {
@@ -74,28 +114,36 @@ public class Group extends AbstractAuditable<String, Long> {
         this.superiorId = superiorId;
     }
 
-    public Set<GroupMembers> getMembers() {
+    public Set<GroupMember> getMembers() {
         return members;
     }
 
-    public void setMembers(Set<GroupMembers> members) {
+    public void setMembers(Set<GroupMember> members) {
         this.members = members;
     }
 
-    public Set<GroupAuthorities> getAuthorities() {
+    public Set<GroupAuthority> getAuthorities() {
         return authorities;
     }
 
-    public void setAuthorities(Set<GroupAuthorities> authorities) {
+    public void setAuthorities(Set<GroupAuthority> authorities) {
         this.authorities = authorities;
     }
 
-    public Set<GroupRoles> getRoles() {
+    public Set<GroupRole> getRoles() {
         return roles;
     }
 
-    public void setRoles(Set<GroupRoles> roles) {
+    public void setRoles(Set<GroupRole> roles) {
         this.roles = roles;
+    }
+
+    public Set<GroupPrivilege> getGroupPrivileges() {
+        return groupPrivileges;
+    }
+
+    public void setGroupPrivileges(Set<GroupPrivilege> groupPrivileges) {
+        this.groupPrivileges = groupPrivileges;
     }
 
     public boolean isEnabled() {

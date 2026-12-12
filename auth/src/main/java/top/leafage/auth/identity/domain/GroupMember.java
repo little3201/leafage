@@ -17,39 +17,30 @@
 package top.leafage.auth.identity.domain;
 
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.data.relational.core.mapping.Table;
 
 /**
- * entity class for user roles.
+ * entity class for group members.
  *
  * @author wq li
  */
-@Table(name = "user_roles")
-public class UserRoles {
+@Table(name = "group_members")
+public class GroupMember {
 
-    private AggregateReference<Role, Long> roleId;
+    private String username;
 
-    public UserRoles() {
+    public GroupMember() {
     }
 
-    public UserRoles(Long roleId) {
-        this.roleId = AggregateReference.to(roleId);
+    public GroupMember(String username) {
+        this.username = username;
     }
 
-    @JsonIgnore
-    public AggregateReference<Role, Long> getRoleId() {
-        return roleId;
+    public String getUsername() {
+        return username;
     }
 
-    public void setRoleId(AggregateReference<Role, Long> roleId) {
-        this.roleId = roleId;
-    }
-
-    @JsonProperty("roleId")
-    public Long getRoleIdValue() {
-        return roleId == null ? null : roleId.getId();
+    public void setUsername(String username) {
+        this.username = username;
     }
 }

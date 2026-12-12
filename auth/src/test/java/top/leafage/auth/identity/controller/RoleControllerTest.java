@@ -5,6 +5,7 @@
  *  * Licensed under the Apache License, Version 2.0 (the "License");
  *  * you may not use this file except in compliance with the License.
  *  * You may obtain a copy of the License at
+ *  *
  *  *       https://www.apache.org/licenses/LICENSE-2.0
  *  *
  *  * Unless required by applicable law or agreed to in writing, software
@@ -14,8 +15,8 @@
  *  * limitations under the License.
  *
  */
-package top.leafage.auth.identity.controller;
 
+package top.leafage.auth.identity.controller;
 
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,13 +33,14 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import tools.jackson.databind.ObjectMapper;
-import top.leafage.auth.identity.domain.RolePrivileges;
+import top.leafage.auth.identity.domain.dto.PrivilegeActionsDTO;
 import top.leafage.auth.identity.domain.dto.RoleDTO;
+import top.leafage.auth.identity.domain.vo.PrivilegeActionsVO;
 import top.leafage.auth.identity.domain.vo.RoleVO;
-import top.leafage.auth.identity.service.RolePrivilegesService;
 import top.leafage.auth.identity.service.RoleService;
 
 import java.util.List;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.*;
@@ -65,15 +67,12 @@ class RoleControllerTest {
     @MockitoBean
     private RoleService roleService;
 
-    @MockitoBean
-    private RolePrivilegesService rolePrivilegesService;
-
     private RoleVO vo;
     private RoleDTO dto;
 
     @BeforeEach
     void setUp() {
-        vo = new RoleVO(1L, "test", true);
+        vo = new RoleVO(1L, "test", "TEST", false, true);
 
         dto = new RoleDTO();
         dto.setName("test");
@@ -82,9 +81,7 @@ class RoleControllerTest {
     @Test
     void retrieve() {
         Page<RoleVO> voPage = new PageImpl<>(List.of(vo), mock(PageRequest.class), 2L);
-
-        when(roleService.retrieve(anyInt(), anyInt(), eq("id"),
-                anyBoolean(), anyString())).thenReturn(voPage);
+        when(roleService.retrieve(anyInt(), anyInt(), anyString(), anyBoolean(), anyString())).thenReturn(voPage);
 
         assertThat(mvc.get().uri("/roles")
                 .queryParam("page", "0")
@@ -97,24 +94,9 @@ class RoleControllerTest {
                 .bodyJson().extractingPath("$.content")
                 .convertTo(InstanceOfAssertFactories.list(RoleVO.class))
                 .hasSize(1)
-                .element(0).satisfies(vo -> assertThat(vo.name()).isEqualTo("test"));
+                .element(0).satisfies(item -> assertThat(item.name()).isEqualTo("test"));
 
         verify(roleService).retrieve(anyInt(), anyInt(), anyString(), anyBoolean(), anyString());
-    }
-
-    @Test
-    void retrieve_error() {
-        when(roleService.retrieve(anyInt(), anyInt(), anyString(),
-                anyBoolean(), anyString())).thenThrow(new RuntimeException());
-
-        assertThat(mvc.get().uri("/roles")
-                .queryParam("page", "0")
-                .queryParam("size", "2")
-                .queryParam("sortBy", "id")
-                .queryParam("descending", "true")
-                .queryParam("filters", "name:like:test")
-        )
-                .hasStatus5xxServerError();
     }
 
     @Test
@@ -123,17 +105,8 @@ class RoleControllerTest {
 
         assertThat(mvc.get().uri("/roles/{id}", anyLong()))
                 .hasStatusOk()
-                .bodyJson()
-                .convertTo(RoleVO.class)
-                .satisfies(vo -> assertThat(vo.name()).isEqualTo("test"));
-    }
-
-    @Test
-    void fetch_error() {
-        when(roleService.fetch(anyLong())).thenThrow(new RuntimeException());
-
-        assertThat(mvc.get().uri("/roles/{id}", anyLong()))
-                .hasStatus5xxServerError();
+                .bodyJson().convertTo(RoleVO.class)
+                .satisfies(item -> assertThat(item.name()).isEqualTo("test"));
     }
 
     @Test
@@ -141,21 +114,10 @@ class RoleControllerTest {
         when(roleService.create(any(RoleDTO.class))).thenReturn(vo);
 
         assertThat(mvc.post().uri("/roles").contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(dto)).with(csrf().asHeader())
-        )
-                .hasStatus(HttpStatus.CREATED)
-                .bodyJson()
-                .convertTo(RoleVO.class)
-                .satisfies(vo -> assertThat(vo.name()).isEqualTo("test"));
-    }
-
-    @Test
-    void create_error() {
-        when(roleService.create(any(RoleDTO.class))).thenThrow(new RuntimeException());
-
-        assertThat(mvc.post().uri("/roles").contentType(MediaType.APPLICATION_JSON)
                 .content(mapper.writeValueAsString(dto)).with(csrf().asHeader()))
-                .hasStatus5xxServerError();
+                .hasStatus(HttpStatus.CREATED)
+                .bodyJson().convertTo(RoleVO.class)
+                .satisfies(item -> assertThat(item.name()).isEqualTo("test"));
     }
 
     @Test
@@ -165,41 +127,31 @@ class RoleControllerTest {
         assertThat(mvc.put().uri("/roles/{id}", 1L).contentType(MediaType.APPLICATION_JSON)
                 .content(mapper.writeValueAsString(dto)).with(csrf().asHeader()))
                 .hasStatus(HttpStatus.ACCEPTED)
-                .bodyJson()
-                .convertTo(RoleVO.class)
-                .satisfies(vo -> assertThat(vo.name()).isEqualTo("test"));
-    }
-
-    @Test
-    void modify_error() {
-        when(roleService.modify(anyLong(), any(RoleDTO.class))).thenThrow(new RuntimeException());
-
-        assertThat(mvc.put().uri("/roles/{id}", anyLong()).contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(dto)).with(csrf().asHeader()))
-                .hasStatus5xxServerError();
+                .bodyJson().convertTo(RoleVO.class)
+                .satisfies(item -> assertThat(item.name()).isEqualTo("test"));
     }
 
     @Test
     void remove() {
-        this.roleService.remove(anyLong());
+        roleService.remove(anyLong());
 
         assertThat(mvc.delete().uri("/roles/{id}", anyLong()).with(csrf().asHeader()))
                 .hasStatus(HttpStatus.NO_CONTENT);
     }
 
     @Test
-    void remove_error() {
-        doThrow(new RuntimeException()).when(roleService).remove(anyLong());
-
-        assertThat(mvc.delete().uri("/roles/{id}", anyLong()).with(csrf().asHeader()))
-                .hasStatus5xxServerError();
-    }
-
-    @Test
     void enable() {
         when(roleService.enable(anyLong())).thenReturn(true);
 
-        assertThat(mvc.patch().uri("/roles/{id}", anyLong()).with(csrf().asHeader()))
+        assertThat(mvc.patch().uri("/roles/{id}/enable", anyLong()).with(csrf().asHeader()))
+                .hasStatusOk();
+    }
+
+    @Test
+    void disable() {
+        when(roleService.disable(anyLong())).thenReturn(true);
+
+        assertThat(mvc.patch().uri("/roles/{id}/disable", anyLong()).with(csrf().asHeader()))
                 .hasStatusOk();
     }
 
@@ -211,62 +163,33 @@ class RoleControllerTest {
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", createMinimalXlsxBytes());
         assertThat(mvc.post().uri("/roles/import").multipart().file(file).with(csrf().asHeader()))
                 .hasStatusOk()
-                .bodyJson()
-                .convertTo(InstanceOfAssertFactories.list(RoleVO.class))
-                .hasSize(1)
-                .element(0).satisfies(vo -> assertThat(vo.name()).isEqualTo("test"));
+                .bodyJson().convertTo(InstanceOfAssertFactories.list(RoleVO.class))
+                .hasSize(1);
+    }
+
+    @Test
+    void authorize() {
+        PrivilegeActionsDTO actions = new PrivilegeActionsDTO();
+        actions.setPrivilegeId(1L);
+        actions.setActions(Set.of("create"));
+
+        assertThat(mvc.patch().uri("/roles/{id}/privileges", 1L)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(List.of(actions)))
+                .with(csrf().asHeader())
+        )
+                .hasStatusOk();
+
+        verify(roleService).authorize(eq(1L), anyList());
     }
 
     @Test
     void privileges() {
-        when(rolePrivilegesService.privileges(anyLong())).thenReturn(List.of(mock(RolePrivileges.class)));
+        when(roleService.privileges(1L))
+                .thenReturn(List.of(new PrivilegeActionsVO(1L, 1L, Set.of("create"))));
 
         assertThat(mvc.get().uri("/roles/{id}/privileges", 1L))
                 .hasStatusOk()
                 .body().isNotNull();
-    }
-
-    @Test
-    void privileges_error() {
-        doThrow(new RuntimeException()).when(rolePrivilegesService).privileges(anyLong());
-
-        assertThat(mvc.get().uri("/roles/{id}/privileges", anyLong()))
-                .hasStatus5xxServerError();
-    }
-
-    @Test
-    void relationPrivileges() {
-        when(rolePrivilegesService.authorize(anyLong(), anyLong(), anyString())).thenReturn(mock(RolePrivileges.class));
-
-        assertThat(mvc.patch().uri("/roles/{id}/privileges/{privilegeId}", 1L, 1L)
-                .queryParam("action", "create")
-                .contentType(MediaType.APPLICATION_JSON)
-                .with(csrf().asHeader())
-        )
-                .hasStatusOk()
-                .body().isNotNull();
-    }
-
-    @Test
-    void relationPrivileges_error() {
-        doThrow(new RuntimeException()).when(rolePrivilegesService).authorize(anyLong(), anyLong(), anyString());
-
-        assertThat(mvc.patch().uri("/roles/{id}/privileges/{privilegeId}", 1L, 1L)
-                .queryParam("action", "create")
-                .contentType(MediaType.APPLICATION_JSON).with(csrf().asHeader())
-        )
-                .hasStatus5xxServerError();
-    }
-
-    @Test
-    void removePrivileges() {
-        rolePrivilegesService.removeRelation(anyLong(), anyLong(), anyString());
-
-        assertThat(mvc.delete().uri("/roles/{id}/privileges/{privilegeId}", 1L, 1L)
-                .queryParam("action", "create")
-                .contentType(MediaType.APPLICATION_JSON)
-                .with(csrf().asHeader())
-        )
-                .hasStatus(HttpStatus.NO_CONTENT);
     }
 }

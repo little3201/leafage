@@ -24,6 +24,7 @@ import org.springframework.stereotype.Repository;
 import top.leafage.auth.identity.domain.Group;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * group repository.
@@ -68,4 +69,32 @@ public interface GroupRepository extends ListCrudRepository<Group, Long> {
     @Modifying
     @Query("UPDATE groups SET enabled = CASE WHEN enabled = true THEN false ELSE true END WHERE id = :id")
     int updateEnabledById(Long id);
+
+    @Modifying
+    @Query("UPDATE groups SET enabled = true WHERE id = :id")
+    int enableById(Long id);
+
+    @Modifying
+    @Query("UPDATE groups SET enabled = false WHERE id = :id")
+    int disableById(Long id);
+
+    /**
+     * find group with members by id.
+     *
+     * @param id the pk.
+     * @return the result.
+     */
+    default Optional<Group> findWithMembersById(Long id) {
+        return findById(id);
+    }
+
+    /**
+     * find group with roles by id.
+     *
+     * @param id the pk.
+     * @return the result.
+     */
+    default Optional<Group> findWithRolesById(Long id) {
+        return findById(id);
+    }
 }

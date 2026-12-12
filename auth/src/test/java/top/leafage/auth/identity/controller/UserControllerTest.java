@@ -176,9 +176,7 @@ class UserControllerTest {
     }
 
     @Test
-    void relationRoles() {
-        when(userService.relationRoles(anyLong(), anySet())).thenReturn(List.of());
-
+    void addRoles() {
         assertThat(mvc.patch().uri("/users/{id}/roles", 1L)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(mapper.writeValueAsString(Set.of(1L)))
@@ -218,7 +216,7 @@ class UserControllerTest {
     void enable() {
         when(userService.enable(anyLong())).thenReturn(true);
 
-        assertThat(mvc.patch().uri("/users/{id}", anyLong()).with(csrf().asHeader()))
+        assertThat(mvc.patch().uri("/users/{id}/enable", anyLong()).with(csrf().asHeader()))
                 .hasStatusOk();
     }
 
@@ -226,7 +224,7 @@ class UserControllerTest {
     void enable_error() {
         when(userService.enable(anyLong())).thenThrow(new RuntimeException());
 
-        assertThat(mvc.patch().uri("/users/{id}", anyLong()).with(csrf().asHeader()))
+        assertThat(mvc.patch().uri("/users/{id}/enable", anyLong()).with(csrf().asHeader()))
                 .hasStatus5xxServerError();
     }
 

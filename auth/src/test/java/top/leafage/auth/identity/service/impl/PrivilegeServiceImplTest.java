@@ -30,20 +30,20 @@ import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.data.relational.core.query.Query;
 import org.springframework.test.util.ReflectionTestUtils;
 import top.leafage.auth.identity.domain.Group;
-import top.leafage.auth.identity.domain.GroupPrivilegeActions;
-import top.leafage.auth.identity.domain.GroupPrivileges;
-import top.leafage.auth.identity.domain.GroupRoles;
+import top.leafage.auth.identity.domain.GroupPrivilegeAction;
+import top.leafage.auth.identity.domain.GroupPrivilege;
+import top.leafage.auth.identity.domain.GroupRole;
 import top.leafage.auth.identity.domain.Privilege;
 import top.leafage.auth.identity.domain.User;
-import top.leafage.auth.identity.domain.UserRoles;
-import top.leafage.auth.identity.domain.RolePrivilegeActions;
-import top.leafage.auth.identity.domain.RolePrivileges;
+import top.leafage.auth.identity.domain.UserRole;
+import top.leafage.auth.identity.domain.RolePrivilegeAction;
+import top.leafage.auth.identity.domain.RolePrivilege;
 import top.leafage.auth.identity.domain.dto.PrivilegeDTO;
 import top.leafage.auth.identity.domain.vo.PrivilegeVO;
-import top.leafage.auth.identity.repository.GroupPrivilegesRepository;
+import top.leafage.auth.identity.repository.GroupPrivilegeRepository;
 import top.leafage.auth.identity.repository.GroupRepository;
 import top.leafage.auth.identity.repository.PrivilegeRepository;
-import top.leafage.auth.identity.repository.RolePrivilegesRepository;
+import top.leafage.auth.identity.repository.RolePrivilegeRepository;
 import top.leafage.auth.identity.repository.UserRepository;
 import top.leafage.common.data.core.domain.TreeNode;
 
@@ -80,13 +80,13 @@ class PrivilegeServiceImplTest {
     private JdbcAggregateTemplate jdbcAggregateTemplate;
 
     @Mock
-    private RolePrivilegesRepository rolePrivilegesRepository;
+    private RolePrivilegeRepository rolePrivilegeRepository;
 
     @Mock
     private PrivilegeRepository privilegeRepository;
 
     @Mock
-    private GroupPrivilegesRepository groupPrivilegesRepository;
+    private GroupPrivilegeRepository groupPrivilegeRepository;
 
     @InjectMocks
     private PrivilegeServiceImpl privilegeService;
@@ -175,15 +175,15 @@ class PrivilegeServiceImplTest {
     void tree() {
         Group group = new Group("group", null);
         ReflectionTestUtils.setField(group, "id", 1L);
-        group.setRoles(Set.of(new GroupRoles(AggregateReference.to(2L))));
+        group.setRoles(Set.of(new GroupRole(AggregateReference.to(2L))));
 
         when(groupRepository.findAllByMemberUsername("test")).thenReturn(List.of(group));
-        when(groupPrivilegesRepository.findAllByGroupId(1L))
-                .thenReturn(List.of(new GroupPrivileges(1L, 10L, Set.of(new GroupPrivilegeActions("view")))));
-        when(rolePrivilegesRepository.findAllByRoleId(2L))
-                .thenReturn(List.of(new RolePrivileges(2L, 10L, Set.of(new RolePrivilegeActions("edit")))));
+        when(groupPrivilegeRepository.findAllByGroupId(1L))
+                .thenReturn(List.of(new GroupPrivilege(10L, Set.of("view"))));
+        when(rolePrivilegeRepository.findAllByRoleId(2L))
+                .thenReturn(List.of(new RolePrivilege(10L, Set.of("edit"))));
         User user = new User("test", "password", "test", "test@example.com");
-        user.setRoles(Set.of(new UserRoles(2L)));
+        user.setRoles(Set.of(new UserRole(2L)));
         when(userRepository.findByUsername("test")).thenReturn(Optional.of(user));
 
         Privilege privilege = new Privilege();

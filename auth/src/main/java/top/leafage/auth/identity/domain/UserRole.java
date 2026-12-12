@@ -23,20 +23,20 @@ import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.data.relational.core.mapping.Table;
 
 /**
- * entity class for group roles.
+ * entity class for user roles.
  *
  * @author wq li
  */
-@Table(name = "group_roles")
-public class GroupRoles {
+@Table(name = "user_roles")
+public class UserRole {
 
     private AggregateReference<Role, Long> roleId;
 
-    public GroupRoles() {
+    public UserRole() {
     }
 
-    public GroupRoles(AggregateReference<Role, Long> roleId) {
-        this.roleId = roleId;
+    public UserRole(Long roleId) {
+        this.roleId = AggregateReference.to(roleId);
     }
 
     @JsonIgnore
