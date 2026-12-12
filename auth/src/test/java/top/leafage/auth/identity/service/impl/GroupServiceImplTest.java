@@ -27,6 +27,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.jdbc.core.JdbcAggregateTemplate;
 import org.springframework.data.relational.core.query.Query;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import top.leafage.auth.identity.domain.Group;
 import top.leafage.auth.identity.domain.dto.GroupDTO;
 import top.leafage.auth.identity.domain.vo.GroupVO;
@@ -90,7 +91,7 @@ class GroupServiceImplTest {
     @Test
     void tree() {
         ReflectionTestUtils.setField(entity, "id", 1L);
-        Group child = new Group("child", 1L);
+        Group child = new Group("child", AggregateReference.to(1L));
         ReflectionTestUtils.setField(child, "id", 2L);
 
         when(groupRepository.findAll()).thenReturn(List.of(entity, child));

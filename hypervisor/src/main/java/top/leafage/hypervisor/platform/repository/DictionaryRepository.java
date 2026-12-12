@@ -21,10 +21,14 @@ package top.leafage.hypervisor.platform.repository;
 import org.springframework.data.jdbc.repository.query.Modifying;
 import org.springframework.data.jdbc.repository.query.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import top.leafage.hypervisor.platform.SuperiorCountRowMapper;
 import top.leafage.hypervisor.platform.domain.Dictionary;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 /**
  * dictionary repository.
@@ -45,10 +49,27 @@ public interface DictionaryRepository extends CrudRepository<Dictionary, Long> {
     /**
      * find by superior id.
      *
+     * @return the result.
+     */
+    List<Dictionary> findAllBySuperiorIdIsNull();
+
+    /**
+     * find by superior id.
+     *
      * @param superiorId the pk of superior.
      * @return the result.
      */
     List<Dictionary> findAllBySuperiorId(Long superiorId);
+
+    /**
+     * Counts the number of records by superior ID.
+     *
+     * @param superiorIds The pk of superiors.
+     * @return The count of records.
+     */
+    @Query(value = "SELECT superior_id, COUNT(id) as count FROM dictionaries WHERE superior_id IN (:superiorIds) GROUP BY superior_id",
+            rowMapperClass = SuperiorCountRowMapper.class)
+    List<Object[]> countBySuperiorIdsGrouped(@Param("superiorIds") Collection<Long> superiorIds);
 
     /**
      * Counts the number of records by superior ID.

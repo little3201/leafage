@@ -26,14 +26,16 @@ import org.springframework.data.relational.core.query.Criteria;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
+import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 import top.leafage.hypervisor.platform.domain.Dictionary;
 import top.leafage.hypervisor.platform.domain.dto.DictionaryDTO;
 import top.leafage.hypervisor.platform.domain.vo.DictionaryVO;
 import top.leafage.hypervisor.platform.repository.DictionaryRepository;
 import top.leafage.hypervisor.platform.service.DictionaryService;
 
-import java.util.List;
-import java.util.NoSuchElementException;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import static org.springframework.data.relational.core.query.Query.query;
 import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
@@ -67,7 +69,9 @@ public class DictionaryServiceImpl implements DictionaryService {
     public Page<DictionaryVO> retrieve(int page, int size, String sortBy, boolean descending, String filters) {
         Pageable pageable = pageable(page, size, sortBy, descending);
         Criteria criteria = buildCriteria(filters, Dictionary.class);
-        criteria = criteria.and("superiorId").isNull();
+        if (!StringUtils.hasText(filters) || !filters.contains("superiorId")) {
+            criteria = criteria.and("superior_id").isNull();
+        }
 
         List<DictionaryVO> voList = jdbcAggregateTemplate.findAll(query(criteria).with(pageable), Dictionary.class)
                 .stream().map(entity -> {
@@ -105,11 +109,30 @@ public class DictionaryServiceImpl implements DictionaryService {
      */
     @Override
     public List<DictionaryVO> subset(Long id) {
-        Assert.notNull(id, ID_MUST_NOT_BE_NULL);
+        List<Dictionary> list;
+        if (id == null) {
+            list = dictionaryRepository.findAllBySuperiorIdIsNull();
+        } else {
+            list = dictionaryRepository.findAllBySuperiorId(id);
+        }
+        if (CollectionUtils.isEmpty(list)) {
+            return Collections.emptyList();
+        }
 
-        return dictionaryRepository.findAllBySuperiorId(id)
-                .stream().map(entity -> {
-                    long count = dictionaryRepository.countBySuperiorId(entity.getId());
+        Set<Long> ids = list.stream()
+                .map(Dictionary::getId)
+                .collect(Collectors.toSet());
+
+        List<Object[]> countResults = dictionaryRepository.countBySuperiorIdsGrouped(ids);
+        Map<Long, Long> countMap = countResults.stream()
+                .collect(Collectors.toMap(
+                        row -> (Long) row[0],  // superiorId
+                        row -> (Long) row[1]   // count
+                ));
+
+        return list.stream()
+                .map(entity -> {
+                    long count = countMap.getOrDefault(entity.getId(), 0L);
                     return DictionaryVO.from(entity, count);
                 })
                 .toList();

@@ -5,6 +5,7 @@
  *  * Licensed under the Apache License, Version 2.0 (the "License");
  *  * you may not use this file except in compliance with the License.
  *  * You may obtain a copy of the License at
+ *  *
  *  *       https://www.apache.org/licenses/LICENSE-2.0
  *  *
  *  * Unless required by applicable law or agreed to in writing, software
@@ -14,6 +15,7 @@
  *  * limitations under the License.
  *
  */
+
 package top.leafage.auth.identity.domain.dto;
 
 import jakarta.validation.constraints.NotBlank;
@@ -36,8 +38,17 @@ public class GroupDTO {
     public static Group toEntity(GroupDTO dto) {
         return new Group(
                 dto.getName(),
-                AggregateReference.to(dto.getSuperiorId())
+                toReference(dto.getSuperiorId())
         );
+    }
+
+    public void applyTo(Group entity) {
+        entity.setName(this.name);
+        entity.setSuperiorId(toReference(this.superiorId));
+    }
+
+    private static AggregateReference<Group, Long> toReference(Long id) {
+        return id == null ? null : AggregateReference.to(id);
     }
 
     public String getName() {

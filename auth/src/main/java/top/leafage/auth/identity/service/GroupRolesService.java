@@ -5,6 +5,7 @@
  *  * Licensed under the Apache License, Version 2.0 (the "License");
  *  * you may not use this file except in compliance with the License.
  *  * You may obtain a copy of the License at
+ *  *
  *  *       https://www.apache.org/licenses/LICENSE-2.0
  *  *
  *  * Unless required by applicable law or agreed to in writing, software
@@ -36,14 +37,6 @@ public interface GroupRolesService {
      * @return 数据集
      */
     List<GroupRoles> roles(Long groupId);
-
-    /**
-     * 查询关联 group
-     *
-     * @param roleId role id
-     * @return 数据集
-     */
-    List<GroupRoles> groups(Long roleId);
 
     /**
      * 保存group-roles

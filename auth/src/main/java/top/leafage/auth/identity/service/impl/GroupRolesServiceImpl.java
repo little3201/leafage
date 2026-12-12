@@ -5,6 +5,7 @@
  *  * Licensed under the Apache License, Version 2.0 (the "License");
  *  * you may not use this file except in compliance with the License.
  *  * You may obtain a copy of the License at
+ *  *
  *  *       https://www.apache.org/licenses/LICENSE-2.0
  *  *
  *  * Unless required by applicable law or agreed to in writing, software
@@ -21,12 +22,14 @@ import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
+import top.leafage.auth.identity.domain.Group;
 import top.leafage.auth.identity.domain.GroupRoles;
-import top.leafage.auth.identity.repository.GroupRolesRepository;
+import top.leafage.auth.identity.repository.GroupRepository;
 import top.leafage.auth.identity.service.GroupRolesService;
 
+import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
+import java.util.NoSuchElementException;
 import java.util.Set;
 
 import static top.leafage.common.core.constants.GlobalConstant._MUST_NOT_BE_EMPTY;
@@ -41,41 +44,46 @@ import static top.leafage.common.core.constants.GlobalConstant._MUST_NOT_BE_NULL
 @Service
 public class GroupRolesServiceImpl implements GroupRolesService {
 
-    private final GroupRolesRepository groupRolesRepository;
+    private final GroupRepository groupRepository;
 
     /**
-     * Constructor for GroupMembersServiceImpl.
+     * Constructor for GroupRolesServiceImpl.
      *
-     * @param groupRolesRepository a {@link GroupRolesRepository} object
+     * @param groupRepository a {@link GroupRepository} object
      */
-    public GroupRolesServiceImpl(GroupRolesRepository groupRolesRepository) {
-        this.groupRolesRepository = groupRolesRepository;
+    public GroupRolesServiceImpl(GroupRepository groupRepository) {
+        this.groupRepository = groupRepository;
     }
 
     @Override
     public List<GroupRoles> roles(Long groupId) {
         Assert.notNull(groupId, String.format(_MUST_NOT_BE_NULL, "groupId"));
 
-        return groupRolesRepository.findAllByGroupId(AggregateReference.to(groupId));
-    }
-
-    @Override
-    public List<GroupRoles> groups(Long roleId) {
-        Assert.notNull(roleId, String.format(_MUST_NOT_BE_NULL, "roleId"));
-
-        return groupRolesRepository.findAllByRoleId(AggregateReference.to(roleId));
+        return groupRepository.findById(groupId)
+                .map(group -> group.getRoles() == null ? List.<GroupRoles>of() : List.copyOf(group.getRoles()))
+                .orElse(List.of());
     }
 
     @Transactional
     @Override
     public List<GroupRoles> relation(Long groupId, Set<Long> roleIds) {
         Assert.notNull(groupId, String.format(_MUST_NOT_BE_NULL, "groupId"));
-        List<GroupRoles> groupRoles = roleIds.stream().map(roleId -> {
-            GroupRoles groupRole = new GroupRoles();
-            groupRole.setRoleId(AggregateReference.to(roleId));
-            return groupRole;
-        }).toList();
-        return groupRolesRepository.saveAll(groupRoles);
+        Assert.notEmpty(roleIds, String.format(_MUST_NOT_BE_EMPTY, "roleIds"));
+
+        Group group = groupRepository.findById(groupId)
+                .orElseThrow(() -> new NoSuchElementException("group not found: " + groupId));
+        if (group.getRoles() == null) {
+            group.setRoles(new HashSet<>());
+        }
+        roleIds.forEach(roleId -> {
+            boolean exists = group.getRoles().stream()
+                    .anyMatch(groupRole -> roleId.equals(groupRole.getRoleId().getId()));
+            if (!exists) {
+                group.getRoles().add(new GroupRoles(AggregateReference.to(roleId)));
+            }
+        });
+        Group saved = groupRepository.save(group);
+        return saved.getRoles() == null ? List.of() : List.copyOf(saved.getRoles());
     }
 
     @Transactional
@@ -84,11 +92,11 @@ public class GroupRolesServiceImpl implements GroupRolesService {
         Assert.notNull(groupId, String.format(_MUST_NOT_BE_NULL, "groupId"));
         Assert.notEmpty(roleIds, String.format(_MUST_NOT_BE_EMPTY, "roleIds"));
 
-        List<GroupRoles> groupRoles = groupRolesRepository.findAllByGroupId(AggregateReference.to(groupId));
-        List<Long> filteredIds = groupRoles.stream()
-                .filter(groupRole -> roleIds.contains(groupRole.getRoleId().getId()))
-                .map(GroupRoles::getId)
-                .filter(Objects::nonNull).toList();
-        groupRolesRepository.deleteAllById(filteredIds);
+        Group group = groupRepository.findById(groupId)
+                .orElseThrow(() -> new NoSuchElementException("group not found: " + groupId));
+        if (group.getRoles() != null) {
+            group.getRoles().removeIf(groupRole -> roleIds.contains(groupRole.getRoleId().getId()));
+            groupRepository.save(group);
+        }
     }
 }

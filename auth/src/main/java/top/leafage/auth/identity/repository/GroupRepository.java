@@ -19,8 +19,11 @@ package top.leafage.auth.identity.repository;
 import org.springframework.data.jdbc.repository.query.Modifying;
 import org.springframework.data.jdbc.repository.query.Query;
 import org.springframework.data.repository.ListCrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import top.leafage.auth.identity.domain.Group;
+
+import java.util.List;
 
 /**
  * group repository.
@@ -37,6 +40,24 @@ public interface GroupRepository extends ListCrudRepository<Group, Long> {
      * @return if exists return true or false.
      */
     boolean existsByName(String name);
+
+    /**
+     * find groups by member username.
+     *
+     * @param username username.
+     * @return the result.
+     */
+    @Query("SELECT DISTINCT g.* FROM groups g JOIN group_members gm ON gm.group_id = g.id WHERE gm.username = :username")
+    List<Group> findAllByMemberUsername(@Param("username") String username);
+
+    /**
+     * find groups by role id.
+     *
+     * @param roleId role id.
+     * @return the result.
+     */
+    @Query("SELECT DISTINCT g.* FROM groups g JOIN group_roles gr ON gr.group_id = g.id WHERE gr.role_id = :roleId")
+    List<Group> findAllByRoleId(@Param("roleId") Long roleId);
 
     /**
      * enable a record by pk.

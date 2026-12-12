@@ -44,6 +44,9 @@ public class Group extends AbstractAuditable<String, Long> {
     @MappedCollection(idColumn = "group_id")
     private Set<GroupAuthorities> authorities;
 
+    @MappedCollection(idColumn = "group_id")
+    private Set<GroupRoles> roles;
+
     private boolean enabled = true;
 
 
@@ -85,6 +88,14 @@ public class Group extends AbstractAuditable<String, Long> {
 
     public void setAuthorities(Set<GroupAuthorities> authorities) {
         this.authorities = authorities;
+    }
+
+    public Set<GroupRoles> getRoles() {
+        return roles;
+    }
+
+    public void setRoles(Set<GroupRoles> roles) {
+        this.roles = roles;
     }
 
     public boolean isEnabled() {

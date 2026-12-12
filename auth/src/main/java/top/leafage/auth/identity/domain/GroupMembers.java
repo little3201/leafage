@@ -18,7 +18,6 @@ package top.leafage.auth.identity.domain;
 
 
 import org.springframework.data.relational.core.mapping.Table;
-import top.leafage.common.data.jdbc.domain.AbstractPersistable;
 
 /**
  * entity class for group members.
@@ -26,7 +25,7 @@ import top.leafage.common.data.jdbc.domain.AbstractPersistable;
  * @author wq li
  */
 @Table(name = "group_members")
-public class GroupMembers extends AbstractPersistable<Long> {
+public class GroupMembers {
 
     private String username;
 

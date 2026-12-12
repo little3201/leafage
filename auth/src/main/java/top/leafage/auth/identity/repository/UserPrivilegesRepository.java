@@ -16,11 +16,10 @@
  */
 package top.leafage.auth.identity.repository;
 
-import org.springframework.data.jdbc.core.mapping.AggregateReference;
+import org.springframework.data.jdbc.repository.query.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import top.leafage.auth.identity.domain.Privilege;
-import top.leafage.auth.identity.domain.User;
 import top.leafage.auth.identity.domain.UserPrivileges;
 
 import java.util.List;
@@ -39,7 +38,8 @@ public interface UserPrivilegesRepository extends CrudRepository<UserPrivileges,
      * @param userId the pk of user.
      * @return the result.
      */
-    List<UserPrivileges> findAllByUserId(AggregateReference<User, Long> userId);
+    @Query("SELECT * FROM user_privileges WHERE username = :username")
+    List<UserPrivileges> findAllByUsername(@Param("username") String username);
 
     /**
      * find by privilege id.
@@ -47,6 +47,7 @@ public interface UserPrivilegesRepository extends CrudRepository<UserPrivileges,
      * @param privilegeId the pk of privilege.
      * @return the result.
      */
-    List<UserPrivileges> findAllByPrivilegeId(AggregateReference<Privilege, Long> privilegeId);
+    @Query("SELECT * FROM user_privileges WHERE privilege_id = :privilegeId")
+    List<UserPrivileges> findAllByPrivilegeId(@Param("privilegeId") Long privilegeId);
 
 }

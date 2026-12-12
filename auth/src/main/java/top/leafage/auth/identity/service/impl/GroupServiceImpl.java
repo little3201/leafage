@@ -16,7 +16,6 @@
  */
 package top.leafage.auth.identity.service.impl;
 
-import org.springframework.cglib.beans.BeanCopier;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -39,7 +38,7 @@ import java.util.NoSuchElementException;
 
 import static org.springframework.data.relational.core.query.Query.query;
 import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
-import static top.leafage.common.data.core.converter.ModelToTreeNodeConverter.toTree;
+import static top.leafage.common.data.core.converter.AbstractTreeNodeConverter.buildTree;
 
 
 /**
@@ -50,7 +49,6 @@ import static top.leafage.common.data.core.converter.ModelToTreeNodeConverter.to
 @Service
 public class GroupServiceImpl implements GroupService {
 
-    private static final BeanCopier copier = BeanCopier.create(GroupDTO.class, Group.class, false);
     private final GroupRepository groupRepository;
     private final JdbcAggregateTemplate jdbcAggregateTemplate;
 
@@ -87,7 +85,13 @@ public class GroupServiceImpl implements GroupService {
         if (CollectionUtils.isEmpty(groups)) {
             return Collections.emptyList();
         }
-        return toTree(groups);
+        List<TreeNode<Long>> nodes = groups.stream()
+                .map(group -> TreeNode.<Long>withId(group.getId())
+                        .name(group.getName())
+                        .superiorId(group.getSuperiorId() == null ? null : group.getSuperiorId().getId())
+                        .build())
+                .toList();
+        return buildTree(nodes);
     }
 
     /**
@@ -140,7 +144,7 @@ public class GroupServiceImpl implements GroupService {
             throw new IllegalArgumentException("name already exists: " + dto.getName());
         }
 
-        copier.copy(dto, existing, null);
+        dto.applyTo(existing);
         Group entity = groupRepository.save(existing);
         return GroupVO.from(entity);
     }

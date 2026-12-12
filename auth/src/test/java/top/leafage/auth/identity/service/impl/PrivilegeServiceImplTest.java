@@ -5,6 +5,7 @@
  *  * Licensed under the Apache License, Version 2.0 (the "License");
  *  * you may not use this file except in compliance with the License.
  *  * You may obtain a copy of the License at
+ *  *
  *  *       https://www.apache.org/licenses/LICENSE-2.0
  *  *
  *  * Unless required by applicable law or agreed to in writing, software
@@ -25,22 +26,34 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.jdbc.core.JdbcAggregateTemplate;
+import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.data.relational.core.query.Query;
-import top.leafage.auth.identity.domain.*;
+import org.springframework.test.util.ReflectionTestUtils;
+import top.leafage.auth.identity.domain.Group;
+import top.leafage.auth.identity.domain.GroupPrivilegeActions;
+import top.leafage.auth.identity.domain.GroupPrivileges;
+import top.leafage.auth.identity.domain.GroupRoles;
+import top.leafage.auth.identity.domain.Privilege;
+import top.leafage.auth.identity.domain.RolePrivilegeActions;
+import top.leafage.auth.identity.domain.RolePrivileges;
 import top.leafage.auth.identity.domain.dto.PrivilegeDTO;
 import top.leafage.auth.identity.domain.vo.PrivilegeVO;
-import top.leafage.auth.identity.repository.*;
+import top.leafage.auth.identity.repository.GroupPrivilegesRepository;
+import top.leafage.auth.identity.repository.GroupRepository;
+import top.leafage.auth.identity.repository.PrivilegeRepository;
+import top.leafage.auth.identity.repository.RolePrivilegesRepository;
+import top.leafage.auth.identity.repository.RoleRepository;
 import top.leafage.common.data.core.domain.TreeNode;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.BDDMockito.when;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
 
@@ -53,7 +66,10 @@ import static org.mockito.Mockito.verify;
 class PrivilegeServiceImplTest {
 
     @Mock
-    private RoleMembersRepository roleMembersRepository;
+    private GroupRepository groupRepository;
+
+    @Mock
+    private RoleRepository roleRepository;
 
     @Mock
     private JdbcAggregateTemplate jdbcAggregateTemplate;
@@ -63,12 +79,6 @@ class PrivilegeServiceImplTest {
 
     @Mock
     private PrivilegeRepository privilegeRepository;
-
-    @Mock
-    private GroupMembersRepository groupMembersRepository;
-
-    @Mock
-    private GroupRolesRepository groupRolesRepository;
 
     @Mock
     private GroupPrivilegesRepository groupPrivilegesRepository;
@@ -88,6 +98,7 @@ class PrivilegeServiceImplTest {
         dto.setSuperiorId(1L);
 
         entity = PrivilegeDTO.toEntity(dto);
+        ReflectionTestUtils.setField(entity, "id", 1L);
     }
 
     @Test
@@ -157,14 +168,27 @@ class PrivilegeServiceImplTest {
 
     @Test
     void tree() {
-        when(groupMembersRepository.findAllByUsername(anyString())).thenReturn(Collections.singletonList(mock(GroupMembers.class)));
-        when(groupRolesRepository.findAllByGroupId(anyLong())).thenReturn(Collections.singletonList(mock(GroupRoles.class)));
-        when(groupPrivilegesRepository.findAllByGroupId(anyLong())).thenReturn(Collections.singletonList(mock(GroupPrivileges.class)));
-        when(roleMembersRepository.findAllByUsername(anyString())).thenReturn(Collections.singletonList(mock(RoleMembers.class)));
-        when(rolePrivilegesRepository.findAllByRoleId(anyLong())).thenReturn(Collections.singletonList(mock(RolePrivileges.class)));
+        Group group = new Group("group", null);
+        ReflectionTestUtils.setField(group, "id", 1L);
+        group.setRoles(Set.of(new GroupRoles(AggregateReference.to(2L))));
+
+        when(groupRepository.findAllByMemberUsername("test")).thenReturn(List.of(group));
+        when(groupPrivilegesRepository.findAllByGroupId(1L))
+                .thenReturn(List.of(new GroupPrivileges(1L, 10L, Set.of(new GroupPrivilegeActions("view")))));
+        when(rolePrivilegesRepository.findAllByRoleId(2L))
+                .thenReturn(List.of(new RolePrivileges(2L, 10L, Set.of(new RolePrivilegeActions("edit")))));
+        when(roleRepository.findAllByMemberUsername("test")).thenReturn(Collections.emptyList());
+
+        Privilege privilege = new Privilege();
+        privilege.setName("privilege");
+        privilege.setEnabled(true);
+        ReflectionTestUtils.setField(privilege, "id", 10L);
+        when(privilegeRepository.findAllById(any())).thenReturn(List.of(privilege));
 
         List<TreeNode<Long>> nodes = privilegeService.tree("test");
         assertNotNull(nodes);
+        assertEquals(1, nodes.size());
+        assertEquals(Set.of("view", "edit"), nodes.getFirst().getMeta().get("actions"));
     }
 
     @Test

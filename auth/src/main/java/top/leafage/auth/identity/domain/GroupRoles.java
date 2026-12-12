@@ -17,9 +17,10 @@
 package top.leafage.auth.identity.domain;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.data.relational.core.mapping.Table;
-import top.leafage.common.data.jdbc.domain.AbstractPersistable;
 
 /**
  * entity class for group roles.
@@ -27,7 +28,7 @@ import top.leafage.common.data.jdbc.domain.AbstractPersistable;
  * @author wq li
  */
 @Table(name = "group_roles")
-public class GroupRoles extends AbstractPersistable<Long> {
+public class GroupRoles {
 
     private AggregateReference<Role, Long> roleId;
 
@@ -38,11 +39,17 @@ public class GroupRoles extends AbstractPersistable<Long> {
         this.roleId = roleId;
     }
 
+    @JsonIgnore
     public AggregateReference<Role, Long> getRoleId() {
         return roleId;
     }
 
     public void setRoleId(AggregateReference<Role, Long> roleId) {
         this.roleId = roleId;
+    }
+
+    @JsonProperty("roleId")
+    public Long getRoleIdValue() {
+        return roleId == null ? null : roleId.getId();
     }
 }

@@ -18,7 +18,6 @@ package top.leafage.auth.identity.domain;
 
 
 import org.springframework.data.relational.core.mapping.Table;
-import top.leafage.common.data.jdbc.domain.AbstractPersistable;
 
 /**
  * entity class for role members.
@@ -26,7 +25,7 @@ import top.leafage.common.data.jdbc.domain.AbstractPersistable;
  * @author wq li
  */
 @Table(name = "role_members")
-public class RoleMembers extends AbstractPersistable<Long> {
+public class RoleMembers {
 
     private String username;
 

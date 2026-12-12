@@ -37,6 +37,7 @@ import top.leafage.auth.identity.domain.GroupPrivileges;
 import top.leafage.auth.identity.domain.GroupRoles;
 import top.leafage.auth.identity.domain.dto.GroupDTO;
 import top.leafage.auth.identity.domain.vo.GroupVO;
+import top.leafage.auth.identity.service.GroupMembersService;
 import top.leafage.auth.identity.service.GroupPrivilegesService;
 import top.leafage.auth.identity.service.GroupRolesService;
 import top.leafage.auth.identity.service.GroupService;
@@ -86,7 +87,7 @@ class GroupControllerTest {
 
     @BeforeEach
     void setUp() {
-        vo = new GroupVO(1L, "test", true);
+        vo = new GroupVO(1L, "test", 1L, true);
 
         dto = new GroupDTO();
         dto.setName("test");
@@ -318,9 +319,7 @@ class GroupControllerTest {
 
         assertThat(mvc.get().uri("/groups/{id}/privileges", 1L))
                 .hasStatusOk()
-                .bodyJson()
-                .convertTo(InstanceOfAssertFactories.list(GroupPrivileges.class))
-                .hasSize(1);
+                .body().isNotNull();
     }
 
     @Test

@@ -33,7 +33,7 @@ public record GroupVO(
         return new GroupVO(
                 entity.getId(),
                 entity.getName(),
-                entity.getSuperiorId().getId(),
+                entity.getSuperiorId() == null ? null : entity.getSuperiorId().getId(),
                 entity.isEnabled()
         );
     }

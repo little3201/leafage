@@ -5,6 +5,7 @@
  *  * Licensed under the Apache License, Version 2.0 (the "License");
  *  * you may not use this file except in compliance with the License.
  *  * You may obtain a copy of the License at
+ *  *
  *  *       https://www.apache.org/licenses/LICENSE-2.0
  *  *
  *  * Unless required by applicable law or agreed to in writing, software
@@ -17,13 +18,13 @@
 
 package top.leafage.auth.identity.service.impl;
 
-import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
 import top.leafage.auth.identity.domain.Group;
 import top.leafage.auth.identity.domain.GroupAuthorities;
+import top.leafage.auth.identity.domain.GroupPrivilegeActions;
 import top.leafage.auth.identity.domain.GroupPrivileges;
 import top.leafage.auth.identity.repository.GroupPrivilegesRepository;
 import top.leafage.auth.identity.repository.GroupRepository;
@@ -31,7 +32,9 @@ import top.leafage.auth.identity.repository.PrivilegeRepository;
 import top.leafage.auth.identity.service.GroupPrivilegesService;
 
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Set;
 
 import static top.leafage.common.core.constants.GlobalConstant._MUST_NOT_BE_NULL;
@@ -44,7 +47,8 @@ public class GroupPrivilegesServiceImpl implements GroupPrivilegesService {
     private final GroupPrivilegesRepository groupPrivilegesRepository;
     private final PrivilegeRepository privilegeRepository;
 
-    public GroupPrivilegesServiceImpl(GroupRepository groupRepository, GroupPrivilegesRepository groupPrivilegesRepository, PrivilegeRepository privilegeRepository) {
+    public GroupPrivilegesServiceImpl(GroupRepository groupRepository, GroupPrivilegesRepository groupPrivilegesRepository,
+                                      PrivilegeRepository privilegeRepository) {
         this.groupRepository = groupRepository;
         this.groupPrivilegesRepository = groupPrivilegesRepository;
         this.privilegeRepository = privilegeRepository;
@@ -52,12 +56,12 @@ public class GroupPrivilegesServiceImpl implements GroupPrivilegesService {
 
     @Override
     public List<GroupPrivileges> privileges(Long groupId) {
-        return groupPrivilegesRepository.findAllByGroupId(AggregateReference.to(groupId));
+        return groupPrivilegesRepository.findAllByGroupId(groupId);
     }
 
     @Override
     public List<GroupPrivileges> groups(Long privilegeId) {
-        return groupPrivilegesRepository.findAllByPrivilegeId(AggregateReference.to(privilegeId));
+        return groupPrivilegesRepository.findAllByPrivilegeId(privilegeId);
     }
 
     @Transactional
@@ -66,7 +70,7 @@ public class GroupPrivilegesServiceImpl implements GroupPrivilegesService {
         Assert.notNull(groupId, String.format(_MUST_NOT_BE_NULL, "groupId"));
 
         GroupPrivileges groupPrivilege = new GroupPrivileges(groupId, privilegeId,
-                StringUtils.hasText(action) ? Set.of(action) : Collections.emptySet());
+                StringUtils.hasText(action) ? Set.of(new GroupPrivilegeActions(action)) : Collections.emptySet());
 
         privilegeRepository.findById(privilegeId).ifPresent(privilege ->
                 addGroupAuthority(groupId, privilege.getName(),
@@ -78,8 +82,7 @@ public class GroupPrivilegesServiceImpl implements GroupPrivilegesService {
     @Transactional
     @Override
     public void removeRelation(Long groupId, Long privilegeId, String action) {
-        groupPrivilegesRepository.findByGroupIdAndPrivilegeId(AggregateReference.to(groupId),
-                        AggregateReference.to(privilegeId))
+        groupPrivilegesRepository.findByGroupIdAndPrivilegeId(groupId, privilegeId)
                 .ifPresent(groupPrivilege -> {
                     // actions为空，删除菜单
                     if (!StringUtils.hasText(action)) {
@@ -92,32 +95,35 @@ public class GroupPrivilegesServiceImpl implements GroupPrivilegesService {
     }
 
     private void addGroupAuthority(Long groupId, String privilegeName, Set<String> actions) {
-        Group group = groupRepository.findById(groupId).orElseThrow();
-        actions.forEach(action -> {
-            String authority = action.isBlank() ? privilegeName : privilegeName + ":" + action;
-            boolean exists = group.getAuthorities().stream()
-                    .anyMatch(a -> a.getAuthority().equals(authority));
-            if (!exists) group.getAuthorities().add(new GroupAuthorities(authority));
-        });
+        Group group = groupRepository.findById(groupId)
+                .orElseThrow(() -> new NoSuchElementException("group not found: " + groupId));
+        if (group.getAuthorities() == null) {
+            group.setAuthorities(new HashSet<>());
+        }
+        actions.stream()
+                .map(action -> action.isBlank() ? privilegeName : privilegeName + ":" + action)
+                .filter(authority -> group.getAuthorities().stream()
+                        .noneMatch(existing -> authority.equals(existing.getAuthority())))
+                .forEach(authority -> group.getAuthorities().add(new GroupAuthorities(authority)));
         groupRepository.save(group);
     }
 
     private void removeGroupAuthority(Long groupId, String name, String action) {
         Group group = groupRepository.findById(groupId).orElse(null);
-        if (group == null) {
+        if (group == null || group.getAuthorities() == null) {
             return;
         }
 
         if (StringUtils.hasText(action)) {
             // 移除单个 action 授权
             String target = name + ":" + action;
-            group.getAuthorities().removeIf(a -> target.equals(a.getAuthority()));
+            group.getAuthorities().removeIf(existing -> target.equals(existing.getAuthority()));
         } else {
             // 移除菜单本身 + 所有以 name: 开头的 action 授权
             String prefix = name + ":";
-            group.getAuthorities().removeIf(a -> {
-                String auth = a.getAuthority();
-                return name.equals(auth) || auth.startsWith(prefix);
+            group.getAuthorities().removeIf(existing -> {
+                String authority = existing.getAuthority();
+                return name.equals(authority) || authority.startsWith(prefix);
             });
         }
 

@@ -5,6 +5,7 @@
  *  * Licensed under the Apache License, Version 2.0 (the "License");
  *  * you may not use this file except in compliance with the License.
  *  * You may obtain a copy of the License at
+ *  *
  *  *       https://www.apache.org/licenses/LICENSE-2.0
  *  *
  *  * Unless required by applicable law or agreed to in writing, software
@@ -17,21 +18,21 @@
 
 package top.leafage.auth.identity.service.impl;
 
-import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
 import top.leafage.auth.identity.domain.GroupAuthorities;
+import top.leafage.auth.identity.domain.RolePrivilegeActions;
 import top.leafage.auth.identity.domain.RolePrivileges;
-import top.leafage.auth.identity.repository.GroupRolesRepository;
+import top.leafage.auth.identity.repository.GroupRepository;
 import top.leafage.auth.identity.repository.PrivilegeRepository;
 import top.leafage.auth.identity.repository.RolePrivilegesRepository;
 import top.leafage.auth.identity.service.RolePrivilegesService;
 
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
 import static top.leafage.common.core.constants.GlobalConstant._MUST_NOT_BE_NULL;
@@ -46,7 +47,7 @@ import static top.leafage.common.core.constants.GlobalConstant._MUST_NOT_BE_NULL
 public class RolePrivilegesServiceImpl implements RolePrivilegesService {
 
     private final RolePrivilegesRepository rolePrivilegesRepository;
-    private final GroupRolesRepository groupRolesRepository;
+    private final GroupRepository groupRepository;
     private final PrivilegeRepository privilegeRepository;
 
     /**
@@ -54,10 +55,10 @@ public class RolePrivilegesServiceImpl implements RolePrivilegesService {
      *
      * @param rolePrivilegesRepository a {@link RolePrivilegesRepository} object
      */
-    public RolePrivilegesServiceImpl(RolePrivilegesRepository rolePrivilegesRepository, GroupRolesRepository groupRolesRepository,
+    public RolePrivilegesServiceImpl(RolePrivilegesRepository rolePrivilegesRepository, GroupRepository groupRepository,
                                      PrivilegeRepository privilegeRepository) {
         this.rolePrivilegesRepository = rolePrivilegesRepository;
-        this.groupRolesRepository = groupRolesRepository;
+        this.groupRepository = groupRepository;
         this.privilegeRepository = privilegeRepository;
     }
 
@@ -68,7 +69,7 @@ public class RolePrivilegesServiceImpl implements RolePrivilegesService {
     public List<RolePrivileges> privileges(Long roleId) {
         Assert.notNull(roleId, String.format(_MUST_NOT_BE_NULL, "roleId"));
 
-        return rolePrivilegesRepository.findAllByRoleId(AggregateReference.to(roleId));
+        return rolePrivilegesRepository.findAllByRoleId(roleId);
     }
 
     /**
@@ -78,7 +79,7 @@ public class RolePrivilegesServiceImpl implements RolePrivilegesService {
     public List<RolePrivileges> roles(Long privilegeId) {
         Assert.notNull(privilegeId, String.format(_MUST_NOT_BE_NULL, "privilegeId"));
 
-        return rolePrivilegesRepository.findAllByPrivilegeId(AggregateReference.to(privilegeId));
+        return rolePrivilegesRepository.findAllByPrivilegeId(privilegeId);
     }
 
     /**
@@ -91,7 +92,7 @@ public class RolePrivilegesServiceImpl implements RolePrivilegesService {
         Assert.notNull(privilegeId, String.format(_MUST_NOT_BE_NULL, "privilegeId"));
 
         RolePrivileges rolePrivilege = new RolePrivileges(roleId, privilegeId,
-                StringUtils.hasText(action) ? Set.of(action) : Collections.emptySet());
+                StringUtils.hasText(action) ? Set.of(new RolePrivilegeActions(action)) : Collections.emptySet());
 
         privilegeRepository.findById(privilegeId).ifPresent(privilege ->
                 addGroupAuthority(roleId, privilege.getName(),
@@ -118,27 +119,36 @@ public class RolePrivilegesServiceImpl implements RolePrivilegesService {
     }
 
     private void addGroupAuthority(Long roleId, String privilegeName, Set<String> actions) {
-        List<GroupAuthorities> groupAuthorities = groupRolesRepository.findAllByRoleId(AggregateReference.to(roleId))
-                .stream().flatMap(groupRole -> actions.stream().map(action -> {
-                    String authority = action.isBlank() ? privilegeName : privilegeName + ":" + action;
-                    // 检查是否已存在
-                    Optional<GroupAuthorities> optional = groupAuthoritiesRepository.findByGroupIdAndAuthority(groupRole.getGroupId(), authority);
-                    return optional.orElseGet(() -> new GroupAuthorities(authority));
-                }))
-                .toList();
-        groupAuthoritiesRepository.saveAll(groupAuthorities);
+        groupRepository.findAllByRoleId(roleId).forEach(group -> {
+            if (group.getAuthorities() == null) {
+                group.setAuthorities(new HashSet<>());
+            }
+            actions.stream()
+                    .map(action -> action.isBlank() ? privilegeName : privilegeName + ":" + action)
+                    .filter(authority -> group.getAuthorities().stream()
+                            .noneMatch(existing -> authority.equals(existing.getAuthority())))
+                    .forEach(authority -> group.getAuthorities().add(new GroupAuthorities(authority)));
+            groupRepository.save(group);
+        });
     }
 
     private void removeGroupAuthority(Long roleId, String name, String action) {
-        groupRolesRepository.findAllByRoleId(roleId).forEach(groupRole -> {
-                    // 移除授权actions
-                    if (StringUtils.hasText(action)) {
-                        groupAuthoritiesRepository.deleteByGroupIdAndAuthority(groupRole.getGroupId(), name + ":" + action);
-                    } else {
-                        groupAuthoritiesRepository.deleteByGroupIdAndAuthorityStartingWith(groupRole.getGroupId(), name);
-                    }
-                }
-        );
+        groupRepository.findAllByRoleId(roleId).forEach(group -> {
+            if (group.getAuthorities() == null) {
+                return;
+            }
+            if (StringUtils.hasText(action)) {
+                String target = name + ":" + action;
+                group.getAuthorities().removeIf(existing -> target.equals(existing.getAuthority()));
+            } else {
+                String prefix = name + ":";
+                group.getAuthorities().removeIf(existing -> {
+                    String authority = existing.getAuthority();
+                    return name.equals(authority) || authority.startsWith(prefix);
+                });
+            }
+            groupRepository.save(group);
+        });
     }
 
 }

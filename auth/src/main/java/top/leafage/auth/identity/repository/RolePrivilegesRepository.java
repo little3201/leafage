@@ -16,11 +16,10 @@
  */
 package top.leafage.auth.identity.repository;
 
-import org.springframework.data.jdbc.core.mapping.AggregateReference;
+import org.springframework.data.jdbc.repository.query.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import top.leafage.auth.identity.domain.Privilege;
-import top.leafage.auth.identity.domain.Role;
 import top.leafage.auth.identity.domain.RolePrivileges;
 
 import java.util.List;
@@ -40,7 +39,8 @@ public interface RolePrivilegesRepository extends CrudRepository<RolePrivileges,
      * @param roleId the pk of privilege.
      * @return the result.
      */
-    List<RolePrivileges> findAllByRoleId(AggregateReference<Role, Long> roleId);
+    @Query("SELECT * FROM role_privileges WHERE role_id = :roleId")
+    List<RolePrivileges> findAllByRoleId(@Param("roleId") Long roleId);
 
     /**
      * 根据role, privilege查
@@ -48,8 +48,9 @@ public interface RolePrivilegesRepository extends CrudRepository<RolePrivileges,
      * @param roleId the pk of privilege.
      * @return the result.
      */
-    Optional<RolePrivileges> findByRoleIdAndPrivilegeId(AggregateReference<Role, Long> roleId,
-                                                        AggregateReference<Privilege, Long> privilegeId);
+    @Query("SELECT * FROM role_privileges WHERE role_id = :roleId AND privilege_id = :privilegeId")
+    Optional<RolePrivileges> findByRoleIdAndPrivilegeId(@Param("roleId") Long roleId,
+                                                        @Param("privilegeId") Long privilegeId);
 
     /**
      * find by privilege id.
@@ -57,6 +58,7 @@ public interface RolePrivilegesRepository extends CrudRepository<RolePrivileges,
      * @param privilegeId the pk of privilege.
      * @return the result.
      */
-    List<RolePrivileges> findAllByPrivilegeId(AggregateReference<Privilege, Long> privilegeId);
+    @Query("SELECT * FROM role_privileges WHERE privilege_id = :privilegeId")
+    List<RolePrivileges> findAllByPrivilegeId(@Param("privilegeId") Long privilegeId);
 
 }

@@ -16,7 +16,10 @@
  */
 package top.leafage.auth.identity.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.data.jdbc.core.mapping.AggregateReference;
+import org.springframework.data.relational.core.mapping.MappedCollection;
 import org.springframework.data.relational.core.mapping.Table;
 import top.leafage.common.data.jdbc.domain.AbstractPersistable;
 
@@ -34,17 +37,19 @@ public class RolePrivileges extends AbstractPersistable<Long> {
 
     private AggregateReference<Privilege, Long> privilegeId;
 
-    private Set<String> actions;
+    @MappedCollection(idColumn = "role_privilege_id")
+    private Set<RolePrivilegeActions> actions;
 
     public RolePrivileges() {
     }
 
-    public RolePrivileges(Long roleId, Long privilegeId, Set<String> actions) {
+    public RolePrivileges(Long roleId, Long privilegeId, Set<RolePrivilegeActions> actions) {
         this.roleId = AggregateReference.to(roleId);
         this.privilegeId = AggregateReference.to(privilegeId);
         this.actions = actions;
     }
 
+    @JsonIgnore
     public AggregateReference<Role, Long> getRoleId() {
         return roleId;
     }
@@ -53,6 +58,7 @@ public class RolePrivileges extends AbstractPersistable<Long> {
         this.roleId = roleId;
     }
 
+    @JsonIgnore
     public AggregateReference<Privilege, Long> getPrivilegeId() {
         return privilegeId;
     }
@@ -61,11 +67,21 @@ public class RolePrivileges extends AbstractPersistable<Long> {
         this.privilegeId = privilegeId;
     }
 
-    public Set<String> getActions() {
+    public Set<RolePrivilegeActions> getActions() {
         return actions;
     }
 
-    public void setActions(Set<String> actions) {
+    public void setActions(Set<RolePrivilegeActions> actions) {
         this.actions = actions;
+    }
+
+    @JsonProperty("roleId")
+    public Long getRoleIdValue() {
+        return roleId == null ? null : roleId.getId();
+    }
+
+    @JsonProperty("privilegeId")
+    public Long getPrivilegeIdValue() {
+        return privilegeId == null ? null : privilegeId.getId();
     }
 }

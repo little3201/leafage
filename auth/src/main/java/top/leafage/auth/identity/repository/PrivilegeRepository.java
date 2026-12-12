@@ -20,6 +20,7 @@ package top.leafage.auth.identity.repository;
 import org.springframework.data.jdbc.repository.query.Modifying;
 import org.springframework.data.jdbc.repository.query.Query;
 import org.springframework.data.repository.ListCrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import top.leafage.auth.identity.domain.Privilege;
 
@@ -47,7 +48,8 @@ public interface PrivilegeRepository extends ListCrudRepository<Privilege, Long>
      * @param superiorId The superior ID.
      * @return A list of privileges.
      */
-    List<Privilege> findAllBySuperiorId(Long superiorId);
+    @Query("SELECT * FROM privileges WHERE superior_id = :superiorId")
+    List<Privilege> findAllBySuperiorId(@Param("superiorId") Long superiorId);
 
     /**
      * Counts the number of records by superior ID.
@@ -55,7 +57,8 @@ public interface PrivilegeRepository extends ListCrudRepository<Privilege, Long>
      * @param superiorId The superior ID.
      * @return The count of records.
      */
-    long countBySuperiorId(Long superiorId);
+    @Query("SELECT count(*) FROM privileges WHERE superior_id = :superiorId")
+    long countBySuperiorId(@Param("superiorId") Long superiorId);
 
     /**
      * enable a record by pk.

@@ -17,8 +17,10 @@
 package top.leafage.auth.identity.domain.vo;
 
 import top.leafage.auth.identity.domain.Privilege;
+import top.leafage.auth.identity.domain.PrivilegeActions;
 
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * vo class for privilege.
@@ -45,12 +47,13 @@ public record PrivilegeVO(
         return new PrivilegeVO(
                 entity.getId(),
                 entity.getName(),
-                entity.getSuperiorId().getId(),
+                entity.getSuperiorId() == null ? null : entity.getSuperiorId().getId(),
                 entity.getPath(),
                 entity.getRedirect(),
                 entity.getComponent(),
                 entity.getIcon(),
-                entity.getActions(),
+                entity.getActions() == null ? Set.of()
+                        : entity.getActions().stream().map(PrivilegeActions::getAction).collect(Collectors.toSet()),
                 entity.isEnabled(),
                 count
         );

@@ -17,7 +17,10 @@
 package top.leafage.auth.identity.domain;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.data.jdbc.core.mapping.AggregateReference;
+import org.springframework.data.relational.core.mapping.MappedCollection;
 import org.springframework.data.relational.core.mapping.Table;
 import top.leafage.common.data.jdbc.domain.AbstractPersistable;
 
@@ -35,17 +38,19 @@ public class GroupPrivileges extends AbstractPersistable<Long> {
 
     private AggregateReference<Privilege, Long> privilegeId;
 
-    private Set<String> actions;
+    @MappedCollection(idColumn = "group_privilege_id")
+    private Set<GroupPrivilegeActions> actions;
 
     public GroupPrivileges() {
     }
 
-    public GroupPrivileges(Long groupId, Long privilegeId, Set<String> actions) {
+    public GroupPrivileges(Long groupId, Long privilegeId, Set<GroupPrivilegeActions> actions) {
         this.groupId = AggregateReference.to(groupId);
         this.privilegeId = AggregateReference.to(privilegeId);
         this.actions = actions;
     }
 
+    @JsonIgnore
     public AggregateReference<Group, Long> getGroupId() {
         return groupId;
     }
@@ -54,6 +59,7 @@ public class GroupPrivileges extends AbstractPersistable<Long> {
         this.groupId = groupId;
     }
 
+    @JsonIgnore
     public AggregateReference<Privilege, Long> getPrivilegeId() {
         return privilegeId;
     }
@@ -62,11 +68,21 @@ public class GroupPrivileges extends AbstractPersistable<Long> {
         this.privilegeId = privilegeId;
     }
 
-    public Set<String> getActions() {
+    public Set<GroupPrivilegeActions> getActions() {
         return actions;
     }
 
-    public void setActions(Set<String> actions) {
+    public void setActions(Set<GroupPrivilegeActions> actions) {
         this.actions = actions;
+    }
+
+    @JsonProperty("groupId")
+    public Long getGroupIdValue() {
+        return groupId == null ? null : groupId.getId();
+    }
+
+    @JsonProperty("privilegeId")
+    public Long getPrivilegeIdValue() {
+        return privilegeId == null ? null : privilegeId.getId();
     }
 }

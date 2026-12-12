@@ -5,6 +5,7 @@
  *  * Licensed under the Apache License, Version 2.0 (the "License");
  *  * you may not use this file except in compliance with the License.
  *  * You may obtain a copy of the License at
+ *  *
  *  *       https://www.apache.org/licenses/LICENSE-2.0
  *  *
  *  * Unless required by applicable law or agreed to in writing, software
@@ -23,13 +24,18 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.test.util.ReflectionTestUtils;
-import top.leafage.auth.identity.domain.*;
-import top.leafage.auth.identity.repository.GroupRolesRepository;
+import top.leafage.auth.identity.domain.Group;
+import top.leafage.auth.identity.domain.GroupAuthorities;
+import top.leafage.auth.identity.domain.Privilege;
+import top.leafage.auth.identity.domain.PrivilegeActions;
+import top.leafage.auth.identity.domain.RolePrivilegeActions;
+import top.leafage.auth.identity.domain.RolePrivileges;
+import top.leafage.auth.identity.repository.GroupRepository;
 import top.leafage.auth.identity.repository.PrivilegeRepository;
 import top.leafage.auth.identity.repository.RolePrivilegesRepository;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -55,25 +61,25 @@ class RolePrivilegeServiceImplTest {
     private RolePrivilegesRepository rolePrivilegesRepository;
 
     @Mock
-    private GroupRolesRepository groupRolesRepository;
+    private GroupRepository groupRepository;
 
     @InjectMocks
     private RolePrivilegesServiceImpl rolePrivilegesService;
 
-    private GroupRoles groupRoles;
+    private Group group;
     private Privilege privilege;
     private RolePrivileges rolePrivilege;
 
     @BeforeEach
     void setUp() {
-        groupRoles = new GroupRoles();
-        groupRoles.setRoleId(AggregateReference.to(2L));
+        group = new Group("group", null);
+        group.setAuthorities(new HashSet<>(Set.of(new GroupAuthorities("test"))));
 
         privilege = new Privilege();
         privilege.setName("name");
         privilege.setActions(Set.of(new PrivilegeActions("create")));
 
-        rolePrivilege = new RolePrivileges(1L, 1L, Set.of("test"));
+        rolePrivilege = new RolePrivileges(1L, 1L, Set.of(new RolePrivilegeActions("test")));
     }
 
     @Test
@@ -97,25 +103,25 @@ class RolePrivilegeServiceImplTest {
     @Test
     void relation() {
         when(privilegeRepository.findById(anyLong())).thenReturn(Optional.of(privilege));
-        when(groupRolesRepository.findAllByRoleId(anyLong())).thenReturn(List.of(groupRoles));
-        when(groupAuthoritiesRepository.findByGroupIdAndAuthority(anyLong(), anyString())).thenReturn(Optional.of(mock(GroupAuthorities.class)));
+        when(groupRepository.findAllByRoleId(anyLong())).thenReturn(List.of(group));
+        when(groupRepository.save(any(Group.class))).thenReturn(group);
         when(rolePrivilegesRepository.save(any(RolePrivileges.class))).thenReturn(rolePrivilege);
 
         RolePrivileges relation = rolePrivilegesService.relation(1L, 1L, "");
         assertEquals(1, relation.getRoleId().getId());
         verify(rolePrivilegesRepository).save(any(RolePrivileges.class));
-        verify(groupAuthoritiesRepository).saveAll(anyList());
+        verify(groupRepository).save(any(Group.class));
     }
-
 
     @Test
     void removeRelation() {
         when(rolePrivilegesRepository.findByRoleIdAndPrivilegeId(anyLong(), anyLong())).thenReturn(Optional.of(rolePrivilege));
         when(privilegeRepository.findById(anyLong())).thenReturn(Optional.of(privilege));
-        when(groupRolesRepository.findAllByRoleId(anyLong())).thenReturn(List.of(groupRoles));
+        when(groupRepository.findAllByRoleId(anyLong())).thenReturn(List.of(group));
+        when(groupRepository.save(any(Group.class))).thenReturn(group);
 
         rolePrivilegesService.removeRelation(1L, 2L, "test");
-        verify(groupAuthoritiesRepository).deleteByGroupIdAndAuthority(anyLong(), anyString());
+        verify(groupRepository).save(any(Group.class));
     }
 
     @Test
@@ -123,10 +129,11 @@ class RolePrivilegeServiceImplTest {
         ReflectionTestUtils.setField(rolePrivilege, "id", 1L);
         when(rolePrivilegesRepository.findByRoleIdAndPrivilegeId(anyLong(), anyLong())).thenReturn(Optional.of(rolePrivilege));
         when(privilegeRepository.findById(anyLong())).thenReturn(Optional.of(privilege));
-        when(groupRolesRepository.findAllByRoleId(anyLong())).thenReturn(List.of(groupRoles));
+        when(groupRepository.findAllByRoleId(anyLong())).thenReturn(List.of(group));
+        when(groupRepository.save(any(Group.class))).thenReturn(group);
 
         rolePrivilegesService.removeRelation(1L, 2L, "");
         verify(rolePrivilegesRepository).deleteById(anyLong());
-        verify(groupAuthoritiesRepository).deleteByGroupIdAndAuthorityStartingWith(anyLong(), anyString());
+        verify(groupRepository).save(any(Group.class));
     }
 }

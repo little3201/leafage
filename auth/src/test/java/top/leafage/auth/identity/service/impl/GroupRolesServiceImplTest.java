@@ -5,6 +5,7 @@
  *  * Licensed under the Apache License, Version 2.0 (the "License");
  *  * you may not use this file except in compliance with the License.
  *  * You may obtain a copy of the License at
+ *  *
  *  *       https://www.apache.org/licenses/LICENSE-2.0
  *  *
  *  * Unless required by applicable law or agreed to in writing, software
@@ -24,16 +25,19 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.jdbc.core.mapping.AggregateReference;
+import org.springframework.test.util.ReflectionTestUtils;
+import top.leafage.auth.identity.domain.Group;
 import top.leafage.auth.identity.domain.GroupRoles;
-import top.leafage.auth.identity.repository.GroupRolesRepository;
+import top.leafage.auth.identity.repository.GroupRepository;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.BDDMockito.when;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
 
@@ -46,50 +50,45 @@ import static org.mockito.Mockito.verify;
 class GroupRolesServiceImplTest {
 
     @Mock
-    private GroupRolesRepository groupRolesRepository;
+    private GroupRepository groupRepository;
 
     @InjectMocks
     private GroupRolesServiceImpl groupRolesService;
 
-    private GroupRoles groupRoles;
+    private Group group;
 
     @BeforeEach
     void setUp() {
-        groupRoles = new GroupRoles(AggregateReference.to(1L));
+        group = new Group("test", null);
+        group.setRoles(new HashSet<>(Set.of(new GroupRoles(AggregateReference.to(1L)))));
+        ReflectionTestUtils.setField(group, "id", 1L);
     }
 
     @Test
     void roles() {
-        when(groupRolesRepository.findAllByGroupId(anyLong())).thenReturn(List.of(mock(GroupRoles.class)));
+        when(groupRepository.findById(anyLong())).thenReturn(Optional.of(group));
 
-        List<GroupRoles> members = groupRolesService.roles(1L);
-        assertEquals(1, members.size());
-        verify(groupRolesRepository).findAllByGroupId(anyLong());
-    }
-
-    @Test
-    void groups() {
-        when(groupRolesRepository.findAllByRoleId(anyLong())).thenReturn(List.of(mock(GroupRoles.class)));
-
-        List<GroupRoles> groups = groupRolesService.groups(1L);
-        assertEquals(1, groups.size());
-        verify(groupRolesRepository).findAllByRoleId(anyLong());
+        List<GroupRoles> roles = groupRolesService.roles(1L);
+        assertEquals(1, roles.size());
+        verify(groupRepository).findById(anyLong());
     }
 
     @Test
     void relation() {
-        when(groupRolesRepository.saveAll(anyCollection())).thenReturn(List.of(mock(GroupRoles.class)));
+        when(groupRepository.findById(anyLong())).thenReturn(Optional.of(group));
+        when(groupRepository.save(any(Group.class))).thenReturn(group);
 
-        List<GroupRoles> relation = groupRolesService.relation(1L, Set.of(1L));
-        assertEquals(1, relation.size());
-        verify(groupRolesRepository).saveAll(anyList());
+        List<GroupRoles> relation = groupRolesService.relation(1L, Set.of(2L));
+        assertEquals(2, relation.size());
+        verify(groupRepository).save(any(Group.class));
     }
 
     @Test
     void removeRelation() {
-        when(groupRolesRepository.findAllByGroupId(anyLong())).thenReturn(List.of(groupRoles));
+        when(groupRepository.findById(anyLong())).thenReturn(Optional.of(group));
+        when(groupRepository.save(any(Group.class))).thenReturn(group);
 
         groupRolesService.removeRelation(1L, Set.of(1L));
-        verify(groupRolesRepository).deleteAllById(anyCollection());
+        verify(groupRepository).save(any(Group.class));
     }
 }

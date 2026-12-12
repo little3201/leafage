@@ -24,10 +24,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import top.leafage.common.poi.excel.ExcelReader;
 import top.leafage.hypervisor.platform.domain.dto.DictionaryDTO;
 import top.leafage.hypervisor.platform.domain.vo.DictionaryVO;
 import top.leafage.hypervisor.platform.service.DictionaryService;
-import top.leafage.common.poi.excel.ExcelReader;
 
 import java.io.IOException;
 import java.util.List;
@@ -91,8 +91,8 @@ public class DictionaryController {
      * @return the result.
      */
     @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_dictionaries')")
-    @GetMapping("/{id}/subset")
-    public ResponseEntity<List<DictionaryVO>> subset(@PathVariable Long id) {
+    @GetMapping("/subset")
+    public ResponseEntity<List<DictionaryVO>> subset(Long id) {
         List<DictionaryVO> voList = dictionaryService.subset(id);
         return ResponseEntity.ok(voList);
     }

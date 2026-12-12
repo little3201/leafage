@@ -5,6 +5,7 @@
  *  * Licensed under the Apache License, Version 2.0 (the "License");
  *  * you may not use this file except in compliance with the License.
  *  * You may obtain a copy of the License at
+ *  *
  *  *       https://www.apache.org/licenses/LICENSE-2.0
  *  *
  *  * Unless required by applicable law or agreed to in writing, software
@@ -14,13 +15,16 @@
  *  * limitations under the License.
  *
  */
+
 package top.leafage.auth.identity.domain.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import top.leafage.auth.identity.domain.Privilege;
+import top.leafage.auth.identity.domain.PrivilegeActions;
 
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * vo class for privilege.
@@ -50,13 +54,32 @@ public class PrivilegeDTO {
     public static Privilege toEntity(PrivilegeDTO dto) {
         return new Privilege(
                 dto.getName(),
-                AggregateReference.to(dto.getSuperiorId()),
+                toReference(dto.getSuperiorId()),
                 dto.getPath(),
                 dto.getRedirect(),
                 dto.getComponent(),
                 dto.getIcon(),
-                dto.getActions()
+                toActions(dto.getActions())
         );
+    }
+
+    public void applyTo(Privilege entity) {
+        entity.setName(this.name);
+        entity.setSuperiorId(toReference(this.superiorId));
+        entity.setPath(this.path);
+        entity.setRedirect(this.redirect);
+        entity.setComponent(this.component);
+        entity.setIcon(this.icon);
+        entity.setActions(toActions(this.actions));
+    }
+
+    private static AggregateReference<Privilege, Long> toReference(Long id) {
+        return id == null ? null : AggregateReference.to(id);
+    }
+
+    private static Set<PrivilegeActions> toActions(Set<String> actions) {
+        return actions == null ? null
+                : actions.stream().map(PrivilegeActions::new).collect(Collectors.toSet());
     }
 
     public String getName() {
