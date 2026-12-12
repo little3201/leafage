@@ -18,6 +18,7 @@
 package top.leafage.hypervisor.platform.domain;
 
 
+import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.data.relational.core.mapping.Table;
 import top.leafage.common.data.jdbc.domain.AbstractAuditable;
 
@@ -31,7 +32,7 @@ public class Dictionary extends AbstractAuditable<String, Long> {
 
     private String name;
 
-    private Long superiorId;
+    private AggregateReference<Dictionary, Long> superiorId;
 
 
     private boolean enabled = true;
@@ -42,7 +43,7 @@ public class Dictionary extends AbstractAuditable<String, Long> {
 
     public Dictionary(String name, Long superiorId) {
         this.name = name;
-        this.superiorId = superiorId;
+        this.superiorId = AggregateReference.to(superiorId);
     }
 
     public String getName() {
@@ -53,14 +54,13 @@ public class Dictionary extends AbstractAuditable<String, Long> {
         this.name = name;
     }
 
-    public Long getSuperiorId() {
+    public AggregateReference<Dictionary, Long> getSuperiorId() {
         return superiorId;
     }
 
-    public void setSuperiorId(Long superiorId) {
+    public void setSuperiorId(AggregateReference<Dictionary, Long> superiorId) {
         this.superiorId = superiorId;
     }
-
 
     public boolean isEnabled() {
         return enabled;

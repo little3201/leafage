@@ -39,7 +39,7 @@ public record DictionaryVO(
         return new DictionaryVO(
                 entity.getId(),
                 entity.getName(),
-                entity.getSuperiorId(),
+                entity.getSuperiorId() == null ? null : entity.getSuperiorId().getId(),
                 count,
                 entity.isEnabled()
         );
