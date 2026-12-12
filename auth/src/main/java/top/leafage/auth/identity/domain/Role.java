@@ -17,11 +17,8 @@
 package top.leafage.auth.identity.domain;
 
 
-import org.springframework.data.relational.core.mapping.MappedCollection;
 import org.springframework.data.relational.core.mapping.Table;
 import top.leafage.common.data.jdbc.domain.AbstractAuditable;
-
-import java.util.Set;
 
 /**
  * entity class for role.
@@ -33,16 +30,18 @@ public class Role extends AbstractAuditable<String, Long> {
 
     private String name;
 
-    @MappedCollection(idColumn = "role_id")
-    private Set<RoleMembers> members;
+    private String code;
+
+    private boolean builtIn = false;
 
     private boolean enabled = true;
 
     public Role() {
     }
 
-    public Role(String name) {
+    public Role(String name, String code) {
         this.name = name;
+        this.code = code;
     }
 
     public String getName() {
@@ -53,12 +52,20 @@ public class Role extends AbstractAuditable<String, Long> {
         this.name = name;
     }
 
-    public Set<RoleMembers> getMembers() {
-        return members;
+    public String getCode() {
+        return code;
     }
 
-    public void setMembers(Set<RoleMembers> members) {
-        this.members = members;
+    public void setCode(String code) {
+        this.code = code;
+    }
+
+    public boolean isBuiltIn() {
+        return builtIn;
+    }
+
+    public void setBuiltIn(boolean builtIn) {
+        this.builtIn = builtIn;
     }
 
     public boolean isEnabled() {

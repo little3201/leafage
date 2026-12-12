@@ -53,7 +53,8 @@ public record PrivilegeVO(
                 entity.getComponent(),
                 entity.getIcon(),
                 entity.getActions() == null ? Set.of()
-                        : entity.getActions().stream().map(PrivilegeActions::getAction).collect(Collectors.toSet()),
+                        : entity.getActions().stream().map(PrivilegeActions::getAction)
+                        .collect(Collectors.toSet()),
                 entity.isEnabled(),
                 count
         );

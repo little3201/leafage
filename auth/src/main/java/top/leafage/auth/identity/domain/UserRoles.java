@@ -14,33 +14,42 @@
  *  * limitations under the License.
  *
  */
-
 package top.leafage.auth.identity.domain;
 
-import com.fasterxml.jackson.annotation.JsonValue;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.data.relational.core.mapping.Table;
 
 /**
- * entity class for privilege actions
+ * entity class for user roles.
+ *
+ * @author wq li
  */
-@Table(name = "user_privilege_actions")
-public class UserPrivilegeActions {
+@Table(name = "user_roles")
+public class UserRoles {
 
-    private String action;
+    private AggregateReference<Role, Long> roleId;
 
-    public UserPrivilegeActions() {
+    public UserRoles() {
     }
 
-    public UserPrivilegeActions(String action) {
-        this.action = action;
+    public UserRoles(Long roleId) {
+        this.roleId = AggregateReference.to(roleId);
     }
 
-    @JsonValue
-    public String getAction() {
-        return action;
+    @JsonIgnore
+    public AggregateReference<Role, Long> getRoleId() {
+        return roleId;
     }
 
-    public void setAction(String action) {
-        this.action = action;
+    public void setRoleId(AggregateReference<Role, Long> roleId) {
+        this.roleId = roleId;
+    }
+
+    @JsonProperty("roleId")
+    public Long getRoleIdValue() {
+        return roleId == null ? null : roleId.getId();
     }
 }

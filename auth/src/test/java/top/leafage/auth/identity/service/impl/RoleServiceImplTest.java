@@ -29,7 +29,10 @@ import org.springframework.data.relational.core.query.Query;
 import top.leafage.auth.identity.domain.Role;
 import top.leafage.auth.identity.domain.dto.RoleDTO;
 import top.leafage.auth.identity.domain.vo.RoleVO;
+import top.leafage.auth.identity.repository.GroupRepository;
+import top.leafage.auth.identity.repository.RolePrivilegesRepository;
 import top.leafage.auth.identity.repository.RoleRepository;
+import top.leafage.auth.identity.repository.UserRepository;
 
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -51,6 +54,18 @@ class RoleServiceImplTest {
 
     @Mock
     private RoleRepository roleRepository;
+
+    @Mock
+    private UserRepository userRepository;
+
+    @Mock
+    private GroupRepository groupRepository;
+
+    @Mock
+    private RolePrivilegesRepository rolePrivilegesRepository;
+
+    @Mock
+    private UserAuthoritySyncService authoritySyncService;
 
     @Mock
     private JdbcAggregateTemplate jdbcAggregateTemplate;

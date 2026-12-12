@@ -52,6 +52,9 @@ class GroupRolesServiceImplTest {
     @Mock
     private GroupRepository groupRepository;
 
+    @Mock
+    private UserAuthoritySyncService authoritySyncService;
+
     @InjectMocks
     private GroupRolesServiceImpl groupRolesService;
 

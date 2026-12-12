@@ -45,14 +45,16 @@ import static top.leafage.common.core.constants.GlobalConstant._MUST_NOT_BE_NULL
 public class GroupRolesServiceImpl implements GroupRolesService {
 
     private final GroupRepository groupRepository;
+    private final UserAuthoritySyncService authoritySyncService;
 
     /**
      * Constructor for GroupRolesServiceImpl.
      *
      * @param groupRepository a {@link GroupRepository} object
      */
-    public GroupRolesServiceImpl(GroupRepository groupRepository) {
+    public GroupRolesServiceImpl(GroupRepository groupRepository, UserAuthoritySyncService authoritySyncService) {
         this.groupRepository = groupRepository;
+        this.authoritySyncService = authoritySyncService;
     }
 
     @Override
@@ -83,6 +85,7 @@ public class GroupRolesServiceImpl implements GroupRolesService {
             }
         });
         Group saved = groupRepository.save(group);
+        authoritySyncService.refreshGroup(groupId);
         return saved.getRoles() == null ? List.of() : List.copyOf(saved.getRoles());
     }
 
@@ -97,6 +100,7 @@ public class GroupRolesServiceImpl implements GroupRolesService {
         if (group.getRoles() != null) {
             group.getRoles().removeIf(groupRole -> roleIds.contains(groupRole.getRoleId().getId()));
             groupRepository.save(group);
+            authoritySyncService.refreshGroup(groupId);
         }
     }
 }

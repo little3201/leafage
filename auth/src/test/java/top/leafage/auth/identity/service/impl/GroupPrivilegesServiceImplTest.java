@@ -25,17 +25,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
-import top.leafage.auth.identity.domain.Group;
-import top.leafage.auth.identity.domain.GroupAuthorities;
 import top.leafage.auth.identity.domain.GroupPrivilegeActions;
 import top.leafage.auth.identity.domain.GroupPrivileges;
-import top.leafage.auth.identity.domain.Privilege;
-import top.leafage.auth.identity.domain.PrivilegeActions;
 import top.leafage.auth.identity.repository.GroupPrivilegesRepository;
-import top.leafage.auth.identity.repository.GroupRepository;
-import top.leafage.auth.identity.repository.PrivilegeRepository;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -46,7 +39,6 @@ import static org.mockito.BDDMockito.when;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
-
 /**
  * group privileges service test
  *
@@ -56,30 +48,18 @@ import static org.mockito.Mockito.verify;
 class GroupPrivilegesServiceImplTest {
 
     @Mock
-    private GroupRepository groupRepository;
-
-    @Mock
     private GroupPrivilegesRepository groupPrivilegesRepository;
 
     @Mock
-    private PrivilegeRepository privilegeRepository;
+    private UserAuthoritySyncService authoritySyncService;
 
     @InjectMocks
     private GroupPrivilegesServiceImpl groupPrivilegesService;
 
-    private Privilege privilege;
-    private Group group;
     private GroupPrivileges groupPrivileges;
 
     @BeforeEach
     void setUp() {
-        privilege = new Privilege();
-        privilege.setName("test");
-        privilege.setActions(Set.of(new PrivilegeActions("create")));
-
-        group = new Group("test", null);
-        group.setAuthorities(new HashSet<>(Set.of(new GroupAuthorities("test"))));
-
         groupPrivileges = new GroupPrivileges(1L, 1L, Set.of(new GroupPrivilegeActions("test")));
     }
 
@@ -103,38 +83,34 @@ class GroupPrivilegesServiceImplTest {
 
     @Test
     void relation() {
-        when(privilegeRepository.findById(anyLong())).thenReturn(Optional.of(privilege));
-        when(groupRepository.findById(anyLong())).thenReturn(Optional.of(group));
-        when(groupRepository.save(any(Group.class))).thenReturn(group);
+        when(groupPrivilegesRepository.findByGroupIdAndPrivilegeId(anyLong(), anyLong())).thenReturn(Optional.empty());
         when(groupPrivilegesRepository.save(any(GroupPrivileges.class))).thenReturn(groupPrivileges);
 
         GroupPrivileges relation = groupPrivilegesService.relation(1L, 2L, "test");
         assertEquals(1, relation.getGroupId().getId());
         verify(groupPrivilegesRepository).save(any());
-        verify(groupRepository).save(any(Group.class));
+        verify(authoritySyncService).refreshGroup(1L);
     }
 
     @Test
     void removeRelation() {
-        when(groupPrivilegesRepository.findByGroupIdAndPrivilegeId(anyLong(), anyLong())).thenReturn(Optional.of(groupPrivileges));
-        when(privilegeRepository.findById(anyLong())).thenReturn(Optional.of(privilege));
-        when(groupRepository.findById(anyLong())).thenReturn(Optional.of(group));
-        when(groupRepository.save(any(Group.class))).thenReturn(group);
+        when(groupPrivilegesRepository.findByGroupIdAndPrivilegeId(anyLong(), anyLong()))
+                .thenReturn(Optional.of(groupPrivileges));
+        when(groupPrivilegesRepository.save(any(GroupPrivileges.class))).thenReturn(groupPrivileges);
 
         groupPrivilegesService.removeRelation(1L, 2L, "test");
-        verify(groupRepository).save(any(Group.class));
+        verify(groupPrivilegesRepository).save(any(GroupPrivileges.class));
+        verify(authoritySyncService).refreshGroup(1L);
     }
 
     @Test
     void removeRelation_empty_action() {
         ReflectionTestUtils.setField(groupPrivileges, "id", 1L);
-        when(groupPrivilegesRepository.findByGroupIdAndPrivilegeId(anyLong(), anyLong())).thenReturn(Optional.of(groupPrivileges));
-        when(privilegeRepository.findById(anyLong())).thenReturn(Optional.of(privilege));
-        when(groupRepository.findById(anyLong())).thenReturn(Optional.of(group));
-        when(groupRepository.save(any(Group.class))).thenReturn(group);
+        when(groupPrivilegesRepository.findByGroupIdAndPrivilegeId(anyLong(), anyLong()))
+                .thenReturn(Optional.of(groupPrivileges));
 
         groupPrivilegesService.removeRelation(1L, 2L, "");
         verify(groupPrivilegesRepository).deleteById(anyLong());
-        verify(groupRepository).save(any(Group.class));
+        verify(authoritySyncService).refreshGroup(1L);
     }
 }

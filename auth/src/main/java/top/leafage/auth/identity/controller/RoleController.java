@@ -23,11 +23,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import top.leafage.auth.identity.domain.RoleMembers;
 import top.leafage.auth.identity.domain.RolePrivileges;
 import top.leafage.auth.identity.domain.dto.RoleDTO;
 import top.leafage.auth.identity.domain.vo.RoleVO;
-import top.leafage.auth.identity.service.RoleMembersService;
 import top.leafage.auth.identity.service.RolePrivilegesService;
 import top.leafage.auth.identity.service.RoleService;
 import top.leafage.common.poi.excel.ExcelReader;
@@ -45,19 +43,16 @@ import java.util.Set;
 @RequestMapping("/roles")
 public class RoleController {
 
-    private final RoleMembersService roleMembersService;
     private final RoleService roleService;
     private final RolePrivilegesService rolePrivilegesService;
 
     /**
      * Constructor for RoleController.
      *
-     * @param roleMembersService    a {@link RoleMembersService} object
      * @param roleService           a {@link RoleService} object
      * @param rolePrivilegesService a {@link RolePrivilegesService} object
      */
-    public RoleController(RoleMembersService roleMembersService, RoleService roleService, RolePrivilegesService rolePrivilegesService) {
-        this.roleMembersService = roleMembersService;
+    public RoleController(RoleService roleService, RolePrivilegesService rolePrivilegesService) {
         this.roleService = roleService;
         this.rolePrivilegesService = rolePrivilegesService;
     }
@@ -158,44 +153,6 @@ public class RoleController {
         List<RoleVO> voList = roleService.createAll(dtoList);
 
         return ResponseEntity.ok().body(voList);
-    }
-
-    /**
-     * 保存role-privilege关联
-     *
-     * @param id        role id
-     * @param usernames 账号
-     * @return 操作结果
-     */
-    @PatchMapping("/{id}/members")
-    public ResponseEntity<List<RoleMembers>> relationMembers(@PathVariable Long id, @RequestBody Set<String> usernames) {
-        List<RoleMembers> roleMembers = roleMembersService.relation(id, usernames);
-        return ResponseEntity.ok(roleMembers);
-    }
-
-    /**
-     * 删除 role-privilege关联
-     *
-     * @param id        the pk of role.
-     * @param usernames username集合
-     * @return 操作结果
-     */
-    @DeleteMapping("/{id}/members")
-    public ResponseEntity<Void> removeMembers(@PathVariable Long id, @RequestParam Set<String> usernames) {
-        roleMembersService.removeRelation(id, usernames);
-        return ResponseEntity.noContent().build();
-    }
-
-    /**
-     * 根据id查询关联用户信息
-     *
-     * @param id roleid
-     * @return 查询到的数据集，异常时返回204状态码
-     */
-    @GetMapping("/{id}/members")
-    public ResponseEntity<List<RoleMembers>> members(@PathVariable Long id) {
-        List<RoleMembers> members = roleMembersService.members(id);
-        return ResponseEntity.ok(members);
     }
 
     /**

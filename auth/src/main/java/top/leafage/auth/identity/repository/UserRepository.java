@@ -19,9 +19,11 @@ package top.leafage.auth.identity.repository;
 import org.springframework.data.jdbc.repository.query.Modifying;
 import org.springframework.data.jdbc.repository.query.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import top.leafage.auth.identity.domain.User;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -52,6 +54,23 @@ public interface UserRepository extends CrudRepository<User, Long> {
     boolean existsByEmail(String email);
 
     /**
+     * find by username.
+     *
+     * @param username username.
+     * @return the result.
+     */
+    Optional<User> findByUsername(String username);
+
+    /**
+     * find users by role id.
+     *
+     * @param roleId role id.
+     * @return the result.
+     */
+    @Query("SELECT DISTINCT u.* FROM users u JOIN user_roles ur ON ur.user_id = u.id WHERE ur.role_id = :roleId")
+    List<User> findAllByRoleId(@Param("roleId") Long roleId);
+
+    /**
      * enable a record by pk.
      *
      * @param id the pk.
@@ -60,14 +79,4 @@ public interface UserRepository extends CrudRepository<User, Long> {
     @Modifying
     @Query("UPDATE users SET enabled = CASE WHEN enabled = true THEN false ELSE true END WHERE id = :id")
     int updateEnabledById(Long id);
-
-    /**
-     * update the accountNonLocked to true by pk.
-     *
-     * @param id the pk.
-     * @return result.
-     */
-    @Modifying
-    @Query("UPDATE users SET account_non_locked = true WHERE id = :id")
-    int updateAccountNonLockedById(Long id);
 }

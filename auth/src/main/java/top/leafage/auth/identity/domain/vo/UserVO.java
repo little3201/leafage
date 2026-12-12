@@ -5,6 +5,7 @@
  *  * Licensed under the Apache License, Version 2.0 (the "License");
  *  * you may not use this file except in compliance with the License.
  *  * You may obtain a copy of the License at
+ *  *
  *  *       https://www.apache.org/licenses/LICENSE-2.0
  *  *
  *  * Unless required by applicable law or agreed to in writing, software
@@ -20,6 +21,8 @@ package top.leafage.auth.identity.domain.vo;
 
 import top.leafage.auth.identity.domain.User;
 
+import java.util.List;
+
 /**
  * vo class for user.
  *
@@ -30,20 +33,24 @@ public record UserVO(
         String username,
         String fullName,
         String email,
-        String status,
+        List<RoleVO> roles,
         boolean enabled
 ) {
     public static UserVO from(User entity) {
-        return from(entity, true);
+        return from(entity, List.of(), true);
     }
 
     public static UserVO from(User entity, boolean maskEmail) {
+        return from(entity, List.of(), maskEmail);
+    }
+
+    public static UserVO from(User entity, List<RoleVO> roles, boolean maskEmail) {
         return new UserVO(
                 entity.getId(),
                 entity.getUsername(),
                 entity.getFullName(),
                 mask(entity.getEmail(), maskEmail),
-                Status.determineStatus(entity).name(),
+                roles,
                 entity.isEnabled()
         );
     }
@@ -65,30 +72,5 @@ public record UserVO(
         int starCount = atIndex - 3;
 
         return prefix + "*".repeat(starCount) + suffix;
-    }
-
-    public enum Status {
-        ACTIVE,                  // 正常可用
-        LOCKED,                  // 账户被锁定
-        EXPIRED,                // 账户已过期
-        CREDENTIALS_EXPIRED, // 凭证（密码）已过期
-        DISABLED;              // 账户被禁用
-
-        public static Status determineStatus(User entity) {
-            if (entity.isAccountNonExpired() &&
-                    entity.isAccountNonLocked() &&
-                    entity.isCredentialsNonExpired() &&
-                    entity.isEnabled()) {
-                return ACTIVE;
-            } else if (!entity.isAccountNonExpired()) {
-                return EXPIRED;
-            } else if (!entity.isAccountNonLocked()) {
-                return LOCKED;
-            } else if (!entity.isCredentialsNonExpired()) {
-                return CREDENTIALS_EXPIRED;
-            } else {
-                return DISABLED;
-            }
-        }
     }
 }

@@ -28,6 +28,7 @@ import org.springframework.data.relational.core.query.Query;
 import top.leafage.auth.identity.domain.User;
 import top.leafage.auth.identity.domain.dto.UserDTO;
 import top.leafage.auth.identity.domain.vo.UserVO;
+import top.leafage.auth.identity.repository.RoleRepository;
 import top.leafage.auth.identity.repository.UserRepository;
 
 import java.util.List;
@@ -50,6 +51,12 @@ class UserServiceImplTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private RoleRepository roleRepository;
+
+    @Mock
+    private UserAuthoritySyncService authoritySyncService;
 
     @Mock
     private JdbcAggregateTemplate jdbcAggregateTemplate;
@@ -158,6 +165,24 @@ class UserServiceImplTest {
     }
 
     @Test
+    void roles() {
+        when(userRepository.findById(anyLong())).thenReturn(Optional.of(entity));
+
+        var roles = userService.roles(1L);
+        assertNotNull(roles);
+        verify(userRepository).findById(anyLong());
+    }
+
+    @Test
+    void relationRoles() {
+        when(userRepository.findById(anyLong())).thenReturn(Optional.of(entity));
+
+        var roles = userService.relationRoles(1L, java.util.Set.of(2L));
+        assertEquals(1, roles.size());
+        verify(authoritySyncService).refreshUser(entity);
+    }
+
+    @Test
     void remove() {
         when(userRepository.existsById(anyLong())).thenReturn(true);
         userService.remove(anyLong());
@@ -196,23 +221,4 @@ class UserServiceImplTest {
         assertEquals("user not found: 1", exception.getMessage());
     }
 
-    @Test
-    void unlock() {
-        when(userRepository.existsById(anyLong())).thenReturn(true);
-        when(userRepository.updateAccountNonLockedById(anyLong())).thenReturn(1);
-
-        boolean unlock = userService.unlock(1L);
-        assertTrue(unlock);
-    }
-
-    @Test
-    void unlock_not_found() {
-        when(userRepository.existsById(anyLong())).thenReturn(false);
-
-        NoSuchElementException exception = assertThrows(
-                NoSuchElementException.class,
-                () -> userService.unlock(1L)
-        );
-        assertEquals("user not found: 1", exception.getMessage());
-    }
 }

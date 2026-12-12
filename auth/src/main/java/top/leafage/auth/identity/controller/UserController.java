@@ -5,6 +5,7 @@
  *  * Licensed under the Apache License, Version 2.0 (the "License");
  *  * you may not use this file except in compliance with the License.
  *  * You may obtain a copy of the License at
+ *  *
  *  *       https://www.apache.org/licenses/LICENSE-2.0
  *  *
  *  * Unless required by applicable law or agreed to in writing, software
@@ -14,6 +15,7 @@
  *  * limitations under the License.
  *
  */
+
 package top.leafage.auth.identity.controller;
 
 import jakarta.validation.Valid;
@@ -23,6 +25,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import top.leafage.auth.identity.domain.UserRoles;
 import top.leafage.auth.identity.domain.dto.UserDTO;
 import top.leafage.auth.identity.domain.vo.UserVO;
 import top.leafage.auth.identity.service.UserService;
@@ -30,6 +33,7 @@ import top.leafage.common.poi.excel.ExcelReader;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Set;
 
 /**
  * user controller.
@@ -135,16 +139,44 @@ public class UserController {
     }
 
     /**
-     * unlock.
+     * 查询用户关联角色.
      *
-     * @param id the pk.
-     * @return the result.
+     * @param id the pk of user.
+     * @return 操作结果
      */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_users:unlock')")
-    @PatchMapping("/{id}/unlock")
-    public ResponseEntity<Boolean> unlock(@PathVariable Long id) {
-        boolean unlock = userService.unlock(id);
-        return ResponseEntity.ok(unlock);
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_users:modify')")
+    @GetMapping("/{id}/roles")
+    public ResponseEntity<List<UserRoles>> roles(@PathVariable Long id) {
+        List<UserRoles> roles = userService.roles(id);
+        return ResponseEntity.ok(roles);
+    }
+
+    /**
+     * 保存 user-roles 关联.
+     *
+     * @param id      user id
+     * @param roleIds role ids
+     * @return 操作结果
+     */
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_users:modify')")
+    @PatchMapping("/{id}/roles")
+    public ResponseEntity<List<UserRoles>> relationRoles(@PathVariable Long id, @RequestBody Set<Long> roleIds) {
+        List<UserRoles> roles = userService.relationRoles(id, roleIds);
+        return ResponseEntity.ok(roles);
+    }
+
+    /**
+     * 删除 user-roles 关联.
+     *
+     * @param id      user id
+     * @param roleIds role ids
+     * @return 操作结果
+     */
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_users:modify')")
+    @DeleteMapping("/{id}/roles")
+    public ResponseEntity<Void> removeRoles(@PathVariable Long id, @RequestParam Set<Long> roleIds) {
+        userService.removeRoles(id, roleIds);
+        return ResponseEntity.noContent().build();
     }
 
     /**

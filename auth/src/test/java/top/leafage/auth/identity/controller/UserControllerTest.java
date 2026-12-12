@@ -36,6 +36,7 @@ import top.leafage.auth.identity.domain.vo.UserVO;
 import top.leafage.auth.identity.service.UserService;
 
 import java.util.List;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.*;
@@ -67,7 +68,7 @@ class UserControllerTest {
 
     @BeforeEach
     void setUp() {
-        vo = new UserVO(1L, "test", "test", "test@example.com", "ACTIVE", true);
+        vo = new UserVO(1L, "test", "test", "test@example.com", List.of(), true);
 
         dto = new UserDTO();
         dto.setUsername("test");
@@ -167,6 +168,37 @@ class UserControllerTest {
     }
 
     @Test
+    void roles() {
+        when(userService.roles(anyLong())).thenReturn(List.of());
+
+        assertThat(mvc.get().uri("/users/{id}/roles", 1L))
+                .hasStatusOk();
+    }
+
+    @Test
+    void relationRoles() {
+        when(userService.relationRoles(anyLong(), anySet())).thenReturn(List.of());
+
+        assertThat(mvc.patch().uri("/users/{id}/roles", 1L)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(Set.of(1L)))
+                .with(csrf().asHeader())
+        )
+                .hasStatusOk();
+    }
+
+    @Test
+    void removeRoles() {
+        userService.removeRoles(anyLong(), anySet());
+
+        assertThat(mvc.delete().uri("/users/{id}/roles", 1L)
+                .queryParam("roleIds", "1")
+                .with(csrf().asHeader())
+        )
+                .hasStatus(HttpStatus.NO_CONTENT);
+    }
+
+    @Test
     void remove() {
         this.userService.remove(anyLong());
 
@@ -195,22 +227,6 @@ class UserControllerTest {
         when(userService.enable(anyLong())).thenThrow(new RuntimeException());
 
         assertThat(mvc.patch().uri("/users/{id}", anyLong()).with(csrf().asHeader()))
-                .hasStatus5xxServerError();
-    }
-
-    @Test
-    void unlock() {
-        when(userService.unlock(anyLong())).thenReturn(true);
-
-        assertThat(mvc.patch().uri("/users/{id}/unlock", anyLong()).with(csrf().asHeader()))
-                .hasStatusOk();
-    }
-
-    @Test
-    void unlock_error() {
-        when(userService.unlock(anyLong())).thenThrow(new RuntimeException());
-
-        assertThat(mvc.patch().uri("/users/{id}/unlock", anyLong()).with(csrf().asHeader()))
                 .hasStatus5xxServerError();
     }
 

@@ -32,11 +32,9 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import tools.jackson.databind.ObjectMapper;
-import top.leafage.auth.identity.domain.RoleMembers;
 import top.leafage.auth.identity.domain.RolePrivileges;
 import top.leafage.auth.identity.domain.dto.RoleDTO;
 import top.leafage.auth.identity.domain.vo.RoleVO;
-import top.leafage.auth.identity.service.RoleMembersService;
 import top.leafage.auth.identity.service.RolePrivilegesService;
 import top.leafage.auth.identity.service.RoleService;
 
@@ -67,9 +65,6 @@ class RoleControllerTest {
 
     @MockitoBean
     private RoleService roleService;
-
-    @MockitoBean
-    private RoleMembersService roleMembersService;
 
     @MockitoBean
     private RolePrivilegesService rolePrivilegesService;
@@ -221,64 +216,6 @@ class RoleControllerTest {
                 .convertTo(InstanceOfAssertFactories.list(RoleVO.class))
                 .hasSize(1)
                 .element(0).satisfies(vo -> assertThat(vo.name()).isEqualTo("test"));
-    }
-
-    @Test
-    void members() {
-        when(roleMembersService.members(anyLong())).thenReturn(List.of(mock(RoleMembers.class)));
-
-        assertThat(mvc.get().uri("/roles/{id}/members", 1L))
-                .hasStatusOk()
-                .bodyJson()
-                .convertTo(InstanceOfAssertFactories.list(RoleMembers.class))
-                .hasSize(1);
-    }
-
-    @Test
-    void members_error() {
-        doThrow(new RuntimeException()).when(roleMembersService).members(anyLong());
-
-        assertThat(mvc.get().uri("/roles/{id}/members", anyLong()))
-                .hasStatus5xxServerError();
-    }
-
-    @Test
-    void relationMembers() {
-        when(roleMembersService.relation(anyLong(), anySet())).thenReturn(List.of(mock(RoleMembers.class)));
-
-        assertThat(mvc.patch().uri("/roles/{id}/members", 1L)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(Set.of("test")))
-                .with(csrf().asHeader())
-        )
-                .hasStatusOk()
-                .bodyJson()
-                .convertTo(InstanceOfAssertFactories.list(RoleMembers.class))
-                .hasSize(1);
-    }
-
-    @Test
-    void relationMembers_error() {
-        doThrow(new RuntimeException()).when(roleMembersService).relation(anyLong(), anySet());
-
-        assertThat(mvc.patch().uri("/roles/{id}/members", 1L)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(mapper.writeValueAsString(Set.of("test")))
-                .with(csrf().asHeader())
-        )
-                .hasStatus5xxServerError();
-    }
-
-    @Test
-    void removeMembers() {
-        roleMembersService.removeRelation(anyLong(), anySet());
-
-        assertThat(mvc.delete().uri("/roles/{id}/members", 1L)
-                .queryParam("usernames", "test")
-                .contentType(MediaType.APPLICATION_JSON)
-                .with(csrf().asHeader())
-        )
-                .hasStatus(HttpStatus.NO_CONTENT);
     }
 
     @Test

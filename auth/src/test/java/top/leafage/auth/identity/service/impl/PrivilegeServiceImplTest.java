@@ -34,6 +34,8 @@ import top.leafage.auth.identity.domain.GroupPrivilegeActions;
 import top.leafage.auth.identity.domain.GroupPrivileges;
 import top.leafage.auth.identity.domain.GroupRoles;
 import top.leafage.auth.identity.domain.Privilege;
+import top.leafage.auth.identity.domain.User;
+import top.leafage.auth.identity.domain.UserRoles;
 import top.leafage.auth.identity.domain.RolePrivilegeActions;
 import top.leafage.auth.identity.domain.RolePrivileges;
 import top.leafage.auth.identity.domain.dto.PrivilegeDTO;
@@ -42,7 +44,7 @@ import top.leafage.auth.identity.repository.GroupPrivilegesRepository;
 import top.leafage.auth.identity.repository.GroupRepository;
 import top.leafage.auth.identity.repository.PrivilegeRepository;
 import top.leafage.auth.identity.repository.RolePrivilegesRepository;
-import top.leafage.auth.identity.repository.RoleRepository;
+import top.leafage.auth.identity.repository.UserRepository;
 import top.leafage.common.data.core.domain.TreeNode;
 
 import java.util.Collections;
@@ -69,7 +71,10 @@ class PrivilegeServiceImplTest {
     private GroupRepository groupRepository;
 
     @Mock
-    private RoleRepository roleRepository;
+    private UserRepository userRepository;
+
+    @Mock
+    private UserAuthoritySyncService authoritySyncService;
 
     @Mock
     private JdbcAggregateTemplate jdbcAggregateTemplate;
@@ -177,7 +182,9 @@ class PrivilegeServiceImplTest {
                 .thenReturn(List.of(new GroupPrivileges(1L, 10L, Set.of(new GroupPrivilegeActions("view")))));
         when(rolePrivilegesRepository.findAllByRoleId(2L))
                 .thenReturn(List.of(new RolePrivileges(2L, 10L, Set.of(new RolePrivilegeActions("edit")))));
-        when(roleRepository.findAllByMemberUsername("test")).thenReturn(Collections.emptyList());
+        User user = new User("test", "password", "test", "test@example.com");
+        user.setRoles(Set.of(new UserRoles(2L)));
+        when(userRepository.findByUsername("test")).thenReturn(Optional.of(user));
 
         Privilege privilege = new Privilege();
         privilege.setName("privilege");

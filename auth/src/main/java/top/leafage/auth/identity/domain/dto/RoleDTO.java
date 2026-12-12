@@ -27,10 +27,12 @@ public class RoleDTO {
 
     private String name;
 
+    private String code;
 
     public static Role toEntity(RoleDTO dto) {
         return new Role(
-                dto.getName()
+                dto.getName(),
+                dto.getCode()
         );
     }
 
@@ -42,4 +44,11 @@ public class RoleDTO {
         this.name = name;
     }
 
+    public String getCode() {
+        return code;
+    }
+
+    public void setCode(String code) {
+        this.code = code;
+    }
 }

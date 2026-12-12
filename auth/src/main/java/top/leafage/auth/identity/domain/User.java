@@ -17,8 +17,11 @@
 package top.leafage.auth.identity.domain;
 
 
+import org.springframework.data.relational.core.mapping.MappedCollection;
 import org.springframework.data.relational.core.mapping.Table;
 import top.leafage.common.data.jdbc.domain.AbstractAuditable;
+
+import java.util.Set;
 
 /**
  * entity class for user.
@@ -36,11 +39,8 @@ public class User extends AbstractAuditable<String, Long> {
 
     private String email;
 
-    private boolean accountNonExpired = true;
-
-    private boolean accountNonLocked = true;
-
-    private boolean credentialsNonExpired = true;
+    @MappedCollection(idColumn = "user_id")
+    private Set<UserRoles> roles;
 
     private boolean enabled = true;
 
@@ -87,28 +87,12 @@ public class User extends AbstractAuditable<String, Long> {
         this.email = email;
     }
 
-    public boolean isAccountNonExpired() {
-        return accountNonExpired;
+    public Set<UserRoles> getRoles() {
+        return roles;
     }
 
-    public void setAccountNonExpired(boolean accountNonExpired) {
-        this.accountNonExpired = accountNonExpired;
-    }
-
-    public boolean isAccountNonLocked() {
-        return accountNonLocked;
-    }
-
-    public void setAccountNonLocked(boolean accountNonLocked) {
-        this.accountNonLocked = accountNonLocked;
-    }
-
-    public boolean isCredentialsNonExpired() {
-        return credentialsNonExpired;
-    }
-
-    public void setCredentialsNonExpired(boolean credentialsNonExpired) {
-        this.credentialsNonExpired = credentialsNonExpired;
+    public void setRoles(Set<UserRoles> roles) {
+        this.roles = roles;
     }
 
     public boolean isEnabled() {

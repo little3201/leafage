@@ -5,6 +5,7 @@
  *  * Licensed under the Apache License, Version 2.0 (the "License");
  *  * you may not use this file except in compliance with the License.
  *  * You may obtain a copy of the License at
+ *  *
  *  *       https://www.apache.org/licenses/LICENSE-2.0
  *  *
  *  * Unless required by applicable law or agreed to in writing, software
@@ -14,9 +15,9 @@
  *  * limitations under the License.
  *
  */
+
 package top.leafage.auth.identity.service.impl;
 
-import org.springframework.cglib.beans.BeanCopier;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -28,7 +29,10 @@ import org.springframework.util.Assert;
 import top.leafage.auth.identity.domain.Role;
 import top.leafage.auth.identity.domain.dto.RoleDTO;
 import top.leafage.auth.identity.domain.vo.RoleVO;
+import top.leafage.auth.identity.repository.GroupRepository;
+import top.leafage.auth.identity.repository.RolePrivilegesRepository;
 import top.leafage.auth.identity.repository.RoleRepository;
+import top.leafage.auth.identity.repository.UserRepository;
 import top.leafage.auth.identity.service.RoleService;
 
 import java.util.List;
@@ -45,8 +49,11 @@ import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NU
 @Service
 public class RoleServiceImpl implements RoleService {
 
-    private static final BeanCopier copier = BeanCopier.create(RoleDTO.class, Role.class, false);
     private final RoleRepository roleRepository;
+    private final UserRepository userRepository;
+    private final GroupRepository groupRepository;
+    private final RolePrivilegesRepository rolePrivilegesRepository;
+    private final UserAuthoritySyncService authoritySyncService;
     private final JdbcAggregateTemplate jdbcAggregateTemplate;
 
     /**
@@ -54,8 +61,15 @@ public class RoleServiceImpl implements RoleService {
      *
      * @param roleRepository a {@link RoleRepository} object
      */
-    public RoleServiceImpl(RoleRepository roleRepository, JdbcAggregateTemplate jdbcAggregateTemplate) {
+    public RoleServiceImpl(RoleRepository roleRepository, UserRepository userRepository,
+                           GroupRepository groupRepository, RolePrivilegesRepository rolePrivilegesRepository,
+                           UserAuthoritySyncService authoritySyncService,
+                           JdbcAggregateTemplate jdbcAggregateTemplate) {
         this.roleRepository = roleRepository;
+        this.userRepository = userRepository;
+        this.groupRepository = groupRepository;
+        this.rolePrivilegesRepository = rolePrivilegesRepository;
+        this.authoritySyncService = authoritySyncService;
         this.jdbcAggregateTemplate = jdbcAggregateTemplate;
     }
 
@@ -89,6 +103,7 @@ public class RoleServiceImpl implements RoleService {
     @Override
     public boolean enable(Long id) {
         Assert.notNull(id, ID_MUST_NOT_BE_NULL);
+
         if (!roleRepository.existsById(id)) {
             throw new NoSuchElementException("role not found: " + id);
         }
@@ -122,7 +137,8 @@ public class RoleServiceImpl implements RoleService {
                 roleRepository.existsByName(dto.getName())) {
             throw new IllegalArgumentException("name already exists: " + dto.getName());
         }
-        copier.copy(dto, existing, null);
+        existing.setName(dto.getName());
+        existing.setCode(dto.getCode());
         Role entity = roleRepository.save(existing);
         return RoleVO.from(entity);
     }
@@ -134,10 +150,27 @@ public class RoleServiceImpl implements RoleService {
     @Override
     public void remove(Long id) {
         Assert.notNull(id, ID_MUST_NOT_BE_NULL);
+
         if (!roleRepository.existsById(id)) {
             throw new NoSuchElementException("role not found: " + id);
         }
+
+        userRepository.findAllByRoleId(id).forEach(user -> {
+            if (user.getRoles() != null &&
+                    user.getRoles().removeIf(userRole -> id.equals(userRole.getRoleId().getId()))) {
+                userRepository.save(user);
+            }
+        });
+        groupRepository.findAllByRoleId(id).forEach(group -> {
+            if (group.getRoles() != null &&
+                    group.getRoles().removeIf(groupRole -> id.equals(groupRole.getRoleId().getId()))) {
+                groupRepository.save(group);
+            }
+        });
+
+        rolePrivilegesRepository.deleteAll(rolePrivilegesRepository.findAllByRoleId(id));
         roleRepository.deleteById(id);
+        authoritySyncService.refreshAll();
     }
 
 }
