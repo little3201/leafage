@@ -15,13 +15,12 @@
 
 package top.leafage.hypervisor.logging.listener;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.transaction.Transactional;
 import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.ObjectMapper;
 import top.leafage.common.logging.event.OperationLogEvent;
 
 import java.util.Map;
@@ -68,11 +67,7 @@ public class OperationLogListener {
         if (params == null) {
             return null;
         }
-        try {
-            return objectMapper.writeValueAsString(params);
-        } catch (JsonProcessingException ex) {
-            return null;
-        }
+        return objectMapper.writeValueAsString(params);
     }
 
 }
