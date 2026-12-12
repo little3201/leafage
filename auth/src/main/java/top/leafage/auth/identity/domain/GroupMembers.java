@@ -28,24 +28,13 @@ import top.leafage.common.data.jdbc.domain.AbstractPersistable;
 @Table(name = "group_members")
 public class GroupMembers extends AbstractPersistable<Long> {
 
-    private Long groupId;
-
     private String username;
 
     public GroupMembers() {
     }
 
-    public GroupMembers(Long groupId, String username) {
-        this.groupId = groupId;
+    public GroupMembers(String username) {
         this.username = username;
-    }
-
-    public Long getGroupId() {
-        return groupId;
-    }
-
-    public void setGroupId(Long groupId) {
-        this.groupId = groupId;
     }
 
     public String getUsername() {

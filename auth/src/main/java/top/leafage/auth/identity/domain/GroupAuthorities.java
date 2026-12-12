@@ -18,7 +18,6 @@ package top.leafage.auth.identity.domain;
 
 
 import org.springframework.data.relational.core.mapping.Table;
-import top.leafage.common.data.jdbc.domain.AbstractPersistable;
 
 /**
  * entity class for group roles.
@@ -26,9 +25,7 @@ import top.leafage.common.data.jdbc.domain.AbstractPersistable;
  * @author wq li
  */
 @Table(name = "group_authorities")
-public class GroupAuthorities extends AbstractPersistable<Long> {
-
-    private Long groupId;
+public class GroupAuthorities {
 
     private String authority;
 
@@ -36,18 +33,8 @@ public class GroupAuthorities extends AbstractPersistable<Long> {
     public GroupAuthorities() {
     }
 
-    public GroupAuthorities(Long groupId, String authority) {
-        this.groupId = groupId;
+    public GroupAuthorities(String authority) {
         this.authority = authority;
-    }
-
-
-    public Long getGroupId() {
-        return groupId;
-    }
-
-    public void setGroupId(Long groupId) {
-        this.groupId = groupId;
     }
 
     public String getAuthority() {

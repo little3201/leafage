@@ -104,9 +104,9 @@ public class AuthorizationServerConfiguration {
     @Order(2)
     public SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http) {
         http
-                .securityMatcher("/login", "/assets/**", "favicon.ico", "/actuator/**", "/logout", "/errpor")
+                .securityMatcher("/login", "/assets/**", "/favicon.ico", "/actuator/**", "/logout", "/errpor")
                 .authorizeHttpRequests((authorize) ->
-                        authorize.requestMatchers("/actuator/**", "/assets/**", "favicon.ico", "/login", "/error")
+                        authorize.requestMatchers("/actuator/**", "/assets/**", "/favicon.ico", "/login", "/error")
                                 .permitAll()
                                 .anyRequest().authenticated())
                 .rememberMe(Customizer.withDefaults())
@@ -171,8 +171,4 @@ public class AuthorizationServerConfiguration {
         return OAuth2AuthorizationServerConfiguration.jwtDecoder(jwkSource);
     }
 
-//    @Bean
-//    public AuthorizationServerSettings authorizationServerSettings() {
-//        return AuthorizationServerSettings.builder().build();
-//    }
 }

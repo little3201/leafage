@@ -17,6 +17,7 @@
 package top.leafage.auth.identity.domain;
 
 
+import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.data.relational.core.mapping.Table;
 import top.leafage.common.data.jdbc.domain.AbstractPersistable;
 
@@ -28,31 +29,20 @@ import top.leafage.common.data.jdbc.domain.AbstractPersistable;
 @Table(name = "group_roles")
 public class GroupRoles extends AbstractPersistable<Long> {
 
-    private Long groupId;
-
-    private Long roleId;
+    private AggregateReference<Role, Long> roleId;
 
     public GroupRoles() {
     }
 
-    public GroupRoles(Long groupId, Long roleId) {
-        this.groupId = groupId;
+    public GroupRoles(AggregateReference<Role, Long> roleId) {
         this.roleId = roleId;
     }
 
-    public Long getGroupId() {
-        return groupId;
-    }
-
-    public void setGroupId(Long groupId) {
-        this.groupId = groupId;
-    }
-
-    public Long getRoleId() {
+    public AggregateReference<Role, Long> getRoleId() {
         return roleId;
     }
 
-    public void setRoleId(Long roleId) {
+    public void setRoleId(AggregateReference<Role, Long> roleId) {
         this.roleId = roleId;
     }
 }

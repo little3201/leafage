@@ -27,7 +27,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import top.leafage.auth.identity.domain.GroupAuthorities;
 import top.leafage.auth.identity.domain.GroupPrivileges;
 import top.leafage.auth.identity.domain.Privilege;
-import top.leafage.auth.identity.repository.GroupAuthoritiesRepository;
+import top.leafage.auth.identity.domain.PrivilegeActions;
 import top.leafage.auth.identity.repository.GroupPrivilegesRepository;
 import top.leafage.auth.identity.repository.PrivilegeRepository;
 
@@ -57,9 +57,6 @@ class GroupPrivilegesServiceImplTest {
     @Mock
     private PrivilegeRepository privilegeRepository;
 
-    @Mock
-    private GroupAuthoritiesRepository groupAuthoritiesRepository;
-
     @InjectMocks
     private GroupPrivilegesServiceImpl groupPrivilegesService;
 
@@ -71,9 +68,9 @@ class GroupPrivilegesServiceImplTest {
     void setUp() {
         privilege = new Privilege();
         privilege.setName("test");
-        privilege.setActions(Set.of("create"));
+        privilege.setActions(Set.of(new PrivilegeActions("create")));
 
-        groupAuthority = new GroupAuthorities(1L, "test");
+        groupAuthority = new GroupAuthorities("test");
 
         groupPrivileges = new GroupPrivileges(1L, 1L, Set.of("test"));
     }
@@ -104,7 +101,7 @@ class GroupPrivilegesServiceImplTest {
         when(groupPrivilegesRepository.save(any(GroupPrivileges.class))).thenReturn(groupPrivileges);
 
         GroupPrivileges relation = groupPrivilegesService.relation(1L, 2L, "test");
-        assertEquals(1, relation.getGroupId());
+        assertEquals(1, relation.getGroupId().getId());
         verify(groupPrivilegesRepository).save(any());
     }
 

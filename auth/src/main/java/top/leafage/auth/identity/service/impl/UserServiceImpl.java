@@ -16,6 +16,7 @@
  */
 package top.leafage.auth.identity.service.impl;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.cglib.beans.BeanCopier;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -96,7 +97,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserVO fetch() {
+    public @Nullable UserVO fetch() {
         return userRepository.findCurrentUser()
                 .map(user -> UserVO.from(user, false))
                 .orElse(null);

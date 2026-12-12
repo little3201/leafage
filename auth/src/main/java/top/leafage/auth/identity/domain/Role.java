@@ -34,8 +34,7 @@ public class Role extends AbstractAuditable<String, Long> {
     private String name;
 
     @MappedCollection(idColumn = "role_id")
-    private Set<Long> members;
-
+    private Set<RoleMembers> members;
 
     private boolean enabled = true;
 
@@ -54,11 +53,11 @@ public class Role extends AbstractAuditable<String, Long> {
         this.name = name;
     }
 
-    public Set<Long> getMembers() {
+    public Set<RoleMembers> getMembers() {
         return members;
     }
 
-    public void setMembers(Set<Long> members) {
+    public void setMembers(Set<RoleMembers> members) {
         this.members = members;
     }
 

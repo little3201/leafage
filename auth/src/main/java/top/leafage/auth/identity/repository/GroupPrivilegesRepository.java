@@ -16,9 +16,12 @@
  */
 package top.leafage.auth.identity.repository;
 
+import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
+import top.leafage.auth.identity.domain.Group;
 import top.leafage.auth.identity.domain.GroupPrivileges;
+import top.leafage.auth.identity.domain.Privilege;
 
 import java.util.List;
 import java.util.Optional;
@@ -37,15 +40,16 @@ public interface GroupPrivilegesRepository extends CrudRepository<GroupPrivilege
      * @param groupId the pk of privilege.
      * @return the result.
      */
-    List<GroupPrivileges> findAllByGroupId(Long groupId);
+    List<GroupPrivileges> findAllByGroupId(AggregateReference<Group, Long> groupId);
 
     /**
-     * 根据group查privilege
+     * 根据group, privilege查
      *
      * @param groupId the pk of privilege.
      * @return the result.
      */
-    Optional<GroupPrivileges> findByGroupIdAndPrivilegeId(Long groupId, Long privilegeId);
+    Optional<GroupPrivileges> findByGroupIdAndPrivilegeId(AggregateReference<Group, Long> groupId,
+                                                          AggregateReference<Privilege, Long> privilegeId);
 
     /**
      * 根据privilege查group
@@ -53,6 +57,6 @@ public interface GroupPrivilegesRepository extends CrudRepository<GroupPrivilege
      * @param privilegeId the pk of privilege.
      * @return the result.
      */
-    List<GroupPrivileges> findAllByPrivilegeId(Long privilegeId);
+    List<GroupPrivileges> findAllByPrivilegeId(AggregateReference<Privilege, Long> privilegeId);
 
 }

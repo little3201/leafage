@@ -15,7 +15,7 @@
  *
  */
 
-package top.leafage.hypervisor.logging.listener;
+package top.leafage.auth.logging.listener;
 
 import org.springframework.context.event.EventListener;
 import org.springframework.data.jdbc.core.JdbcAggregateTemplate;

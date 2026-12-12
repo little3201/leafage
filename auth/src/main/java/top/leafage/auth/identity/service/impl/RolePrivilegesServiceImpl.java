@@ -17,13 +17,13 @@
 
 package top.leafage.auth.identity.service.impl;
 
+import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
 import top.leafage.auth.identity.domain.GroupAuthorities;
 import top.leafage.auth.identity.domain.RolePrivileges;
-import top.leafage.auth.identity.repository.GroupAuthoritiesRepository;
 import top.leafage.auth.identity.repository.GroupRolesRepository;
 import top.leafage.auth.identity.repository.PrivilegeRepository;
 import top.leafage.auth.identity.repository.RolePrivilegesRepository;
@@ -48,7 +48,6 @@ public class RolePrivilegesServiceImpl implements RolePrivilegesService {
     private final RolePrivilegesRepository rolePrivilegesRepository;
     private final GroupRolesRepository groupRolesRepository;
     private final PrivilegeRepository privilegeRepository;
-    private final GroupAuthoritiesRepository groupAuthoritiesRepository;
 
     /**
      * Constructor for RolePrivilegesServiceImpl.
@@ -56,11 +55,10 @@ public class RolePrivilegesServiceImpl implements RolePrivilegesService {
      * @param rolePrivilegesRepository a {@link RolePrivilegesRepository} object
      */
     public RolePrivilegesServiceImpl(RolePrivilegesRepository rolePrivilegesRepository, GroupRolesRepository groupRolesRepository,
-                                     PrivilegeRepository privilegeRepository, GroupAuthoritiesRepository groupAuthoritiesRepository) {
+                                     PrivilegeRepository privilegeRepository) {
         this.rolePrivilegesRepository = rolePrivilegesRepository;
         this.groupRolesRepository = groupRolesRepository;
         this.privilegeRepository = privilegeRepository;
-        this.groupAuthoritiesRepository = groupAuthoritiesRepository;
     }
 
     /**
@@ -70,7 +68,7 @@ public class RolePrivilegesServiceImpl implements RolePrivilegesService {
     public List<RolePrivileges> privileges(Long roleId) {
         Assert.notNull(roleId, String.format(_MUST_NOT_BE_NULL, "roleId"));
 
-        return rolePrivilegesRepository.findAllByRoleId(roleId);
+        return rolePrivilegesRepository.findAllByRoleId(AggregateReference.to(roleId));
     }
 
     /**
@@ -80,7 +78,7 @@ public class RolePrivilegesServiceImpl implements RolePrivilegesService {
     public List<RolePrivileges> roles(Long privilegeId) {
         Assert.notNull(privilegeId, String.format(_MUST_NOT_BE_NULL, "privilegeId"));
 
-        return rolePrivilegesRepository.findAllByPrivilegeId(privilegeId);
+        return rolePrivilegesRepository.findAllByPrivilegeId(AggregateReference.to(privilegeId));
     }
 
     /**
@@ -120,12 +118,12 @@ public class RolePrivilegesServiceImpl implements RolePrivilegesService {
     }
 
     private void addGroupAuthority(Long roleId, String privilegeName, Set<String> actions) {
-        List<GroupAuthorities> groupAuthorities = groupRolesRepository.findAllByRoleId(roleId)
+        List<GroupAuthorities> groupAuthorities = groupRolesRepository.findAllByRoleId(AggregateReference.to(roleId))
                 .stream().flatMap(groupRole -> actions.stream().map(action -> {
                     String authority = action.isBlank() ? privilegeName : privilegeName + ":" + action;
                     // 检查是否已存在
                     Optional<GroupAuthorities> optional = groupAuthoritiesRepository.findByGroupIdAndAuthority(groupRole.getGroupId(), authority);
-                    return optional.orElseGet(() -> new GroupAuthorities(groupRole.getGroupId(), authority));
+                    return optional.orElseGet(() -> new GroupAuthorities(authority));
                 }))
                 .toList();
         groupAuthoritiesRepository.saveAll(groupAuthorities);

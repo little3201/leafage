@@ -17,6 +17,7 @@
 package top.leafage.auth.identity.domain;
 
 
+import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.data.relational.core.mapping.Table;
 import top.leafage.common.data.jdbc.domain.AbstractPersistable;
 
@@ -30,35 +31,34 @@ import java.util.Set;
 @Table(name = "group_privileges")
 public class GroupPrivileges extends AbstractPersistable<Long> {
 
-    private Long groupId;
+    private AggregateReference<Group, Long> groupId;
 
-    private Long privilegeId;
+    private AggregateReference<Privilege, Long> privilegeId;
 
     private Set<String> actions;
 
     public GroupPrivileges() {
-
     }
 
     public GroupPrivileges(Long groupId, Long privilegeId, Set<String> actions) {
-        this.groupId = groupId;
-        this.privilegeId = privilegeId;
+        this.groupId = AggregateReference.to(groupId);
+        this.privilegeId = AggregateReference.to(privilegeId);
         this.actions = actions;
     }
 
-    public Long getGroupId() {
+    public AggregateReference<Group, Long> getGroupId() {
         return groupId;
     }
 
-    public void setGroupId(Long groupId) {
+    public void setGroupId(AggregateReference<Group, Long> groupId) {
         this.groupId = groupId;
     }
 
-    public Long getPrivilegeId() {
+    public AggregateReference<Privilege, Long> getPrivilegeId() {
         return privilegeId;
     }
 
-    public void setPrivilegeId(Long privilegeId) {
+    public void setPrivilegeId(AggregateReference<Privilege, Long> privilegeId) {
         this.privilegeId = privilegeId;
     }
 

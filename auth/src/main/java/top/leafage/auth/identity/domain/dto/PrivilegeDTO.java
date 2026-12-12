@@ -17,6 +17,7 @@
 package top.leafage.auth.identity.domain.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import top.leafage.auth.identity.domain.Privilege;
 
 import java.util.Set;
@@ -49,7 +50,7 @@ public class PrivilegeDTO {
     public static Privilege toEntity(PrivilegeDTO dto) {
         return new Privilege(
                 dto.getName(),
-                dto.getSuperiorId(),
+                AggregateReference.to(dto.getSuperiorId()),
                 dto.getPath(),
                 dto.getRedirect(),
                 dto.getComponent(),

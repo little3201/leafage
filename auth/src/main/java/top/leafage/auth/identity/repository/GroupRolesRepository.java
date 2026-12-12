@@ -16,9 +16,12 @@
  */
 package top.leafage.auth.identity.repository;
 
+import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.data.repository.ListCrudRepository;
 import org.springframework.stereotype.Repository;
+import top.leafage.auth.identity.domain.Group;
 import top.leafage.auth.identity.domain.GroupRoles;
+import top.leafage.auth.identity.domain.Role;
 
 import java.util.List;
 
@@ -36,7 +39,7 @@ public interface GroupRolesRepository extends ListCrudRepository<GroupRoles, Lon
      * @param roleId role id
      * @return the result.
      */
-    List<GroupRoles> findAllByRoleId(Long roleId);
+    List<GroupRoles> findAllByRoleId(AggregateReference<Role, Long> roleId);
 
     /**
      * find by group id.
@@ -44,5 +47,5 @@ public interface GroupRolesRepository extends ListCrudRepository<GroupRoles, Lon
      * @param groupId group id
      * @return the result.
      */
-    List<GroupRoles> findAllByGroupId(Long groupId);
+    List<GroupRoles> findAllByGroupId(AggregateReference<Group, Long> groupId);
 }

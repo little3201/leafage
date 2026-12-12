@@ -17,6 +17,7 @@
 package top.leafage.auth.identity.domain.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import top.leafage.auth.identity.domain.Group;
 
 /**
@@ -35,7 +36,7 @@ public class GroupDTO {
     public static Group toEntity(GroupDTO dto) {
         return new Group(
                 dto.getName(),
-                dto.getSuperiorId()
+                AggregateReference.to(dto.getSuperiorId())
         );
     }
 

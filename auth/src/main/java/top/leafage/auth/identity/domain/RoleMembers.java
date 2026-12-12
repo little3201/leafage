@@ -28,24 +28,13 @@ import top.leafage.common.data.jdbc.domain.AbstractPersistable;
 @Table(name = "role_members")
 public class RoleMembers extends AbstractPersistable<Long> {
 
-    private Long roleId;
-
     private String username;
 
     public RoleMembers() {
     }
 
-    public RoleMembers(Long roleId, String username) {
-        this.roleId = roleId;
+    public RoleMembers(String username) {
         this.username = username;
-    }
-
-    public Long getRoleId() {
-        return roleId;
-    }
-
-    public void setRoleId(Long roleId) {
-        this.roleId = roleId;
     }
 
     public String getUsername() {

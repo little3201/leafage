@@ -16,8 +16,11 @@
  */
 package top.leafage.auth.identity.repository;
 
+import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
+import top.leafage.auth.identity.domain.Privilege;
+import top.leafage.auth.identity.domain.Role;
 import top.leafage.auth.identity.domain.RolePrivileges;
 
 import java.util.List;
@@ -37,15 +40,16 @@ public interface RolePrivilegesRepository extends CrudRepository<RolePrivileges,
      * @param roleId the pk of privilege.
      * @return the result.
      */
-    List<RolePrivileges> findAllByRoleId(Long roleId);
+    List<RolePrivileges> findAllByRoleId(AggregateReference<Role, Long> roleId);
 
     /**
-     * find by role id and privilege id.
+     * 根据role, privilege查
      *
      * @param roleId the pk of privilege.
      * @return the result.
      */
-    Optional<RolePrivileges> findByRoleIdAndPrivilegeId(Long roleId, Long privilegeId);
+    Optional<RolePrivileges> findByRoleIdAndPrivilegeId(AggregateReference<Role, Long> roleId,
+                                                        AggregateReference<Privilege, Long> privilegeId);
 
     /**
      * find by privilege id.
@@ -53,6 +57,6 @@ public interface RolePrivilegesRepository extends CrudRepository<RolePrivileges,
      * @param privilegeId the pk of privilege.
      * @return the result.
      */
-    List<RolePrivileges> findAllByPrivilegeId(Long privilegeId);
+    List<RolePrivileges> findAllByPrivilegeId(AggregateReference<Privilege, Long> privilegeId);
 
 }

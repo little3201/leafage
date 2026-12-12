@@ -23,6 +23,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import top.leafage.auth.identity.domain.GroupRoles;
 import top.leafage.auth.identity.repository.GroupRolesRepository;
 
@@ -54,7 +55,7 @@ class GroupRolesServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        groupRoles = new GroupRoles(1L, 1L);
+        groupRoles = new GroupRoles(AggregateReference.to(1L));
     }
 
     @Test

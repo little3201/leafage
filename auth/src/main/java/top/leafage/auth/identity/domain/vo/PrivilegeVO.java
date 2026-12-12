@@ -45,7 +45,7 @@ public record PrivilegeVO(
         return new PrivilegeVO(
                 entity.getId(),
                 entity.getName(),
-                entity.getSuperiorId(),
+                entity.getSuperiorId().getId(),
                 entity.getPath(),
                 entity.getRedirect(),
                 entity.getComponent(),

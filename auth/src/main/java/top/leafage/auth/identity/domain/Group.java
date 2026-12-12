@@ -17,9 +17,13 @@
 package top.leafage.auth.identity.domain;
 
 
+import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.data.relational.core.mapping.Column;
+import org.springframework.data.relational.core.mapping.MappedCollection;
 import org.springframework.data.relational.core.mapping.Table;
 import top.leafage.common.data.jdbc.domain.AbstractAuditable;
+
+import java.util.Set;
 
 /**
  * entity class for group.
@@ -32,7 +36,13 @@ public class Group extends AbstractAuditable<String, Long> {
     @Column(value = "group_name")
     private String name;
 
-    private Long superiorId;
+    private AggregateReference<Group, Long> superiorId;
+
+    @MappedCollection(idColumn = "group_id")
+    private Set<GroupMembers> members;
+
+    @MappedCollection(idColumn = "group_id")
+    private Set<GroupAuthorities> authorities;
 
     private boolean enabled = true;
 
@@ -40,7 +50,7 @@ public class Group extends AbstractAuditable<String, Long> {
     public Group() {
     }
 
-    public Group(String name, Long superiorId) {
+    public Group(String name, AggregateReference<Group, Long> superiorId) {
         this.name = name;
         this.superiorId = superiorId;
     }
@@ -53,12 +63,28 @@ public class Group extends AbstractAuditable<String, Long> {
         this.name = name;
     }
 
-    public Long getSuperiorId() {
+    public AggregateReference<Group, Long> getSuperiorId() {
         return superiorId;
     }
 
-    public void setSuperiorId(Long superiorId) {
+    public void setSuperiorId(AggregateReference<Group, Long> superiorId) {
         this.superiorId = superiorId;
+    }
+
+    public Set<GroupMembers> getMembers() {
+        return members;
+    }
+
+    public void setMembers(Set<GroupMembers> members) {
+        this.members = members;
+    }
+
+    public Set<GroupAuthorities> getAuthorities() {
+        return authorities;
+    }
+
+    public void setAuthorities(Set<GroupAuthorities> authorities) {
+        this.authorities = authorities;
     }
 
     public boolean isEnabled() {

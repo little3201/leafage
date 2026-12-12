@@ -17,6 +17,7 @@
 
 package top.leafage.auth.identity.service.impl;
 
+import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
@@ -25,6 +26,7 @@ import top.leafage.auth.identity.repository.GroupRolesRepository;
 import top.leafage.auth.identity.service.GroupRolesService;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import static top.leafage.common.core.constants.GlobalConstant._MUST_NOT_BE_EMPTY;
@@ -54,14 +56,14 @@ public class GroupRolesServiceImpl implements GroupRolesService {
     public List<GroupRoles> roles(Long groupId) {
         Assert.notNull(groupId, String.format(_MUST_NOT_BE_NULL, "groupId"));
 
-        return groupRolesRepository.findAllByGroupId(groupId);
+        return groupRolesRepository.findAllByGroupId(AggregateReference.to(groupId));
     }
 
     @Override
     public List<GroupRoles> groups(Long roleId) {
         Assert.notNull(roleId, String.format(_MUST_NOT_BE_NULL, "roleId"));
 
-        return groupRolesRepository.findAllByRoleId(roleId);
+        return groupRolesRepository.findAllByRoleId(AggregateReference.to(roleId));
     }
 
     @Transactional
@@ -70,8 +72,7 @@ public class GroupRolesServiceImpl implements GroupRolesService {
         Assert.notNull(groupId, String.format(_MUST_NOT_BE_NULL, "groupId"));
         List<GroupRoles> groupRoles = roleIds.stream().map(roleId -> {
             GroupRoles groupRole = new GroupRoles();
-            groupRole.setGroupId(groupId);
-            groupRole.setRoleId(roleId);
+            groupRole.setRoleId(AggregateReference.to(roleId));
             return groupRole;
         }).toList();
         return groupRolesRepository.saveAll(groupRoles);
@@ -83,10 +84,11 @@ public class GroupRolesServiceImpl implements GroupRolesService {
         Assert.notNull(groupId, String.format(_MUST_NOT_BE_NULL, "groupId"));
         Assert.notEmpty(roleIds, String.format(_MUST_NOT_BE_EMPTY, "roleIds"));
 
-        List<GroupRoles> groupRoles = groupRolesRepository.findAllByGroupId(groupId);
+        List<GroupRoles> groupRoles = groupRolesRepository.findAllByGroupId(AggregateReference.to(groupId));
         List<Long> filteredIds = groupRoles.stream()
-                .filter(groupRole -> roleIds.contains(groupRole.getRoleId()))
-                .map(GroupRoles::getId).toList();
+                .filter(groupRole -> roleIds.contains(groupRole.getRoleId().getId()))
+                .map(GroupRoles::getId)
+                .filter(Objects::nonNull).toList();
         groupRolesRepository.deleteAllById(filteredIds);
     }
 }

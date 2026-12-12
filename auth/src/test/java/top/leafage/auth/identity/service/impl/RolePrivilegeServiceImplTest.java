@@ -23,12 +23,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.test.util.ReflectionTestUtils;
-import top.leafage.auth.identity.domain.GroupAuthorities;
-import top.leafage.auth.identity.domain.GroupRoles;
-import top.leafage.auth.identity.domain.Privilege;
-import top.leafage.auth.identity.domain.RolePrivileges;
-import top.leafage.auth.identity.repository.GroupAuthoritiesRepository;
+import top.leafage.auth.identity.domain.*;
 import top.leafage.auth.identity.repository.GroupRolesRepository;
 import top.leafage.auth.identity.repository.PrivilegeRepository;
 import top.leafage.auth.identity.repository.RolePrivilegesRepository;
@@ -60,9 +57,6 @@ class RolePrivilegeServiceImplTest {
     @Mock
     private GroupRolesRepository groupRolesRepository;
 
-    @Mock
-    private GroupAuthoritiesRepository groupAuthoritiesRepository;
-
     @InjectMocks
     private RolePrivilegesServiceImpl rolePrivilegesService;
 
@@ -73,12 +67,11 @@ class RolePrivilegeServiceImplTest {
     @BeforeEach
     void setUp() {
         groupRoles = new GroupRoles();
-        groupRoles.setGroupId(1L);
-        groupRoles.setRoleId(2L);
+        groupRoles.setRoleId(AggregateReference.to(2L));
 
         privilege = new Privilege();
         privilege.setName("name");
-        privilege.setActions(Set.of("create"));
+        privilege.setActions(Set.of(new PrivilegeActions("create")));
 
         rolePrivilege = new RolePrivileges(1L, 1L, Set.of("test"));
     }
@@ -109,7 +102,7 @@ class RolePrivilegeServiceImplTest {
         when(rolePrivilegesRepository.save(any(RolePrivileges.class))).thenReturn(rolePrivilege);
 
         RolePrivileges relation = rolePrivilegesService.relation(1L, 1L, "");
-        assertEquals(1, relation.getRoleId());
+        assertEquals(1, relation.getRoleId().getId());
         verify(rolePrivilegesRepository).save(any(RolePrivileges.class));
         verify(groupAuthoritiesRepository).saveAll(anyList());
     }

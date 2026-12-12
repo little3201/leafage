@@ -16,6 +16,8 @@
  */
 package top.leafage.auth.identity.domain;
 
+import org.springframework.data.jdbc.core.mapping.AggregateReference;
+import org.springframework.data.relational.core.mapping.MappedCollection;
 import org.springframework.data.relational.core.mapping.Table;
 import top.leafage.common.data.jdbc.domain.AbstractAuditable;
 
@@ -31,7 +33,7 @@ public class Privilege extends AbstractAuditable<String, Long> {
 
     private String name;
 
-    private Long superiorId;
+    private AggregateReference<Privilege, Long> superiorId;
 
     private String path;
 
@@ -41,7 +43,8 @@ public class Privilege extends AbstractAuditable<String, Long> {
 
     private String icon;
 
-    private Set<String> actions;
+    @MappedCollection(idColumn = "privilege_id")
+    private Set<PrivilegeActions> actions;
 
 
     private boolean enabled = true;
@@ -50,7 +53,8 @@ public class Privilege extends AbstractAuditable<String, Long> {
     public Privilege() {
     }
 
-    public Privilege(String name, Long superiorId, String path, String redirect, String component, String icon, Set<String> actions) {
+    public Privilege(String name, AggregateReference<Privilege, Long> superiorId, String path, String redirect,
+                     String component, String icon, Set<PrivilegeActions> actions) {
         this.name = name;
         this.superiorId = superiorId;
         this.path = path;
@@ -68,11 +72,11 @@ public class Privilege extends AbstractAuditable<String, Long> {
         this.name = name;
     }
 
-    public Long getSuperiorId() {
+    public AggregateReference<Privilege, Long> getSuperiorId() {
         return superiorId;
     }
 
-    public void setSuperiorId(Long superiorId) {
+    public void setSuperiorId(AggregateReference<Privilege, Long> superiorId) {
         this.superiorId = superiorId;
     }
 
@@ -108,14 +112,13 @@ public class Privilege extends AbstractAuditable<String, Long> {
         this.icon = icon;
     }
 
-    public Set<String> getActions() {
+    public Set<PrivilegeActions> getActions() {
         return actions;
     }
 
-    public void setActions(Set<String> actions) {
+    public void setActions(Set<PrivilegeActions> actions) {
         this.actions = actions;
     }
-
 
     public boolean isEnabled() {
         return enabled;

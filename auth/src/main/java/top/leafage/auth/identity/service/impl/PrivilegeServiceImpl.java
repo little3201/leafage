@@ -26,6 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
 import top.leafage.auth.identity.domain.Privilege;
+import top.leafage.auth.identity.domain.PrivilegeActions;
 import top.leafage.auth.identity.domain.dto.PrivilegeDTO;
 import top.leafage.auth.identity.domain.vo.PrivilegeVO;
 import top.leafage.auth.identity.repository.*;
@@ -105,17 +106,17 @@ public class PrivilegeServiceImpl implements PrivilegeService {
                 groupRolesRepository.findAllByGroupId(gm.getGroupId()).forEach(gr -> {
                     // GroupPrivileges
                     groupPrivilegesRepository.findAllByGroupId(gr.getGroupId())
-                            .forEach(gp -> mergeActions(gp.getPrivilegeId(), gp.getActions(), privilegeActionsMap));
+                            .forEach(gp -> mergeActions(gp.getPrivilegeId().getId(), gp.getActions(), privilegeActionsMap));
                     // RolePrivileges (from GroupRole)
-                    rolePrivilegesRepository.findAllByRoleId(gr.getRoleId())
-                            .forEach(rp -> mergeActions(rp.getPrivilegeId(), rp.getActions(), privilegeActionsMap));
+                    rolePrivilegesRepository.findAllByRoleId(gr.getRoleId().getId())
+                            .forEach(rp -> mergeActions(rp.getPrivilegeId().getId(), rp.getActions(), privilegeActionsMap));
                 })
         );
 
         // Role
         roleMembersRepository.findAllByUsername(username).forEach(rm ->
-                rolePrivilegesRepository.findAllByRoleId(rm.getRoleId())
-                        .forEach(rp -> mergeActions(rp.getPrivilegeId(), rp.getActions(), privilegeActionsMap))
+                rolePrivilegesRepository.findAllByRoleId(rm.getRoleId().getId())
+                        .forEach(rp -> mergeActions(rp.getPrivilegeId().getId(), rp.getActions(), privilegeActionsMap))
         );
 
         if (privilegeActionsMap.isEmpty()) {
@@ -130,7 +131,7 @@ public class PrivilegeServiceImpl implements PrivilegeService {
         privilegeActionsMap.forEach((id, actions) -> {
             Privilege p = privilegeMap.get(id);
             if (p != null) {
-                p.setActions(actions);
+                p.setActions(actions.stream().map(PrivilegeActions::new).collect(Collectors.toSet()));
             }
         });
 
@@ -209,7 +210,7 @@ public class PrivilegeServiceImpl implements PrivilegeService {
         return privilegeMap.values().stream()
                 .map(Privilege::getSuperiorId)
                 .filter(Objects::nonNull)
-                .filter(id -> !privilegeMap.containsKey(id))
+                .filter(id -> !privilegeMap.containsKey(id.getId()))
                 .collect(Collectors.toSet());
     }
 
