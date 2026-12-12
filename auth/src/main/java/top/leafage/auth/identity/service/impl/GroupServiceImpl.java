@@ -25,6 +25,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
 import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 import top.leafage.auth.identity.domain.Group;
 import top.leafage.auth.identity.domain.dto.GroupDTO;
 import top.leafage.auth.identity.domain.vo.GroupVO;
@@ -69,6 +70,9 @@ public class GroupServiceImpl implements GroupService {
     public Page<GroupVO> retrieve(int page, int size, String sortBy, boolean descending, String filters) {
         Pageable pageable = pageable(page, size, sortBy, descending);
         Criteria criteria = buildCriteria(filters, Group.class);
+        if (!StringUtils.hasText(filters) || !filters.contains("superiorId")) {
+            criteria = criteria.and("superior_id").isNull();
+        }
 
         List<GroupVO> voList = jdbcAggregateTemplate.findAll(query(criteria).with(pageable), Group.class)
                 .stream().map(GroupVO::from)
