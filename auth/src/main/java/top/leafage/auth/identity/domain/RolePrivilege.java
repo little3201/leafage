@@ -36,6 +36,7 @@ public class RolePrivilege extends AbstractPersistable<@NonNull Long> {
      */
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "role_privilege_actions", joinColumns = @JoinColumn(name = "role_privilege_id"))
+    @Column(name = "action")
     private final Set<String> actions = new HashSet<>();
 
     /**

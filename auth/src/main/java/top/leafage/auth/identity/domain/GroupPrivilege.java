@@ -36,6 +36,7 @@ public class GroupPrivilege extends AbstractPersistable<@NonNull Long> {
      */
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "group_privilege_actions", joinColumns = @JoinColumn(name = "group_privilege_id"))
+    @Column(name = "action")
     private final Set<String> actions = new HashSet<>();
 
     /**

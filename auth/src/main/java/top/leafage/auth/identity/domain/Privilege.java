@@ -44,6 +44,7 @@ public class Privilege extends JpaAbstractAuditable<@NonNull String, @NonNull Lo
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "privilege_actions", joinColumns = @JoinColumn(name = "privilege_id"))
+    @Column(name = "action")
     private Set<String> actions;
 
     private boolean enabled = true;

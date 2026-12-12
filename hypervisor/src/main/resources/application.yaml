@@ -11,9 +11,6 @@ spring:
     open-in-view: false
     database-platform: org.hibernate.dialect.PostgreSQLDialect
 
-  aop:
-    proxy-target-class: true
-
 management:
   endpoints:
     web:
