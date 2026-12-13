@@ -23,15 +23,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
 import top.leafage.auth.identity.domain.*;
-import top.leafage.auth.identity.repository.*;
-import top.leafage.common.logging.annotation.OperationLog;
-import top.leafage.auth.identity.domain.*;
 import top.leafage.auth.identity.domain.dto.PrivilegeActionsDTO;
 import top.leafage.auth.identity.domain.dto.RoleDTO;
 import top.leafage.auth.identity.domain.vo.PrivilegeActionsVO;
 import top.leafage.auth.identity.domain.vo.RoleVO;
 import top.leafage.auth.identity.repository.*;
+import top.leafage.auth.identity.service.AuthoritySyncService;
 import top.leafage.auth.identity.service.RoleService;
+import top.leafage.common.logging.annotation.OperationLog;
 
 import java.util.*;
 import java.util.function.Function;
@@ -53,8 +52,7 @@ public class RoleServiceImpl implements RoleService {
     private final RoleRepository roleRepository;
     private final RolePrivilegeRepository rolePrivilegeRepository;
     private final PrivilegeRepository privilegeRepository;
-    private final GroupRepository groupRepository;
-    private final UserRepository userRepository;
+    private final AuthoritySyncService authoritySyncService;
 
     /**
      * Constructor for RoleServiceImpl.
@@ -62,16 +60,14 @@ public class RoleServiceImpl implements RoleService {
      * @param roleRepository          a {@link RoleRepository} object
      * @param rolePrivilegeRepository a {@link RolePrivilegeRepository} object
      * @param privilegeRepository     a {@link PrivilegeRepository} object
-     * @param groupRepository         a {@link GroupRepository} object
-     * @param userRepository          a {@link UserRepository} object
+     * @param authoritySyncService    a {@link AuthoritySyncService} object
      */
     public RoleServiceImpl(RoleRepository roleRepository, RolePrivilegeRepository rolePrivilegeRepository,
-                           PrivilegeRepository privilegeRepository, GroupRepository groupRepository, UserRepository userRepository) {
+                           PrivilegeRepository privilegeRepository, AuthoritySyncService authoritySyncService) {
         this.roleRepository = roleRepository;
         this.rolePrivilegeRepository = rolePrivilegeRepository;
         this.privilegeRepository = privilegeRepository;
-        this.groupRepository = groupRepository;
-        this.userRepository = userRepository;
+        this.authoritySyncService = authoritySyncService;
     }
 
     /**
@@ -109,7 +105,9 @@ public class RoleServiceImpl implements RoleService {
         if (!roleRepository.existsById(id)) {
             throw new EntityNotFoundException("role not found: " + id);
         }
-        return roleRepository.enableById(id) > 0;
+        boolean updated = roleRepository.enableById(id) > 0;
+        authoritySyncService.syncRole(roleRepository.findById(id).orElseThrow());
+        return updated;
     }
 
     @Transactional
@@ -120,7 +118,9 @@ public class RoleServiceImpl implements RoleService {
         if (!roleRepository.existsById(id)) {
             throw new EntityNotFoundException("role not found: " + id);
         }
-        return roleRepository.disableById(id) > 0;
+        boolean updated = roleRepository.disableById(id) > 0;
+        authoritySyncService.syncRole(roleRepository.findById(id).orElseThrow());
+        return updated;
     }
 
     /**
@@ -152,6 +152,7 @@ public class RoleServiceImpl implements RoleService {
         }
         copier.copy(dto, existing, null);
         Role entity = roleRepository.save(existing);
+        authoritySyncService.syncRole(entity);
         return RoleVO.from(entity);
     }
 
@@ -227,8 +228,7 @@ public class RoleServiceImpl implements RoleService {
             role.getRolePrivileges().add(rp);
         }
 
-        syncGroupsRole(role);
-        syncUsersRole(role);
+        authoritySyncService.syncRole(role);
     }
 
     /**
@@ -244,25 +244,4 @@ public class RoleServiceImpl implements RoleService {
                 .toList();
     }
 
-    /**
-     * 更新关联了角色的组权限
-     *
-     * @param role 角色
-     */
-    private void syncGroupsRole(Role role) {
-        List<Group> groups = groupRepository.findDisctinctByRolesContaining(role);
-        groups.forEach(Group::syncAuthorities);
-        groupRepository.saveAll(groups);
-    }
-
-    /**
-     * 更新关联了角色的用户权限
-     *
-     * @param role 角色
-     */
-    private void syncUsersRole(Role role) {
-        List<User> users = userRepository.findDisctinctByRolesContaining(role);
-        users.forEach(User::syncAuthorities);
-        userRepository.saveAll(users);
-    }
 }

@@ -16,7 +16,9 @@ package top.leafage.auth.identity.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import top.leafage.auth.identity.domain.Group;
 import top.leafage.auth.identity.domain.GroupPrivilege;
 
 import java.util.Collection;
@@ -44,6 +46,15 @@ public interface GroupPrivilegeRepository extends JpaRepository<GroupPrivilege, 
             WHERE gp.group.id = :groupId
             """)
     List<GroupPrivilege> findAllByGroupId(Long groupId);
+
+    /**
+     * 查询直接配置了指定权限的组.
+     *
+     * @param privilegeId the pk of privilege.
+     * @return the groups that reference the privilege.
+     */
+    @Query("select distinct gp.group from GroupPrivilege gp where gp.privilege.id = :privilegeId")
+    List<Group> findGroupsByPrivilegeId(@Param("privilegeId") Long privilegeId);
 
     /**
      * 根据group查privilege

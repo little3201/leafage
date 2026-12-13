@@ -64,7 +64,7 @@ public class OperationLog extends JpaAbstractPersistable<@NonNull Long> {
     private String operatedBy;
 
     @CreatedDate
-    private Instant operatedData;
+    private Instant operatedDate;
 
     public OperationLog() {
     }
@@ -152,11 +152,11 @@ public class OperationLog extends JpaAbstractPersistable<@NonNull Long> {
         this.operatedBy = operatedBy;
     }
 
-    public Instant getOperatedData() {
-        return operatedData;
+    public Instant getOperatedDate() {
+        return operatedDate;
     }
 
-    public void setOperatedData(Instant operatedData) {
-        this.operatedData = operatedData;
+    public void setOperatedDate(Instant operatedDate) {
+        this.operatedDate = operatedDate;
     }
 }

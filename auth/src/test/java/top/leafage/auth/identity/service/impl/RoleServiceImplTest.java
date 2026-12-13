@@ -34,6 +34,7 @@ import top.leafage.auth.identity.domain.dto.RoleDTO;
 import top.leafage.auth.identity.domain.vo.PrivilegeActionsVO;
 import top.leafage.auth.identity.domain.vo.RoleVO;
 import top.leafage.auth.identity.repository.*;
+import top.leafage.auth.identity.service.AuthoritySyncService;
 
 import java.util.List;
 import java.util.Optional;
@@ -64,10 +65,7 @@ class RoleServiceImplTest {
     private PrivilegeRepository privilegeRepository;
 
     @Mock
-    private GroupRepository groupRepository;
-
-    @Mock
-    private UserRepository userRepository;
+    private AuthoritySyncService authoritySyncService;
 
     @InjectMocks
     private RoleServiceImpl roleService;
@@ -191,9 +189,11 @@ class RoleServiceImplTest {
     void enable() {
         when(roleRepository.existsById(anyLong())).thenReturn(true);
         when(roleRepository.enableById(anyLong())).thenReturn(1);
+        when(roleRepository.findById(1L)).thenReturn(Optional.of(entity));
 
         boolean enabled = roleService.enable(1L);
         assertTrue(enabled);
+        verify(authoritySyncService).syncRole(entity);
     }
 
     @Test
@@ -211,9 +211,11 @@ class RoleServiceImplTest {
     void disable() {
         when(roleRepository.existsById(anyLong())).thenReturn(true);
         when(roleRepository.disableById(anyLong())).thenReturn(1);
+        when(roleRepository.findById(1L)).thenReturn(Optional.of(entity));
 
         boolean disabled = roleService.disable(1L);
         assertTrue(disabled);
+        verify(authoritySyncService).syncRole(entity);
     }
 
     @Test
@@ -239,14 +241,11 @@ class RoleServiceImplTest {
         when(roleRepository.findById(1L)).thenReturn(Optional.of(entity));
         when(privilegeRepository.findAllById(Set.of(2L))).thenReturn(List.of(privilege));
         when(rolePrivilegeRepository.findAllByRoleId(1L)).thenReturn(List.of());
-        when(groupRepository.findDisctinctByRolesContaining(entity)).thenReturn(List.of());
-        when(userRepository.findDisctinctByRolesContaining(entity)).thenReturn(List.of());
 
         roleService.authorize(1L, List.of(actionsDTO));
 
         assertEquals(1, entity.getRolePrivileges().size());
-        verify(groupRepository).saveAll(List.of());
-        verify(userRepository).saveAll(List.of());
+        verify(authoritySyncService).syncRole(entity);
     }
 
     @Test

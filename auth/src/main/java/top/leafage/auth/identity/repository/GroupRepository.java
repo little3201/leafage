@@ -39,11 +39,6 @@ public interface GroupRepository extends JpaRepository<Group, Long>, JpaSpecific
      */
     List<Group> findDisctinctByRolesContaining(Role role);
 
-    @EntityGraph(attributePaths = "roles")
-    List<Group> findDistinctByMembersUsernameAndEnabledTrue(String username);
-
-    List<Group> findAllBySuperiorIdInAndEnabledTrue(Collection<Long> superiorIds);
-
     /**
      * 查询 members
      *
@@ -78,24 +73,4 @@ public interface GroupRepository extends JpaRepository<Group, Long>, JpaSpecific
      * @return if exists return true or false.
      */
     boolean existsByName(String name);
-
-    /**
-     * enable a record by pk.
-     *
-     * @param id The pk.
-     * @return result.
-     */
-    @Modifying
-    @Query("UPDATE Group t SET t.enabled = true WHERE t.id = :id AND t.enabled = false")
-    int enableById(Long id);
-
-    /**
-     * disable a record by pk.
-     *
-     * @param id The pk.
-     * @return result.
-     */
-    @Modifying
-    @Query("UPDATE Group t SET t.enabled = false WHERE t.id = :id AND t.enabled = true")
-    int disableById(Long id);
 }

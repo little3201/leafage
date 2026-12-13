@@ -31,13 +31,13 @@ create sequence messages_seq start with 1 increment by 50;
 create table authorities (authority varchar(255), username varchar(255) not null, unique (username, authority));
 create table group_authorities (group_id bigint not null, authority varchar(255), unique (group_id, authority));
 create table group_members (group_id bigint not null, username varchar(255) not null, primary key (group_id, username));
-create table group_privilege_actions (group_privilege_id bigint not null, actions varchar(255), unique (group_privilege_id, actions));
+create table group_privilege_actions (group_privilege_id bigint not null, action varchar(255), unique (group_privilege_id, action));
 create table group_privileges (group_id bigint not null, id bigint not null, privilege_id bigint not null, primary key (id));
 create table group_roles (group_id bigint not null, role_id bigint not null, primary key (group_id, role_id));
-create table groups (enabled boolean not null, created_date timestamp(6) with time zone, id bigint not null, last_modified_date timestamp(6) with time zone, superior_id bigint, created_by varchar(255), group_name varchar(255) not null unique, last_modified_by varchar(255), primary key (id));
-create table privilege_actions (privilege_id bigint not null, actions varchar(255), unique (privilege_id, actions));
+create table groups (created_date timestamp(6) with time zone, id bigint not null, last_modified_date timestamp(6) with time zone, superior_id bigint, created_by varchar(255), group_name varchar(255) not null unique, last_modified_by varchar(255), primary key (id));
+create table privilege_actions (privilege_id bigint not null, action varchar(255), unique (privilege_id, action));
 create table privileges (enabled boolean not null, created_date timestamp(6) with time zone, id bigint not null, last_modified_date timestamp(6) with time zone, superior_id bigint, component varchar(255), created_by varchar(255), last_modified_by varchar(255), name varchar(255) not null unique, path varchar(255), redirect varchar(255), primary key (id));
-create table role_privilege_actions (role_privilege_id bigint not null, actions varchar(255), unique (role_privilege_id, actions));
+create table role_privilege_actions (role_privilege_id bigint not null, action varchar(255), unique (role_privilege_id, action));
 create table role_privileges (id bigint not null, privilege_id bigint not null, role_id bigint not null, primary key (id));
 create table roles (built_in boolean not null, enabled boolean not null, created_date timestamp(6) with time zone, id bigint not null, last_modified_date timestamp(6) with time zone, code varchar(255) not null unique, created_by varchar(255), last_modified_by varchar(255), name varchar(255) not null unique, primary key (id));
 create table user_roles (role_id bigint not null, user_id bigint not null, primary key (role_id, user_id));
@@ -67,7 +67,7 @@ alter table if exists message_targets add constraint FK1wo72tib2k3odojt5pcndgaiu
 -- ---------------------------------------------------------------------------
 
 create sequence operation_logs_seq start with 1 increment by 50;
-create table operation_logs (created_date timestamp(6) with time zone, duration bigint not null, id bigint not null, last_modified_date timestamp(6) with time zone, target_id bigint, action varchar(255), created_by varchar(255), last_modified_by varchar(255), message text, module varchar(255), response text, status varchar(255) check ((status in ('SUCCEED','FAILED'))), params jsonb, primary key (id));
+create table operation_logs (operated_date timestamp(6) with time zone, duration bigint not null, id bigint not null, target_id bigint, action varchar(255), operated_by varchar(255), message text, module varchar(255), response text, status varchar(255) check ((status in ('SUCCEED','FAILED'))), params jsonb, primary key (id));
 
 -- ---------------------------------------------------------------------------
 -- OAuth2 / OIDC tables. Owned by the auth service.

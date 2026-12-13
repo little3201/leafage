@@ -31,6 +31,7 @@ import top.leafage.auth.identity.domain.Privilege;
 import top.leafage.auth.identity.domain.dto.PrivilegeDTO;
 import top.leafage.auth.identity.domain.vo.PrivilegeVO;
 import top.leafage.auth.identity.repository.PrivilegeRepository;
+import top.leafage.auth.identity.service.AuthoritySyncService;
 import top.leafage.auth.identity.service.PrivilegeService;
 
 import java.util.*;
@@ -55,14 +56,18 @@ public class PrivilegeServiceImpl implements PrivilegeService {
     private static final BeanCopier copier = BeanCopier.create(PrivilegeDTO.class, Privilege.class, false);
 
     private final PrivilegeRepository privilegeRepository;
+    private final AuthoritySyncService authoritySyncService;
 
     /**
      * Constructor for PrivilegeServiceImpl.
      *
-     * @param privilegeRepository a {@link PrivilegeRepository} object
+     * @param privilegeRepository  a {@link PrivilegeRepository} object
+     * @param authoritySyncService a {@link AuthoritySyncService} object
      */
-    public PrivilegeServiceImpl(PrivilegeRepository privilegeRepository) {
+    public PrivilegeServiceImpl(PrivilegeRepository privilegeRepository,
+                                AuthoritySyncService authoritySyncService) {
         this.privilegeRepository = privilegeRepository;
+        this.authoritySyncService = authoritySyncService;
     }
 
     /**
@@ -177,7 +182,9 @@ public class PrivilegeServiceImpl implements PrivilegeService {
         if (!privilegeRepository.existsById(id)) {
             throw new EntityNotFoundException("privilege not found: " + id);
         }
-        return privilegeRepository.enableById(id) > 0;
+        boolean updated = privilegeRepository.enableById(id) > 0;
+        authoritySyncService.syncPrivilege(privilegeRepository.findById(id).orElseThrow());
+        return updated;
     }
 
     @Transactional
@@ -188,7 +195,9 @@ public class PrivilegeServiceImpl implements PrivilegeService {
         if (!privilegeRepository.existsById(id)) {
             throw new EntityNotFoundException("privilege not found: " + id);
         }
-        return privilegeRepository.disableById(id) > 0;
+        boolean updated = privilegeRepository.disableById(id) > 0;
+        authoritySyncService.syncPrivilege(privilegeRepository.findById(id).orElseThrow());
+        return updated;
     }
 
     /**
@@ -207,6 +216,7 @@ public class PrivilegeServiceImpl implements PrivilegeService {
         }
         copier.copy(dto, existing, null);
         Privilege entity = privilegeRepository.save(existing);
+        authoritySyncService.syncPrivilege(entity);
         return PrivilegeVO.from(entity);
     }
 

@@ -50,7 +50,7 @@ public record OperationLogVO(
                 entity.getDuration(),
                 entity.getMessage(),
                 entity.getOperatedBy(),
-                entity.getOperatedData()
+                entity.getOperatedDate()
         );
     }
 }

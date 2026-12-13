@@ -66,8 +66,6 @@ public class Group extends JpaAbstractAuditable<@NonNull String, @NonNull Long> 
 
     private Long superiorId;
 
-    private boolean enabled = true;
-
 
     public Group() {
     }
@@ -123,6 +121,9 @@ public class Group extends JpaAbstractAuditable<@NonNull String, @NonNull Long> 
 
         // 关联的 Roles
         for (Role role : this.getRoles()) {
+            if (!role.isEnabled()) {
+                continue;
+            }
             if (role.isBuiltIn()) {
                 this.getAuthorities().add(
                         "ROLE_" + role.getCode()
@@ -130,12 +131,18 @@ public class Group extends JpaAbstractAuditable<@NonNull String, @NonNull Long> 
             }
 
             for (RolePrivilege rp : role.getRolePrivileges()) {
+                if (!rp.getPrivilege().isEnabled()) {
+                    continue;
+                }
                 addAuthorities(rp.getPrivilege().getName(), rp.getActions());
             }
         }
 
         // 直接配置的 Privileges
         for (GroupPrivilege gp : this.getGroupPrivileges()) {
+            if (!gp.getPrivilege().isEnabled()) {
+                continue;
+            }
             addAuthorities(gp.getPrivilege().getName(), gp.getActions());
         }
     }
@@ -168,14 +175,6 @@ public class Group extends JpaAbstractAuditable<@NonNull String, @NonNull Long> 
 
     public void setSuperiorId(Long superiorId) {
         this.superiorId = superiorId;
-    }
-
-    public boolean isEnabled() {
-        return enabled;
-    }
-
-    public void setEnabled(boolean enabled) {
-        this.enabled = enabled;
     }
 
     public Set<User> getMembers() {

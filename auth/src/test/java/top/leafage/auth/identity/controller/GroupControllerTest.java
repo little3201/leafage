@@ -75,7 +75,7 @@ class GroupControllerTest {
 
     @BeforeEach
     void setUp() {
-        vo = new GroupVO(1L, "test", Collections.emptySet(), Collections.emptySet(), true);
+        vo = new GroupVO(1L, "test", Collections.emptySet(), Collections.emptySet());
 
         dto = new GroupDTO();
         dto.setName("test");
@@ -215,14 +215,6 @@ class GroupControllerTest {
 
         assertThat(mvc.delete().uri("/groups/{id}", anyLong()).with(csrf().asHeader()))
                 .hasStatus5xxServerError();
-    }
-
-    @Test
-    void enable() {
-        when(groupService.enable(anyLong())).thenReturn(true);
-
-        assertThat(mvc.patch().uri("/groups/{id}/enable", anyLong()).with(csrf().asHeader()))
-                .hasStatusOk();
     }
 
     @Test
@@ -386,22 +378,6 @@ class GroupControllerTest {
                 .with(csrf().asHeader())
         )
                 .hasStatus(HttpStatus.NO_CONTENT);
-    }
-
-    @Test
-    void disable() {
-        when(groupService.disable(anyLong())).thenReturn(true);
-
-        assertThat(mvc.patch().uri("/groups/{id}/disable", anyLong()).with(csrf().asHeader()))
-                .hasStatusOk();
-    }
-
-    @Test
-    void disable_error() {
-        when(groupService.disable(anyLong())).thenThrow(new RuntimeException());
-
-        assertThat(mvc.patch().uri("/groups/{id}/disable", anyLong()).with(csrf().asHeader()))
-                .hasStatus5xxServerError();
     }
 
     @Test

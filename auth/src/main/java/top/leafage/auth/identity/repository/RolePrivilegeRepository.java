@@ -16,7 +16,9 @@ package top.leafage.auth.identity.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import top.leafage.auth.identity.domain.Role;
 import top.leafage.auth.identity.domain.RolePrivilege;
 
 import java.util.List;
@@ -43,5 +45,14 @@ public interface RolePrivilegeRepository extends JpaRepository<RolePrivilege, Lo
             WHERE rp.role.id = :roleId
             """)
     List<RolePrivilege> findAllByRoleId(Long roleId);
+
+    /**
+     * 查询引用了指定权限的角色.
+     *
+     * @param privilegeId the pk of privilege.
+     * @return the roles that reference the privilege.
+     */
+    @Query("select distinct rp.role from RolePrivilege rp where rp.privilege.id = :privilegeId")
+    List<Role> findRolesByPrivilegeId(@Param("privilegeId") Long privilegeId);
 
 }

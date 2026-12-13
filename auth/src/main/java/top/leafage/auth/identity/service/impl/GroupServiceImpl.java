@@ -122,28 +122,6 @@ public class GroupServiceImpl implements GroupService {
                 .orElseThrow(() -> new EntityNotFoundException("group not found: " + id));
     }
 
-    @Transactional
-    @Override
-    public boolean enable(Long id) {
-        Assert.notNull(id, ID_MUST_NOT_BE_NULL);
-
-        if (!groupRepository.existsById(id)) {
-            throw new EntityNotFoundException("group not found: " + id);
-        }
-        return groupRepository.enableById(id) > 0;
-    }
-
-    @Transactional
-    @Override
-    public boolean disable(Long id) {
-        Assert.notNull(id, ID_MUST_NOT_BE_NULL);
-
-        if (!groupRepository.existsById(id)) {
-            throw new EntityNotFoundException("group not found: " + id);
-        }
-        return groupRepository.disableById(id) > 0;
-    }
-
     /**
      * {@inheritDoc}
      */

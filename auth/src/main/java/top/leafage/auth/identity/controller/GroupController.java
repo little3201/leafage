@@ -138,32 +138,6 @@ public class GroupController {
     }
 
     /**
-     * Enable.
-     *
-     * @param id The pk.
-     * @return the result.
-     */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('groups:enable')")
-    @PatchMapping("/{id}/enable")
-    public ResponseEntity<Boolean> enable(@PathVariable Long id) {
-        boolean enabled = groupService.enable(id);
-        return ResponseEntity.ok(enabled);
-    }
-
-    /**
-     * Disable.
-     *
-     * @param id The pk.
-     * @return the result.
-     */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('groups:disable')")
-    @PatchMapping("/{id}/disable")
-    public ResponseEntity<Boolean> disable(@PathVariable Long id) {
-        boolean disable = groupService.disable(id);
-        return ResponseEntity.ok(disable);
-    }
-
-    /**
      * import.
      *
      * @return the result.

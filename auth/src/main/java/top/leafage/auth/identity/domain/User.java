@@ -93,6 +93,9 @@ public class User extends JpaAbstractAuditable<@NonNull String, @NonNull Long> {
 
         // 关联的 Roles
         for (Role role : roles) {
+            if (!role.isEnabled()) {
+                continue;
+            }
             if (role.isBuiltIn()) {
                 authorities.add(
                         "ROLE_" + role.getCode()
@@ -100,6 +103,9 @@ public class User extends JpaAbstractAuditable<@NonNull String, @NonNull Long> {
             }
 
             for (RolePrivilege rp : role.getRolePrivileges()) {
+                if (!rp.getPrivilege().isEnabled()) {
+                    continue;
+                }
                 addAuthorities(rp.getPrivilege().getName(), rp.getActions());
             }
         }

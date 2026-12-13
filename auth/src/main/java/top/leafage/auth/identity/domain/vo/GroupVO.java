@@ -28,16 +28,14 @@ public record GroupVO(
         Long id,
         String name,
         Set<UserVO> members,
-        Set<RoleVO> roles,
-        boolean enabled
+        Set<RoleVO> roles
 ) {
     public static GroupVO from(Group entity) {
         return new GroupVO(
                 entity.getId(),
                 entity.getName(),
                 entity.getMembers().stream().map(UserVO::from).collect(Collectors.toSet()),
-                entity.getRoles().stream().map(RoleVO::from).collect(Collectors.toSet()),
-                entity.isEnabled()
+                entity.getRoles().stream().map(RoleVO::from).collect(Collectors.toSet())
         );
     }
 }

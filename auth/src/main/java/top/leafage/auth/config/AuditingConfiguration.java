@@ -24,7 +24,6 @@ import org.springframework.data.web.config.EnableSpringDataWebSupport;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
 import java.util.Optional;
 
@@ -50,9 +49,7 @@ public class AuditingConfiguration {
         return () -> Optional.of(SecurityContextHolder.getContext())
                 .map(SecurityContext::getAuthentication)
                 .filter(Authentication::isAuthenticated)
-                .map(authentication -> authentication instanceof JwtAuthenticationToken jwt
-                        ? jwt.getToken().getClaimAsString("preferred_username")
-                        : authentication.getName());
+                .map(Authentication::getName);
     }
 
 }

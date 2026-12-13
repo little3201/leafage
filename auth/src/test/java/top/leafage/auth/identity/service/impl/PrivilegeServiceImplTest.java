@@ -32,6 +32,7 @@ import top.leafage.auth.identity.domain.Privilege;
 import top.leafage.auth.identity.domain.dto.PrivilegeDTO;
 import top.leafage.auth.identity.domain.vo.PrivilegeVO;
 import top.leafage.auth.identity.repository.PrivilegeRepository;
+import top.leafage.auth.identity.service.AuthoritySyncService;
 
 import java.util.Collections;
 import java.util.List;
@@ -54,6 +55,9 @@ class PrivilegeServiceImplTest {
 
     @Mock
     private PrivilegeRepository privilegeRepository;
+
+    @Mock
+    private AuthoritySyncService authoritySyncService;
 
     @InjectMocks
     private PrivilegeServiceImpl privilegeService;
@@ -151,9 +155,11 @@ class PrivilegeServiceImplTest {
     void enable() {
         when(privilegeRepository.existsById(anyLong())).thenReturn(true);
         when(privilegeRepository.enableById(anyLong())).thenReturn(1);
+        when(privilegeRepository.findById(1L)).thenReturn(Optional.of(entity));
 
         boolean enabled = privilegeService.enable(1L);
         assertTrue(enabled);
+        verify(authoritySyncService).syncPrivilege(entity);
     }
 
     @Test
@@ -171,9 +177,11 @@ class PrivilegeServiceImplTest {
     void disable() {
         when(privilegeRepository.existsById(anyLong())).thenReturn(true);
         when(privilegeRepository.disableById(anyLong())).thenReturn(1);
+        when(privilegeRepository.findById(1L)).thenReturn(Optional.of(entity));
 
         boolean disabled = privilegeService.disable(1L);
         assertTrue(disabled);
+        verify(authoritySyncService).syncPrivilege(entity);
     }
 
     @Test

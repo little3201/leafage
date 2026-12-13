@@ -207,46 +207,6 @@ class GroupServiceImplTest {
     }
 
     @Test
-    void enable() {
-        when(groupRepository.existsById(anyLong())).thenReturn(true);
-        when(groupRepository.enableById(anyLong())).thenReturn(1);
-
-        boolean enabled = groupService.enable(1L);
-        assertTrue(enabled);
-    }
-
-    @Test
-    void enable_not_found() {
-        when(groupRepository.existsById(anyLong())).thenReturn(false);
-
-        EntityNotFoundException exception = assertThrows(
-                EntityNotFoundException.class,
-                () -> groupService.enable(1L)
-        );
-        assertEquals("group not found: 1", exception.getMessage());
-    }
-
-    @Test
-    void disable() {
-        when(groupRepository.existsById(anyLong())).thenReturn(true);
-        when(groupRepository.disableById(anyLong())).thenReturn(1);
-
-        boolean disabled = groupService.disable(1L);
-        assertTrue(disabled);
-    }
-
-    @Test
-    void disable_not_found() {
-        when(groupRepository.existsById(anyLong())).thenReturn(false);
-
-        EntityNotFoundException exception = assertThrows(
-                EntityNotFoundException.class,
-                () -> groupService.disable(1L)
-        );
-        assertEquals("group not found: 1", exception.getMessage());
-    }
-
-    @Test
     void addMembers() {
         User member = new User("test", "password", "test", "test@example.com");
         when(groupRepository.findById(1L)).thenReturn(Optional.of(entity));
