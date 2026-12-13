@@ -18,6 +18,7 @@
 package top.leafage.hypervisor.files.domain;
 
 
+import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.data.relational.core.mapping.Table;
 import top.leafage.common.data.jdbc.domain.AbstractAuditable;
 
@@ -29,7 +30,7 @@ import top.leafage.common.data.jdbc.domain.AbstractAuditable;
 @Table(name = "file_records")
 public class FileRecord extends AbstractAuditable<String, Long> {
 
-    private Long superiorId;
+    private AggregateReference<FileRecord, Long> superiorId;
 
     private String name;
 
@@ -52,7 +53,7 @@ public class FileRecord extends AbstractAuditable<String, Long> {
     }
 
     public FileRecord(Long superiorId, String name, String extension, String path, String contentType, long size, boolean directory, boolean regularFile, boolean symbolicLink) {
-        this.superiorId = superiorId;
+        this.superiorId = AggregateReference.to(superiorId);
         this.name = name;
         this.extension = extension;
         this.path = path;
@@ -63,11 +64,11 @@ public class FileRecord extends AbstractAuditable<String, Long> {
         this.symbolicLink = symbolicLink;
     }
 
-    public Long getSuperiorId() {
+    public AggregateReference<FileRecord, Long> getSuperiorId() {
         return superiorId;
     }
 
-    public void setSuperiorId(Long superiorId) {
+    public void setSuperiorId(AggregateReference<FileRecord, Long> superiorId) {
         this.superiorId = superiorId;
     }
 

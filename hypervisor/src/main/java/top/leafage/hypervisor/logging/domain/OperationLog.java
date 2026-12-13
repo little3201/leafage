@@ -17,10 +17,13 @@
 
 package top.leafage.hypervisor.logging.domain;
 
+import org.springframework.data.annotation.CreatedBy;
+import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.relational.core.mapping.Table;
-import top.leafage.common.data.jdbc.domain.AbstractAuditable;
+import top.leafage.common.data.jdbc.domain.AbstractPersistable;
 import top.leafage.common.logging.event.OperationLogEvent;
 
+import java.time.Instant;
 import java.util.Map;
 
 /**
@@ -29,7 +32,7 @@ import java.util.Map;
  * @author wq li
  */
 @Table(name = "operation_logs")
-public class OperationLog extends AbstractAuditable<String, Long> {
+public class OperationLog extends AbstractPersistable<Long> {
 
     private String module;
 
@@ -46,6 +49,12 @@ public class OperationLog extends AbstractAuditable<String, Long> {
     private long duration;
 
     private String message;
+
+    @CreatedBy
+    private String operatedBy;
+
+    @CreatedDate
+    private Instant operatedData;
 
     public OperationLog() {
     }
@@ -123,5 +132,21 @@ public class OperationLog extends AbstractAuditable<String, Long> {
 
     public void setMessage(String message) {
         this.message = message;
+    }
+
+    public String getOperatedBy() {
+        return operatedBy;
+    }
+
+    public void setOperatedBy(String operatedBy) {
+        this.operatedBy = operatedBy;
+    }
+
+    public Instant getOperatedData() {
+        return operatedData;
+    }
+
+    public void setOperatedData(Instant operatedData) {
+        this.operatedData = operatedData;
     }
 }

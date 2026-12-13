@@ -18,9 +18,12 @@
 package top.leafage.hypervisor.files.repository;
 
 
+import org.springframework.data.jdbc.repository.query.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 import top.leafage.hypervisor.files.domain.FileRecord;
+
+import java.util.List;
 
 /**
  * file repository.
@@ -37,4 +40,13 @@ public interface FileRecordRepository extends CrudRepository<FileRecord, Long> {
      * @return true-是，false-否
      */
     boolean existsByName(String name);
+
+    /**
+     * 查询
+     *
+     * @return result.
+     */
+    @Query("select * from file_records t where created_by = :#{principal?.name}")
+    List<FileRecord> findAllBy();
+
 }

@@ -22,6 +22,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jdbc.core.JdbcAggregateTemplate;
+import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.data.relational.core.query.Criteria;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -75,7 +76,7 @@ public class DictionaryServiceImpl implements DictionaryService {
 
         List<DictionaryVO> voList = jdbcAggregateTemplate.findAll(query(criteria).with(pageable), Dictionary.class)
                 .stream().map(entity -> {
-                    long count = dictionaryRepository.countBySuperiorId(entity.getId());
+                    long count = dictionaryRepository.countBySuperiorId(AggregateReference.to(entity.getId()));
                     return DictionaryVO.from(entity, count);
                 })
                 .toList();
@@ -113,7 +114,7 @@ public class DictionaryServiceImpl implements DictionaryService {
         if (id == null) {
             list = dictionaryRepository.findAllBySuperiorIdIsNull();
         } else {
-            list = dictionaryRepository.findAllBySuperiorId(id);
+            list = dictionaryRepository.findAllBySuperiorId(AggregateReference.to(id));
         }
         if (CollectionUtils.isEmpty(list)) {
             return Collections.emptyList();

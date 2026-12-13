@@ -18,17 +18,17 @@
 package top.leafage.hypervisor.platform.repository;
 
 
+import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.data.jdbc.repository.query.Modifying;
 import org.springframework.data.jdbc.repository.query.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-import top.leafage.hypervisor.platform.SuperiorCountRowMapper;
+import top.leafage.hypervisor.config.mapper.SuperiorCountRowMapper;
 import top.leafage.hypervisor.platform.domain.Dictionary;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 
 /**
  * dictionary repository.
@@ -59,7 +59,7 @@ public interface DictionaryRepository extends CrudRepository<Dictionary, Long> {
      * @param superiorId the pk of superior.
      * @return the result.
      */
-    List<Dictionary> findAllBySuperiorId(Long superiorId);
+    List<Dictionary> findAllBySuperiorId(AggregateReference<Dictionary, Long> superiorId);
 
     /**
      * Counts the number of records by superior ID.
@@ -77,7 +77,7 @@ public interface DictionaryRepository extends CrudRepository<Dictionary, Long> {
      * @param superiorId The superior ID.
      * @return The count of records.
      */
-    long countBySuperiorId(Long superiorId);
+    long countBySuperiorId(AggregateReference<Dictionary, Long> superiorId);
 
     /**
      * enable a record by pk..

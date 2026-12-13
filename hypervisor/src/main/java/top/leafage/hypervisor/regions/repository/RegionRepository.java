@@ -21,9 +21,13 @@ package top.leafage.hypervisor.regions.repository;
 import org.springframework.data.jdbc.repository.query.Modifying;
 import org.springframework.data.jdbc.repository.query.Query;
 import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import top.leafage.hypervisor.config.mapper.SuperiorCountRowMapper;
+import top.leafage.hypervisor.platform.domain.Dictionary;
 import top.leafage.hypervisor.regions.domain.Region;
 
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -45,10 +49,27 @@ public interface RegionRepository extends CrudRepository<Region, Long> {
     /**
      * find by superior id.
      *
+     * @return the result.
+     */
+    List<Region> findAllBySuperiorIdIsNull();
+
+    /**
+     * find by superior id.
+     *
      * @param superiorId the pk of superior.
      * @return the result.
      */
     List<Region> findAllBySuperiorId(Long superiorId);
+
+    /**
+     * Counts the number of records by superior ID.
+     *
+     * @param superiorIds The pk of superiors.
+     * @return The count of records.
+     */
+    @Query(value = "SELECT superior_id, COUNT(id) as count FROM dictionaries WHERE superior_id IN (:superiorIds) GROUP BY superior_id",
+            rowMapperClass = SuperiorCountRowMapper.class)
+    List<Object[]> countBySuperiorIdsGrouped(@Param("superiorIds") Collection<Long> superiorIds);
 
     /**
      * Counts the number of records by superior ID.
@@ -65,6 +86,6 @@ public interface RegionRepository extends CrudRepository<Region, Long> {
      * @return result.
      */
     @Modifying
-    @Query("UPDATE Region SET enabled = CASE WHEN enabled = true THEN false ELSE true END WHERE id = :id")
+    @Query("UPDATE regions SET enabled = CASE WHEN enabled = true THEN false ELSE true END WHERE id = :id")
     int updateEnabledById(Long id);
 }

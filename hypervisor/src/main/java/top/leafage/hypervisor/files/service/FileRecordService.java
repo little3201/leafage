@@ -20,6 +20,9 @@ package top.leafage.hypervisor.files.service;
 import org.springframework.web.multipart.MultipartFile;
 import top.leafage.hypervisor.files.domain.vo.FileRecordVO;
 import top.leafage.common.data.jdbc.JdbcCrudService;
+import top.leafage.hypervisor.files.domain.vo.FileStatisticsVO;
+
+import java.util.List;
 
 /**
  * file service.
@@ -36,4 +39,11 @@ public interface FileRecordService extends JdbcCrudService<Object, FileRecordVO>
      * @return the result.
      */
     FileRecordVO upload(MultipartFile file, Long superiorId);
+
+    /**
+     * statistics
+     *
+     * @return the result.
+     */
+    List<FileStatisticsVO> statistics();
 }

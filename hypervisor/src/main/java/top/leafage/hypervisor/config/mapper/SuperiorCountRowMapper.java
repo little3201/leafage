@@ -14,7 +14,7 @@
  *
  */
 
-package top.leafage.hypervisor.platform;
+package top.leafage.hypervisor.config.mapper;
 
 import org.springframework.jdbc.core.RowMapper;
 

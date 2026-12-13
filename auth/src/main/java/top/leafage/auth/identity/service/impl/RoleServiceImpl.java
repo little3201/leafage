@@ -39,6 +39,7 @@ import top.leafage.auth.identity.repository.PrivilegeRepository;
 import top.leafage.auth.identity.repository.RoleRepository;
 import top.leafage.auth.identity.repository.UserRepository;
 import top.leafage.auth.identity.service.RoleService;
+import top.leafage.common.logging.annotation.OperationLog;
 
 import java.util.Collection;
 import java.util.HashSet;
@@ -57,6 +58,7 @@ import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NU
  *
  * @author wq li
  */
+@OperationLog("roles")
 @Service
 public class RoleServiceImpl implements RoleService {
 

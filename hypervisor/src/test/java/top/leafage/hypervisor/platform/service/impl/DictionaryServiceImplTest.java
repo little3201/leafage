@@ -28,6 +28,7 @@ import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.jdbc.core.JdbcAggregateTemplate;
+import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.data.relational.core.query.Query;
 import top.leafage.hypervisor.platform.domain.Dictionary;
 import top.leafage.hypervisor.platform.domain.dto.DictionaryDTO;
@@ -40,6 +41,7 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.anyLong;
 
 /**
  * dictionary controller test
@@ -85,29 +87,29 @@ class DictionaryServiceImplTest {
 
     @Test
     void fetch() {
-        Mockito.when(dictionaryRepository.findById(ArgumentMatchers.anyLong())).thenReturn(Optional.of(entity));
+        Mockito.when(dictionaryRepository.findById(anyLong())).thenReturn(Optional.of(entity));
 
         DictionaryVO vo = dictionaryService.fetch(1L);
         Assertions.assertNotNull(vo);
         assertEquals("test", vo.name());
-        Mockito.verify(dictionaryRepository).findById(ArgumentMatchers.anyLong());
+        Mockito.verify(dictionaryRepository).findById(anyLong());
     }
 
     @Test
     void fetch_not_found() {
-        Mockito.when(dictionaryRepository.findById(ArgumentMatchers.anyLong())).thenReturn(Optional.empty());
+        Mockito.when(dictionaryRepository.findById(anyLong())).thenReturn(Optional.empty());
 
         NoSuchElementException exception = Assertions.assertThrows(
                 NoSuchElementException.class,
-                () -> dictionaryService.fetch(ArgumentMatchers.anyLong())
+                () -> dictionaryService.fetch(anyLong())
         );
         Assertions.assertEquals("dictionary not found: 0", exception.getMessage());
-        Mockito.verify(dictionaryRepository).findById(ArgumentMatchers.anyLong());
+        Mockito.verify(dictionaryRepository).findById(anyLong());
     }
 
     @Test
     void subset() {
-        Mockito.when(dictionaryRepository.findAllBySuperiorId(ArgumentMatchers.anyLong())).thenReturn(List.of(entity));
+        Mockito.when(dictionaryRepository.findAllBySuperiorId(AggregateReference.to(anyLong()))).thenReturn(List.of(entity));
 
         List<DictionaryVO> voList = dictionaryService.subset(1L);
         Assertions.assertEquals(1, voList.size());
@@ -115,7 +117,7 @@ class DictionaryServiceImplTest {
 
     @Test
     void subset_empty() {
-        Mockito.when(dictionaryRepository.findAllBySuperiorId(ArgumentMatchers.anyLong())).thenReturn(Collections.emptyList());
+        Mockito.when(dictionaryRepository.findAllBySuperiorId(AggregateReference.to(anyLong()))).thenReturn(Collections.emptyList());
 
         List<DictionaryVO> voList = dictionaryService.subset(1L);
         Assertions.assertEquals(Collections.emptyList(), voList);
@@ -146,7 +148,7 @@ class DictionaryServiceImplTest {
 
     @Test
     void modify() {
-        Mockito.when(dictionaryRepository.findById(ArgumentMatchers.anyLong())).thenReturn(Optional.of(entity));
+        Mockito.when(dictionaryRepository.findById(anyLong())).thenReturn(Optional.of(entity));
         Mockito.when(dictionaryRepository.existsByName("demo")).thenReturn(false);
         Mockito.when(dictionaryRepository.save(ArgumentMatchers.any(Dictionary.class))).thenReturn(entity);
 
@@ -159,7 +161,7 @@ class DictionaryServiceImplTest {
 
     @Test
     void modify_username_conflict() {
-        Mockito.when(dictionaryRepository.findById(ArgumentMatchers.anyLong())).thenReturn(Optional.of(entity));
+        Mockito.when(dictionaryRepository.findById(anyLong())).thenReturn(Optional.of(entity));
         Mockito.when(dictionaryRepository.existsByName("demo")).thenReturn(true);
 
         dto.setName("demo");
@@ -172,27 +174,27 @@ class DictionaryServiceImplTest {
 
     @Test
     void remove() {
-        Mockito.when(dictionaryRepository.existsById(ArgumentMatchers.anyLong())).thenReturn(true);
+        Mockito.when(dictionaryRepository.existsById(anyLong())).thenReturn(true);
 
         dictionaryService.remove(1L);
-        Mockito.verify(dictionaryRepository).deleteById(ArgumentMatchers.anyLong());
+        Mockito.verify(dictionaryRepository).deleteById(anyLong());
     }
 
     @Test
     void remove_not_found() {
-        Mockito.when(dictionaryRepository.existsById(ArgumentMatchers.anyLong())).thenReturn(false);
+        Mockito.when(dictionaryRepository.existsById(anyLong())).thenReturn(false);
 
         NoSuchElementException exception = Assertions.assertThrows(
                 NoSuchElementException.class,
-                () -> dictionaryService.remove(ArgumentMatchers.anyLong())
+                () -> dictionaryService.remove(anyLong())
         );
         Assertions.assertEquals("dictionary not found: 0", exception.getMessage());
     }
 
     @Test
     void enable() {
-        Mockito.when(dictionaryRepository.existsById(ArgumentMatchers.anyLong())).thenReturn(true);
-        Mockito.when(dictionaryRepository.updateEnabledById(ArgumentMatchers.anyLong())).thenReturn(1);
+        Mockito.when(dictionaryRepository.existsById(anyLong())).thenReturn(true);
+        Mockito.when(dictionaryRepository.updateEnabledById(anyLong())).thenReturn(1);
 
         boolean enabled = dictionaryService.enable(1L);
         Assertions.assertTrue(enabled);
@@ -200,7 +202,7 @@ class DictionaryServiceImplTest {
 
     @Test
     void enable_not_found() {
-        Mockito.when(dictionaryRepository.existsById(ArgumentMatchers.anyLong())).thenReturn(false);
+        Mockito.when(dictionaryRepository.existsById(anyLong())).thenReturn(false);
 
         NoSuchElementException exception = Assertions.assertThrows(
                 NoSuchElementException.class,

@@ -23,20 +23,22 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jdbc.core.JdbcAggregateTemplate;
+import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.data.relational.core.query.Criteria;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
+import top.leafage.common.logging.annotation.OperationLog;
 import top.leafage.hypervisor.files.domain.FileRecord;
 import top.leafage.hypervisor.files.domain.vo.FileRecordVO;
+import top.leafage.hypervisor.files.domain.vo.FileStatisticsVO;
 import top.leafage.hypervisor.files.repository.FileRecordRepository;
 import top.leafage.hypervisor.files.service.FileRecordService;
 
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Objects;
+import java.util.*;
 
 import static org.springframework.data.relational.core.query.Query.query;
 import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
@@ -46,10 +48,15 @@ import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NU
  *
  * @author wq li
  */
+@OperationLog("files")
 @Service
 public class FileRecordServiceImpl implements FileRecordService {
 
-    private static final Logger logger = LoggerFactory.getLogger(FileRecordServiceImpl.class);
+    private static final String IMAGE = "Image";
+    private static final String VIDEO = "Video";
+    private static final String DOCUMENT = "Document";
+    private static final String OTHER = "Other";
+    private static final List<String> CATEGORY = List.of(IMAGE, VIDEO, DOCUMENT, OTHER);
 
     private final FileRecordRepository fileRecordRepository;
     private final JdbcAggregateTemplate jdbcAggregateTemplate;
@@ -86,7 +93,7 @@ public class FileRecordServiceImpl implements FileRecordService {
     @Override
     public FileRecordVO upload(MultipartFile file, Long superiorId) {
         FileRecord record = new FileRecord();
-        record.setSuperiorId(superiorId);
+        record.setSuperiorId(AggregateReference.to(superiorId));
         record.setName(file.getName());
         // get extension
         if (file.getOriginalFilename() != null) {
@@ -115,4 +122,59 @@ public class FileRecordServiceImpl implements FileRecordService {
         }
         fileRecordRepository.deleteById(id);
     }
+
+    @Override
+    public List<FileStatisticsVO> statistics() {
+        List<FileRecord> fileRecords = fileRecordRepository.findAllBy();
+        if (CollectionUtils.isEmpty(fileRecords)) {
+            return Collections.emptyList();
+        }
+
+        Map<String, FileStatisticsVO> result = new HashMap<>();
+        for (FileRecord file : fileRecords) {
+            if (file.isDirectory()) {
+                continue;
+            }
+
+            String category = category(file);
+            result.compute(
+                    category,
+                    (key, value) -> value == null
+                            ? new FileStatisticsVO(key, 1, file.getSize())
+                            : new FileStatisticsVO(
+                            key,
+                            value.count() + 1,
+                            value.size() + file.getSize()
+                    )
+            );
+        }
+        return CATEGORY.stream().map(category -> result.getOrDefault(
+                        category,
+                        new FileStatisticsVO(category, 0, 0)
+                ))
+                .toList();
+    }
+
+
+    private String category(FileRecord fileRecord) {
+        String mime = fileRecord.getContentType();
+
+        if (mime != null) {
+            if (mime.startsWith("image/")) {
+                return "Image";
+            }
+            if (mime.startsWith("video/")) {
+                return "Video";
+            }
+            if (mime.startsWith("text/")
+                    || mime.equals("application/pdf")
+                    || mime.contains("word")
+                    || mime.contains("excel")) {
+                return "Document";
+            }
+        }
+
+        return "Other";
+    }
+
 }

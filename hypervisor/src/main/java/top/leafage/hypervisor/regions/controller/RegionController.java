@@ -87,8 +87,8 @@ public class RegionController {
      * @return the result.
      */
     @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_regions')")
-    @GetMapping("/{id}/subset")
-    public ResponseEntity<List<RegionVO>> subset(@PathVariable Long id) {
+    @GetMapping("/subset")
+    public ResponseEntity<List<RegionVO>> subset(Long id) {
         List<RegionVO> voList = regionService.subset(id);
         return ResponseEntity.ok(voList);
     }

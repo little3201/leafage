@@ -26,14 +26,16 @@ import org.springframework.data.relational.core.query.Criteria;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
+import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
 import top.leafage.hypervisor.regions.domain.Region;
 import top.leafage.hypervisor.regions.domain.dto.RegionDTO;
 import top.leafage.hypervisor.regions.domain.vo.RegionVO;
 import top.leafage.hypervisor.regions.repository.RegionRepository;
 import top.leafage.hypervisor.regions.service.RegionService;
 
-import java.util.List;
-import java.util.NoSuchElementException;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import static org.springframework.data.relational.core.query.Query.query;
 import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
@@ -67,7 +69,9 @@ public class RegionServiceImpl implements RegionService {
     public Page<RegionVO> retrieve(int page, int size, String sortBy, boolean descending, String filters) {
         Pageable pageable = pageable(page, size, sortBy, descending);
         Criteria criteria = buildCriteria(filters, Region.class);
-        criteria = criteria.and("superiorId").isNull();
+        if (!StringUtils.hasText(filters) || !filters.contains("superiorId")) {
+            criteria = criteria.and("superior_id").isNull();
+        }
 
         List<RegionVO> voList = jdbcAggregateTemplate.findAll(query(criteria).with(pageable), Region.class)
                 .stream().map(entity -> {
@@ -105,11 +109,30 @@ public class RegionServiceImpl implements RegionService {
      */
     @Override
     public List<RegionVO> subset(Long id) {
-        Assert.notNull(id, ID_MUST_NOT_BE_NULL);
+        List<Region> list;
+        if (id == null) {
+            list = regionRepository.findAllBySuperiorIdIsNull();
+        } else {
+            list = regionRepository.findAllBySuperiorId(id);
+        }
+        if (CollectionUtils.isEmpty(list)) {
+            return Collections.emptyList();
+        }
 
-        return regionRepository.findAllBySuperiorId(id)
-                .stream().map(entity -> {
-                    long count = regionRepository.countBySuperiorId(entity.getId());
+        Set<Long> ids = list.stream()
+                .map(Region::getId)
+                .collect(Collectors.toSet());
+
+        List<Object[]> countResults = regionRepository.countBySuperiorIdsGrouped(ids);
+        Map<Long, Long> countMap = countResults.stream()
+                .collect(Collectors.toMap(
+                        row -> (Long) row[0],  // superiorId
+                        row -> (Long) row[1]   // count
+                ));
+
+        return list.stream()
+                .map(entity -> {
+                    long count = countMap.getOrDefault(entity.getId(), 0L);
                     return RegionVO.from(entity, count);
                 })
                 .toList();

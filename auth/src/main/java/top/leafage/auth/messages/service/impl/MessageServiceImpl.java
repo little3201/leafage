@@ -31,6 +31,7 @@ import top.leafage.auth.messages.domain.dto.MessageDTO;
 import top.leafage.auth.messages.domain.vo.MessageVO;
 import top.leafage.auth.messages.repository.MessageRepository;
 import top.leafage.auth.messages.service.MessageService;
+import top.leafage.common.logging.annotation.OperationLog;
 
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -43,6 +44,7 @@ import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NU
  *
  * @author wq li
  */
+@OperationLog("messages")
 @Service
 public class MessageServiceImpl implements MessageService {
 

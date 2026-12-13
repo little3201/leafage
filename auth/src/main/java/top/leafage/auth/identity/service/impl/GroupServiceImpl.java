@@ -48,6 +48,7 @@ import top.leafage.auth.identity.repository.RoleRepository;
 import top.leafage.auth.identity.repository.UserRepository;
 import top.leafage.auth.identity.service.GroupService;
 import top.leafage.common.data.core.domain.TreeNode;
+import top.leafage.common.logging.annotation.OperationLog;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -72,6 +73,7 @@ import static top.leafage.common.data.core.converter.AbstractTreeNodeConverter.b
  *
  * @author wq li
  */
+@OperationLog("groups")
 @Service
 public class GroupServiceImpl implements GroupService {
 

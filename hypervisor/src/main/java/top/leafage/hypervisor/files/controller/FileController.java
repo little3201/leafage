@@ -30,11 +30,13 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import top.leafage.hypervisor.files.domain.vo.FileRecordVO;
+import top.leafage.hypervisor.files.domain.vo.FileStatisticsVO;
 import top.leafage.hypervisor.files.service.FileRecordService;
 
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 /**
  * file controller.
@@ -72,6 +74,18 @@ public class FileController {
                                                        String sortBy, boolean descending, String filters) {
         Page<FileRecordVO> voPage = fileRecordService.retrieve(page, size, sortBy, descending, filters);
         return ResponseEntity.ok(voPage);
+    }
+
+    /**
+     * Statistics.
+     *
+     * @return the result.
+     */
+    @PreAuthorize("hasRole('USER') || hasAuthority('files')")
+    @GetMapping("/statistics")
+    public ResponseEntity<List<FileStatisticsVO>> statistics() {
+        List<FileStatisticsVO> voList = fileRecordService.statistics();
+        return ResponseEntity.ok(voList);
     }
 
     /**

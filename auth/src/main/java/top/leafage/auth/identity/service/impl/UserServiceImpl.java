@@ -37,6 +37,7 @@ import top.leafage.auth.identity.domain.vo.UserVO;
 import top.leafage.auth.identity.repository.RoleRepository;
 import top.leafage.auth.identity.repository.UserRepository;
 import top.leafage.auth.identity.service.UserService;
+import top.leafage.common.logging.annotation.OperationLog;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -55,6 +56,7 @@ import static top.leafage.common.core.constants.GlobalConstant._MUST_NOT_BE_NULL
  *
  * @author wq li
  */
+@OperationLog("users")
 @Service
 public class UserServiceImpl implements UserService {
 

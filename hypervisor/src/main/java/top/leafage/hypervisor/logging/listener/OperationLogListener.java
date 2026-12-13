@@ -19,22 +19,46 @@ package top.leafage.hypervisor.logging.listener;
 
 import org.springframework.context.event.EventListener;
 import org.springframework.data.jdbc.core.JdbcAggregateTemplate;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.ObjectMapper;
+import top.leafage.common.logging.constants.LoggingConstant;
 import top.leafage.common.logging.event.OperationLogEvent;
+
+import java.util.Map;
 
 @Component
 public class OperationLogListener {
 
-    private final JdbcAggregateTemplate jdbcAggregateTemplate;
 
-    public OperationLogListener(JdbcAggregateTemplate jdbcAggregateTemplate) {
-        this.jdbcAggregateTemplate = jdbcAggregateTemplate;
+    private final JdbcTemplate jdbcTemplate;
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
+
+    public OperationLogListener(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     @Async
     @EventListener
     public void handle(OperationLogEvent event) {
-        jdbcAggregateTemplate.save(event);
+        jdbcTemplate.update(LoggingConstant.INSERT_SQL,
+                event.getModule(),
+                event.getAction(),
+                event.getTargetId(),
+                toJson(event.getParams()),
+                event.getResponse(),
+                event.getStatus() == null ? null : event.getStatus().name(),
+                event.getDuration(),
+                event.getMessage(),
+                event.getOperatedBy());
+    }
+
+    private String toJson(Map<String, Object> params) {
+        if (params == null) {
+            return null;
+        }
+        return objectMapper.writeValueAsString(params);
     }
 }
