@@ -88,7 +88,7 @@ public class DictionaryController {
      * @param id The pk.
      * @return the result.
      */
-    @GetMapping("subset")
+    @GetMapping("/subset")
     public ResponseEntity<List<DictionaryVO>> subset(Long id) {
         List<DictionaryVO> voList = dictionaryService.subset(id);
         return ResponseEntity.ok(voList);

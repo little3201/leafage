@@ -20,10 +20,13 @@ import jakarta.persistence.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 import org.jspecify.annotations.NonNull;
+import org.springframework.data.annotation.CreatedBy;
+import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
-import top.leafage.common.data.jpa.domain.JpaAbstractAuditable;
+import top.leafage.common.data.jpa.domain.JpaAbstractPersistable;
 import top.leafage.common.logging.event.OperationLogEvent;
 
+import java.time.Instant;
 import java.util.Map;
 
 /**
@@ -34,7 +37,7 @@ import java.util.Map;
 @Entity
 @EntityListeners(AuditingEntityListener.class)
 @Table(name = "operation_logs")
-public class OperationLog extends JpaAbstractAuditable<@NonNull String, @NonNull Long> {
+public class OperationLog extends JpaAbstractPersistable<@NonNull Long> {
 
     private String module;
 
@@ -57,6 +60,11 @@ public class OperationLog extends JpaAbstractAuditable<@NonNull String, @NonNull
     @Column(columnDefinition = "text")
     private String message;
 
+    @CreatedBy
+    private String operatedBy;
+
+    @CreatedDate
+    private Instant operatedData;
 
     public OperationLog() {
     }
@@ -134,5 +142,21 @@ public class OperationLog extends JpaAbstractAuditable<@NonNull String, @NonNull
 
     public void setMessage(String message) {
         this.message = message;
+    }
+
+    public String getOperatedBy() {
+        return operatedBy;
+    }
+
+    public void setOperatedBy(String operatedBy) {
+        this.operatedBy = operatedBy;
+    }
+
+    public Instant getOperatedData() {
+        return operatedData;
+    }
+
+    public void setOperatedData(Instant operatedData) {
+        this.operatedData = operatedData;
     }
 }

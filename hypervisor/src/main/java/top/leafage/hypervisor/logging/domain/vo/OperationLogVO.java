@@ -17,7 +17,7 @@ package top.leafage.hypervisor.logging.domain.vo;
 
 import top.leafage.hypervisor.logging.domain.OperationLog;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Map;
 
 /**
@@ -36,7 +36,7 @@ public record OperationLogVO(
         long duration,
         String message,
         String operator,
-        LocalDateTime operatedAt
+        Instant operatedAt
 ) {
     public static OperationLogVO from(OperationLog entity) {
         return new OperationLogVO(
@@ -49,8 +49,8 @@ public record OperationLogVO(
                 entity.getStatus().name(),
                 entity.getDuration(),
                 entity.getMessage(),
-                entity.getCreatedBy().orElse(null),
-                entity.getCreatedDate().orElse(null)
+                entity.getOperatedBy(),
+                entity.getOperatedData()
         );
     }
 }

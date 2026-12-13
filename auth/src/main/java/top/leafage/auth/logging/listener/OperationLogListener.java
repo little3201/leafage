@@ -21,6 +21,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.ObjectMapper;
+import top.leafage.common.logging.constants.LoggingConstant;
 import top.leafage.common.logging.event.OperationLogEvent;
 
 import java.util.Map;
@@ -33,13 +34,6 @@ import java.util.Map;
 @Component
 public class OperationLogListener {
 
-    private static final String INSERT_SQL = """
-            INSERT INTO operation_logs
-                (id, module, action, target_id, params, response, status, duration, message, created_by, created_date)
-            VALUES
-                (nextval('operation_logs_seq'), ?, ?, ?, CAST(? AS jsonb), ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
-            """;
-
     private final JdbcTemplate jdbcTemplate;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -51,7 +45,7 @@ public class OperationLogListener {
     @EventListener
     @Transactional
     public void handle(OperationLogEvent event) {
-        jdbcTemplate.update(INSERT_SQL,
+        jdbcTemplate.update(LoggingConstant.INSERT_SQL,
                 event.getModule(),
                 event.getAction(),
                 event.getTargetId(),
@@ -60,7 +54,7 @@ public class OperationLogListener {
                 event.getStatus() == null ? null : event.getStatus().name(),
                 event.getDuration(),
                 event.getMessage(),
-                event.getOperator());
+                event.getOperatedBy());
     }
 
     private String toJson(Map<String, Object> params) {

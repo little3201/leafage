@@ -13,7 +13,7 @@
  * limitations under the License.
  */
 
-package top.leafage.hypervisor.docs.domain.vo;
+package top.leafage.hypervisor.files.domain.vo;
 
 /**
  * vo class for file statistics.
