@@ -25,15 +25,13 @@ import top.leafage.auth.identity.domain.Group;
 public record GroupVO(
         Long id,
         String name,
-        Long superiorId,
-        boolean enabled
+        Long superiorId
 ) {
     public static GroupVO from(Group entity) {
         return new GroupVO(
                 entity.getId(),
                 entity.getName(),
-                entity.getSuperiorId() == null ? null : entity.getSuperiorId().getId(),
-                entity.isEnabled()
+                entity.getSuperiorId() == null ? null : entity.getSuperiorId().getId()
         );
     }
 }

@@ -61,8 +61,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static org.springframework.data.relational.core.query.Query.query;
-import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
-import static top.leafage.common.core.constants.GlobalConstant._MUST_NOT_BE_NULL;
+import static top.leafage.common.core.constants.GlobalConstant.*;
 import static top.leafage.common.data.core.converter.AbstractTreeNodeConverter.buildTree;
 
 
@@ -121,7 +120,7 @@ public class GroupServiceImpl implements GroupService {
             return Collections.emptyList();
         }
         List<TreeNode<Long>> nodes = groups.stream()
-                .map(group -> TreeNode.<Long>withId(group.getId())
+                .map(group -> TreeNode.withId(group.getId())
                         .name(group.getName())
                         .superiorId(group.getSuperiorId() == null ? null : group.getSuperiorId().getId())
                         .build())
@@ -214,6 +213,7 @@ public class GroupServiceImpl implements GroupService {
     @Override
     public void addMembers(Long id, Set<String> usernames) {
         Assert.notNull(id, ID_MUST_NOT_BE_NULL);
+        Assert.notEmpty(usernames, String.format(_MUST_NOT_BE_EMPTY,"usernames"));
 
         Group group = groupRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("group not found: " + id));
@@ -275,6 +275,7 @@ public class GroupServiceImpl implements GroupService {
     @Override
     public void addRoles(Long id, Set<Long> roleIds) {
         Assert.notNull(id, ID_MUST_NOT_BE_NULL);
+        Assert.notEmpty(roleIds, String.format(_MUST_NOT_BE_EMPTY,"roleIds"));
 
         Group group = groupRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("group not found: " + id));

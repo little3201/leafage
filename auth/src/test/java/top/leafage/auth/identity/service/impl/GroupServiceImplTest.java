@@ -95,6 +95,11 @@ class GroupServiceImplTest {
 
     private GroupDTO dto;
     private Group entity;
+    
+    private User user;
+    private Role role;
+    private Privilege privilege;
+    private PrivilegeActionsDTO privilegeActionsDto;
 
     @BeforeEach
     void setUp() {
@@ -103,6 +108,23 @@ class GroupServiceImplTest {
         dto.setSuperiorId(1L);
 
         entity = new Group("test", null);
+
+        user = new User();
+        user.setUsername("test");
+        
+        privilege = new Privilege();
+        ReflectionTestUtils.setField(privilege, "id", 1L);
+        privilege.setName("test");
+        privilege.setActions(Set.of(new PrivilegeAction("test")));
+
+        role = new Role("role", "ROLE");
+        ReflectionTestUtils.setField(role, "id", 1L);
+
+        privilegeActionsDto = new PrivilegeActionsDTO();
+        privilegeActionsDto.setPrivilegeId(1L);
+        privilegeActionsDto.setActions(Set.of("test"));
+
+        privilegeActionDTO.
     }
 
     @Test
@@ -271,7 +293,7 @@ class GroupServiceImplTest {
         Group group = groupWithId();
         group.setMembers(new HashSet<>());
         when(groupRepository.findById(1L)).thenReturn(Optional.of(group));
-        when(userRepository.findAllByUsernameIn(Set.of("test"))).thenReturn(List.of(user("test")));
+        when(userRepository.findAllByUsernameIn(Set.of("test"))).thenReturn(List.of(user));
         when(groupRepository.save(group)).thenReturn(group);
 
         groupService.addMembers(1L, Set.of("test"));
@@ -297,7 +319,7 @@ class GroupServiceImplTest {
         Group group = groupWithId();
         group.setMembers(Set.of(new GroupMember("test")));
         when(groupRepository.findById(1L)).thenReturn(Optional.of(group));
-        when(userRepository.findAllByUsernameIn(Set.of("test"))).thenReturn(List.of(user("test")));
+        when(userRepository.findAllByUsernameIn(Set.of("test"))).thenReturn(List.of(user));
 
         List<UserVO> members = groupService.members(1L);
 
@@ -323,7 +345,7 @@ class GroupServiceImplTest {
         Group group = groupWithId();
         group.setRoles(new HashSet<>());
         when(groupRepository.findById(1L)).thenReturn(Optional.of(group));
-        when(roleRepository.findAllById(Set.of(2L))).thenReturn(List.of(role(2L)));
+        when(roleRepository.findAllById(Set.of(2L))).thenReturn(List.of(role));
 
         groupService.addRoles(1L, Set.of(2L));
 
@@ -337,7 +359,7 @@ class GroupServiceImplTest {
         Group group = groupWithId();
         group.setRoles(Set.of(new GroupRole(AggregateReference.to(2L))));
         when(groupRepository.findById(1L)).thenReturn(Optional.of(group));
-        when(roleRepository.findAllById(Set.of(2L))).thenReturn(List.of(role(2L)));
+        when(roleRepository.findAllById(Set.of(2L))).thenReturn(List.of(role));
 
         List<RoleVO> roles = groupService.roles(1L);
 
@@ -363,9 +385,9 @@ class GroupServiceImplTest {
         group.setGroupPrivileges(new HashSet<>());
         when(groupRepository.findById(1L)).thenReturn(Optional.of(group));
         when(privilegeRepository.findAllById(Set.of(10L)))
-                .thenReturn(List.of(privilege(10L, "users", "view")));
+                .thenReturn(List.of(privilege));
 
-        groupService.authorize(1L, List.of(privilegeActions(10L, "view")));
+        groupService.authorize(1L, List.of(privilegeAction));
 
         assertEquals(1, group.getGroupPrivileges().size());
         verify(authoritySyncService).refreshGroup(group);
@@ -377,10 +399,10 @@ class GroupServiceImplTest {
         group.setGroupPrivileges(new HashSet<>());
         when(groupRepository.findById(1L)).thenReturn(Optional.of(group));
         when(privilegeRepository.findAllById(Set.of(10L)))
-                .thenReturn(List.of(privilege(10L, "users", "view")));
+                .thenReturn(List.of(privilege));
 
         assertThrows(IllegalArgumentException.class,
-                () -> groupService.authorize(1L, List.of(privilegeActions(10L, "delete"))));
+                () -> groupService.authorize(1L, List.of(privilegeAction)));
     }
 
     @Test
@@ -405,7 +427,7 @@ class GroupServiceImplTest {
         group.setGroupPrivileges(new HashSet<>(Set.of(groupPrivilege)));
         when(groupRepository.findById(1L)).thenReturn(Optional.of(group));
         when(privilegeRepository.findById(10L))
-                .thenReturn(Optional.of(privilege(10L, "users", "view")));
+                .thenReturn(Optional.of(privilege));
 
         groupService.removePrivilege(1L, 10L, "view");
 
@@ -430,28 +452,4 @@ class GroupServiceImplTest {
         return entity;
     }
 
-    private Role role(Long id) {
-        Role role = new Role("role", "ROLE");
-        ReflectionTestUtils.setField(role, "id", id);
-        return role;
-    }
-
-    private User user(String username) {
-        return new User(username, "password", "Test", "test@example.com");
-    }
-
-    private Privilege privilege(Long id, String name, String... actions) {
-        Privilege privilege = new Privilege();
-        ReflectionTestUtils.setField(privilege, "id", id);
-        privilege.setName(name);
-        privilege.setActions(Arrays.stream(actions).map(PrivilegeAction::new).collect(Collectors.toSet()));
-        return privilege;
-    }
-
-    private PrivilegeActionsDTO privilegeActions(Long privilegeId, String... actions) {
-        PrivilegeActionsDTO dto = new PrivilegeActionsDTO();
-        dto.setPrivilegeId(privilegeId);
-        dto.setActions(Set.of(actions));
-        return dto;
-    }
 }

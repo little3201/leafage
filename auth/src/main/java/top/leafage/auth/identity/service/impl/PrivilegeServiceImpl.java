@@ -64,7 +64,7 @@ public class PrivilegeServiceImpl implements PrivilegeService {
      * Constructor for PrivilegeServiceImpl.
      *
      * @param rolePrivilegeRepository a {@link RolePrivilegeRepository} object
-     * @param privilegeRepository      a {@link PrivilegeRepository} object
+     * @param privilegeRepository     a {@link PrivilegeRepository} object
      */
     public PrivilegeServiceImpl(RolePrivilegeRepository rolePrivilegeRepository,
                                 PrivilegeRepository privilegeRepository, GroupRepository groupRepository,
@@ -90,7 +90,9 @@ public class PrivilegeServiceImpl implements PrivilegeService {
         criteria = criteria.and("superior_id").isNull();
 
         List<PrivilegeVO> voList = jdbcAggregateTemplate.findAll(query(criteria).with(pageable), Privilege.class)
-                .stream().map(entity -> {
+                .stream()
+                .filter(entity -> Objects.nonNull(entity.getId()))
+                .map(entity -> {
                     long count = privilegeRepository.countBySuperiorId(entity.getId());
                     return PrivilegeVO.from(entity, count);
                 })
@@ -107,17 +109,19 @@ public class PrivilegeServiceImpl implements PrivilegeService {
 
         Map<Long, Set<String>> privilegeActionsMap = new HashMap<>();
         // Group
-        groupRepository.findAllByMemberUsername(username).forEach(group -> {
-            groupPrivilegeRepository.findAllByGroupId(group.getId())
-                    .forEach(gp -> mergeActions(gp.getPrivilegeId().getId(), groupActionValues(gp.getActions()),
-                            privilegeActionsMap));
-            if (group.getRoles() != null) {
-                group.getRoles().forEach(groupRole ->
-                        rolePrivilegeRepository.findAllByRoleId(groupRole.getRoleId().getId())
-                                .forEach(rp -> mergeActions(rp.getPrivilegeId().getId(), roleActionValues(rp.getActions()),
-                                        privilegeActionsMap)));
-            }
-        });
+        groupRepository.findAllByMemberUsername(username)
+                .stream().filter(group -> Objects.nonNull(group.getId()))
+                .forEach(group -> {
+                    groupPrivilegeRepository.findAllByGroupId(group.getId())
+                            .forEach(gp -> mergeActions(gp.getPrivilegeId().getId(), groupActionValues(gp.getActions()),
+                                    privilegeActionsMap));
+                    if (group.getRoles() != null) {
+                        group.getRoles().forEach(groupRole ->
+                                rolePrivilegeRepository.findAllByRoleId(groupRole.getRoleId().getId())
+                                        .forEach(rp -> mergeActions(rp.getPrivilegeId().getId(), roleActionValues(rp.getActions()),
+                                                privilegeActionsMap)));
+                    }
+                });
 
         // Role
         userRepository.findByUsername(username).ifPresent(user -> {
@@ -135,7 +139,7 @@ public class PrivilegeServiceImpl implements PrivilegeService {
         List<Privilege> directPrivileges = privilegeRepository.findAllById(privilegeActionsMap.keySet());
         Map<Long, Privilege> privilegeMap = directPrivileges.stream()
                 .filter(Privilege::isEnabled)
-                .collect(Collectors.toMap(Privilege::getId, entity -> entity, (a, b) -> a));
+                .collect(Collectors.toMap(Privilege::getId, entity -> entity, (a, _) -> a));
 
         // 设置 actions
         privilegeActionsMap.forEach((id, actions) -> {
@@ -159,6 +163,7 @@ public class PrivilegeServiceImpl implements PrivilegeService {
 
         return privilegeRepository.findAllBySuperiorId(superiorId)
                 .stream()
+                .filter(entity -> Objects.nonNull(entity.getId()))
                 .map(entity -> {
                     long count = privilegeRepository.countBySuperiorId(entity.getId());
                     return PrivilegeVO.from(entity, count);
@@ -223,7 +228,7 @@ public class PrivilegeServiceImpl implements PrivilegeService {
     }
 
     private void mergeActions(Long privilegeId, Set<String> actions, Map<Long, Set<String>> map) {
-        map.computeIfAbsent(privilegeId, key -> new HashSet<>()).addAll(actions);
+        map.computeIfAbsent(privilegeId, _ -> new HashSet<>()).addAll(actions);
     }
 
     private Set<Long> collectMissingSuperiorIds(Map<Long, Privilege> privilegeMap) {
@@ -261,7 +266,7 @@ public class PrivilegeServiceImpl implements PrivilegeService {
                         .map(PrivilegeAction::getAction)
                         .collect(Collectors.toSet()));
             }
-            return TreeNode.<Long>withId(privilege.getId())
+            return TreeNode.withId(privilege.getId())
                     .name(privilege.getName())
                     .superiorId(privilege.getSuperiorId() == null ? null : privilege.getSuperiorId().getId())
                     .meta(meta)

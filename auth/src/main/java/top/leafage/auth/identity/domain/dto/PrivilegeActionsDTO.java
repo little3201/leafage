@@ -15,7 +15,13 @@
  */
 package top.leafage.auth.identity.domain.dto;
 
+import org.springframework.data.jdbc.core.mapping.AggregateReference;
+import top.leafage.auth.identity.domain.Privilege;
+import top.leafage.auth.identity.domain.PrivilegeAction;
+
 import java.util.Set;
+import java.util.stream.Collectors;
+
 
 /**
  * dto class for privilege actions.
@@ -30,6 +36,19 @@ public class PrivilegeActionsDTO {
 
     private Set<String> actions;
 
+
+    public static Privilege toEntity(PrivilegeDTO dto) {
+        Set<PrivilegeAction> privilegeActions = dto.getActions().stream().map(PrivilegeAction::new)
+                .collect(Collectors.toSet());
+        return new Privilege(
+                dto.getName(),
+                AggregateReference.to(dto.getSuperiorId()),
+                dto.getPath(),
+                dto.getRedirect(),
+                dto.getComponent(),
+                privilegeActions
+        );
+    }
 
     public Long getPrivilegeId() {
         return privilegeId;
