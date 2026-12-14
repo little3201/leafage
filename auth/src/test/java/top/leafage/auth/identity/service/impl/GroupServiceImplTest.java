@@ -24,17 +24,10 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.jdbc.core.JdbcAggregateTemplate;
+import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.data.relational.core.query.Query;
 import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.data.jdbc.core.mapping.AggregateReference;
-import top.leafage.auth.identity.domain.Group;
-import top.leafage.auth.identity.domain.GroupMember;
-import top.leafage.auth.identity.domain.GroupPrivilege;
-import top.leafage.auth.identity.domain.GroupRole;
-import top.leafage.auth.identity.domain.Privilege;
-import top.leafage.auth.identity.domain.PrivilegeAction;
-import top.leafage.auth.identity.domain.Role;
-import top.leafage.auth.identity.domain.User;
+import top.leafage.auth.identity.domain.*;
 import top.leafage.auth.identity.domain.dto.GroupDTO;
 import top.leafage.auth.identity.domain.dto.PrivilegeActionsDTO;
 import top.leafage.auth.identity.domain.vo.GroupVO;
@@ -47,21 +40,13 @@ import top.leafage.auth.identity.repository.RoleRepository;
 import top.leafage.auth.identity.repository.UserRepository;
 import top.leafage.common.data.core.domain.TreeNode;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Optional;
-import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anySet;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.BDDMockito.when;
 import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.eq;
 
 
 /**
@@ -95,7 +80,7 @@ class GroupServiceImplTest {
 
     private GroupDTO dto;
     private Group entity;
-    
+
     private User user;
     private Role role;
     private Privilege privilege;
@@ -111,7 +96,7 @@ class GroupServiceImplTest {
 
         user = new User();
         user.setUsername("test");
-        
+
         privilege = new Privilege();
         ReflectionTestUtils.setField(privilege, "id", 1L);
         privilege.setName("test");
@@ -123,8 +108,6 @@ class GroupServiceImplTest {
         privilegeActionsDto = new PrivilegeActionsDTO();
         privilegeActionsDto.setPrivilegeId(1L);
         privilegeActionsDto.setActions(Set.of("test"));
-
-        privilegeActionDTO.
     }
 
     @Test
@@ -387,7 +370,7 @@ class GroupServiceImplTest {
         when(privilegeRepository.findAllById(Set.of(10L)))
                 .thenReturn(List.of(privilege));
 
-        groupService.authorize(1L, List.of(privilegeAction));
+        groupService.authorize(1L, List.of(privilegeActionsDto));
 
         assertEquals(1, group.getGroupPrivileges().size());
         verify(authoritySyncService).refreshGroup(group);
@@ -402,7 +385,7 @@ class GroupServiceImplTest {
                 .thenReturn(List.of(privilege));
 
         assertThrows(IllegalArgumentException.class,
-                () -> groupService.authorize(1L, List.of(privilegeAction)));
+                () -> groupService.authorize(1L, List.of(privilegeActionsDto)));
     }
 
     @Test
