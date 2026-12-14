@@ -66,12 +66,12 @@ public class RoleServiceImpl implements RoleService {
     private final UserRepository userRepository;
     private final GroupRepository groupRepository;
     private final PrivilegeRepository privilegeRepository;
-    private final UserAuthoritySyncService authoritySyncService;
+    private final AuthoritySyncService authoritySyncService;
     private final JdbcAggregateTemplate jdbcAggregateTemplate;
 
     public RoleServiceImpl(RoleRepository roleRepository, UserRepository userRepository,
                            GroupRepository groupRepository, PrivilegeRepository privilegeRepository,
-                           UserAuthoritySyncService authoritySyncService,
+                           AuthoritySyncService authoritySyncService,
                            JdbcAggregateTemplate jdbcAggregateTemplate) {
         this.roleRepository = roleRepository;
         this.userRepository = userRepository;

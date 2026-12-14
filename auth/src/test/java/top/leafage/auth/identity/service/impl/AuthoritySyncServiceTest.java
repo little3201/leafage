@@ -47,7 +47,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.BDDMockito.when;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
@@ -58,7 +57,7 @@ import static org.mockito.Mockito.verifyNoMoreInteractions;
  * @author wq li
  **/
 @ExtendWith(MockitoExtension.class)
-class UserAuthoritySyncServiceTest {
+class AuthoritySyncServiceTest {
 
     @Mock
     private UserRepository userRepository;
@@ -76,7 +75,7 @@ class UserAuthoritySyncServiceTest {
     private JdbcTemplate jdbcTemplate;
 
     @InjectMocks
-    private UserAuthoritySyncService authoritySyncService;
+    private AuthoritySyncService authoritySyncService;
 
     private Privilege privilege;
 

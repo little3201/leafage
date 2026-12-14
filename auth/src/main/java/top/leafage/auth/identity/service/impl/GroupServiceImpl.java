@@ -81,12 +81,12 @@ public class GroupServiceImpl implements GroupService {
     private final PrivilegeRepository privilegeRepository;
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
-    private final UserAuthoritySyncService authoritySyncService;
+    private final AuthoritySyncService authoritySyncService;
     private final JdbcAggregateTemplate jdbcAggregateTemplate;
 
     public GroupServiceImpl(GroupRepository groupRepository, PrivilegeRepository privilegeRepository,
                             UserRepository userRepository, RoleRepository roleRepository,
-                            UserAuthoritySyncService authoritySyncService,
+                            AuthoritySyncService authoritySyncService,
                             JdbcAggregateTemplate jdbcAggregateTemplate) {
         this.groupRepository = groupRepository;
         this.privilegeRepository = privilegeRepository;

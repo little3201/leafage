@@ -86,7 +86,7 @@ class GroupServiceImplTest {
     private RoleRepository roleRepository;
 
     @Mock
-    private UserAuthoritySyncService authoritySyncService;
+    private AuthoritySyncService authoritySyncService;
 
     @Mock
     private JdbcAggregateTemplate jdbcAggregateTemplate;

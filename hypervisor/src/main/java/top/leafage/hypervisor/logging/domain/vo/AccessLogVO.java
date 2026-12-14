@@ -40,7 +40,7 @@ public record AccessLogVO(
                 entity.getId(),
                 entity.getUrl(),
                 entity.getHttpMethod(),
-                entity.getIp() == null ? null : entity.getIp().getHostAddress(),
+                entity.getIp(),
                 entity.getParams(),
                 entity.getBody(),
                 entity.getStatusCode(),

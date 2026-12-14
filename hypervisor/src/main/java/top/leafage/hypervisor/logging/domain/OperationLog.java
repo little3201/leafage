@@ -24,7 +24,6 @@ import top.leafage.common.data.jdbc.domain.AbstractPersistable;
 import top.leafage.common.logging.event.OperationLogEvent;
 
 import java.time.Instant;
-import java.util.Map;
 
 /**
  * entity class for operation log.
@@ -40,7 +39,7 @@ public class OperationLog extends AbstractPersistable<Long> {
 
     private Long targetId;
 
-    private Map<String, Object> params;
+    private String params;
 
     private String response;
 
@@ -54,12 +53,12 @@ public class OperationLog extends AbstractPersistable<Long> {
     private String operatedBy;
 
     @CreatedDate
-    private Instant operatedData;
+    private Instant operatedDate;
 
     public OperationLog() {
     }
 
-    public OperationLog(String module, String action, Long targetId, Map<String, Object> params, String response, OperationLogEvent.Status status, long duration, String message) {
+    public OperationLog(String module, String action, Long targetId, String params, String response, OperationLogEvent.Status status, long duration, String message) {
         this.module = module;
         this.action = action;
         this.targetId = targetId;
@@ -86,11 +85,11 @@ public class OperationLog extends AbstractPersistable<Long> {
         this.action = action;
     }
 
-    public Map<String, Object> getParams() {
+    public String getParams() {
         return params;
     }
 
-    public void setParams(Map<String, Object> params) {
+    public void setParams(String params) {
         this.params = params;
     }
 
@@ -142,11 +141,11 @@ public class OperationLog extends AbstractPersistable<Long> {
         this.operatedBy = operatedBy;
     }
 
-    public Instant getOperatedData() {
-        return operatedData;
+    public Instant getOperatedDate() {
+        return operatedDate;
     }
 
-    public void setOperatedData(Instant operatedData) {
-        this.operatedData = operatedData;
+    public void setOperatedDate(Instant operatedDate) {
+        this.operatedDate = operatedDate;
     }
 }

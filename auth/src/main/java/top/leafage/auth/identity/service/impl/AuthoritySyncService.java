@@ -24,7 +24,10 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
 import top.leafage.auth.identity.domain.*;
-import top.leafage.auth.identity.repository.*;
+import top.leafage.auth.identity.repository.GroupRepository;
+import top.leafage.auth.identity.repository.PrivilegeRepository;
+import top.leafage.auth.identity.repository.RolePrivilegeRepository;
+import top.leafage.auth.identity.repository.UserRepository;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -38,7 +41,7 @@ import static top.leafage.common.core.constants.GlobalConstant._MUST_NOT_BE_NULL
  * @author wq li
  */
 @Service
-public class UserAuthoritySyncService {
+public class AuthoritySyncService {
 
     private final UserRepository userRepository;
     private final GroupRepository groupRepository;
@@ -46,9 +49,7 @@ public class UserAuthoritySyncService {
     private final PrivilegeRepository privilegeRepository;
     private final JdbcTemplate jdbcTemplate;
 
-    public UserAuthoritySyncService(UserRepository userRepository, GroupRepository groupRepository,
-                                    RolePrivilegeRepository rolePrivilegeRepository,
-                                    PrivilegeRepository privilegeRepository, JdbcTemplate jdbcTemplate) {
+    public AuthoritySyncService(UserRepository userRepository, GroupRepository groupRepository, RolePrivilegeRepository rolePrivilegeRepository, PrivilegeRepository privilegeRepository, JdbcTemplate jdbcTemplate) {
         this.userRepository = userRepository;
         this.groupRepository = groupRepository;
         this.rolePrivilegeRepository = rolePrivilegeRepository;
@@ -76,8 +77,7 @@ public class UserAuthoritySyncService {
     public void refreshAuthorities(User user) {
         Set<String> authorities = userAuthorities(user.getRoles());
         jdbcTemplate.update("DELETE FROM authorities WHERE username = ?", user.getUsername());
-        authorities.forEach(authority -> jdbcTemplate.update(
-                "INSERT INTO authorities (username, authority) VALUES (?, ?)", user.getUsername(), authority));
+        authorities.forEach(authority -> jdbcTemplate.update("INSERT INTO authorities (username, authority) VALUES (?, ?)", user.getUsername(), authority));
     }
 
     /**
@@ -91,25 +91,13 @@ public class UserAuthoritySyncService {
 
         Set<String> authorities = new HashSet<>();
         if (group.getGroupPrivileges() != null) {
-            group.getGroupPrivileges().forEach(gp -> addGroupPrivilege(authorities, gp));
+            group.getGroupPrivileges().forEach(gp -> addGroupPrivilege(authorities, gp.getPrivilegeId().getId(), gp.getActions()));
         }
         if (group.getRoles() != null) {
             group.getRoles().forEach(groupRole -> addRolePrivileges(authorities, groupRole.getRoleId().getId()));
         }
         group.setAuthorities(authorities.stream().map(GroupAuthority::new).collect(Collectors.toSet()));
         groupRepository.save(group);
-    }
-
-    /**
-     * 重算单个组的 group_authorities。
-     *
-     * @param groupId group id
-     */
-    @Transactional
-    public void refreshGroup(Long groupId) {
-        Assert.notNull(groupId, String.format(_MUST_NOT_BE_NULL, "groupId"));
-
-        groupRepository.findById(groupId).ifPresent(this::refreshGroup);
     }
 
     /**
@@ -145,26 +133,19 @@ public class UserAuthoritySyncService {
     private void addRolePrivileges(Set<String> authorities, Long roleId) {
         Assert.notNull(roleId, String.format(_MUST_NOT_BE_NULL, "roleId"));
 
-        rolePrivilegeRepository.findAllByRoleId(roleId).forEach(rolePrivilege ->
-                privilegeRepository.findById(rolePrivilege.getPrivilegeId().getId()).ifPresent(privilege -> {
-                    authorities.add(privilege.getName());
-                    if (rolePrivilege.getActions() != null) {
-                        rolePrivilege.getActions().stream()
-                                .map(RolePrivilegeAction::getAction)
-                                .filter(StringUtils::hasText)
-                                .forEach(action -> authorities.add(privilege.getName() + ":" + action));
-                    }
-                }));
+        rolePrivilegeRepository.findAllByRoleId(roleId).forEach(rolePrivilege -> privilegeRepository.findById(rolePrivilege.getPrivilegeId().getId()).ifPresent(privilege -> {
+            authorities.add(privilege.getName());
+            if (rolePrivilege.getActions() != null) {
+                rolePrivilege.getActions().stream().map(RolePrivilegeAction::getAction).filter(StringUtils::hasText).forEach(action -> authorities.add(privilege.getName() + ":" + action));
+            }
+        }));
     }
 
-    private void addGroupPrivilege(Set<String> authorities, GroupPrivilege groupPrivilege) {
-        privilegeRepository.findById(groupPrivilege.getPrivilegeId().getId()).ifPresent(privilege -> {
+    private void addGroupPrivilege(Set<String> authorities, Long groupId, Set<GroupPrivilegeAction> actions) {
+        privilegeRepository.findById(groupId).ifPresent(privilege -> {
             authorities.add(privilege.getName());
-            if (groupPrivilege.getActions() != null) {
-                groupPrivilege.getActions().stream()
-                        .map(GroupPrivilegeAction::getAction)
-                        .filter(StringUtils::hasText)
-                        .forEach(action -> authorities.add(privilege.getName() + ":" + action));
+            if (actions != null) {
+                actions.stream().map(GroupPrivilegeAction::getAction).filter(StringUtils::hasText).forEach(action -> authorities.add(privilege.getName() + ":" + action));
             }
         });
     }

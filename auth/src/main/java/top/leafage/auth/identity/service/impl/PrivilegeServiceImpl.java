@@ -59,7 +59,7 @@ public class PrivilegeServiceImpl implements PrivilegeService {
     private final GroupRepository groupRepository;
     private final UserRepository userRepository;
     private final GroupPrivilegeRepository groupPrivilegeRepository;
-    private final UserAuthoritySyncService authoritySyncService;
+    private final AuthoritySyncService authoritySyncService;
     private final JdbcAggregateTemplate jdbcAggregateTemplate;
 
     /**
@@ -71,7 +71,7 @@ public class PrivilegeServiceImpl implements PrivilegeService {
     public PrivilegeServiceImpl(RolePrivilegeRepository rolePrivilegeRepository,
                                 PrivilegeRepository privilegeRepository, GroupRepository groupRepository,
                                 UserRepository userRepository, GroupPrivilegeRepository groupPrivilegeRepository,
-                                UserAuthoritySyncService authoritySyncService,
+                                AuthoritySyncService authoritySyncService,
                                 JdbcAggregateTemplate jdbcAggregateTemplate) {
         this.rolePrivilegeRepository = rolePrivilegeRepository;
         this.privilegeRepository = privilegeRepository;

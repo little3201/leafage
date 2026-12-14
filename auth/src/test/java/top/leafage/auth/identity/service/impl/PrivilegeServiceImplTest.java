@@ -30,13 +30,11 @@ import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.data.relational.core.query.Query;
 import org.springframework.test.util.ReflectionTestUtils;
 import top.leafage.auth.identity.domain.Group;
-import top.leafage.auth.identity.domain.GroupPrivilegeAction;
 import top.leafage.auth.identity.domain.GroupPrivilege;
 import top.leafage.auth.identity.domain.GroupRole;
 import top.leafage.auth.identity.domain.Privilege;
 import top.leafage.auth.identity.domain.User;
 import top.leafage.auth.identity.domain.UserRole;
-import top.leafage.auth.identity.domain.RolePrivilegeAction;
 import top.leafage.auth.identity.domain.RolePrivilege;
 import top.leafage.auth.identity.domain.dto.PrivilegeDTO;
 import top.leafage.auth.identity.domain.vo.PrivilegeVO;
@@ -74,7 +72,7 @@ class PrivilegeServiceImplTest {
     private UserRepository userRepository;
 
     @Mock
-    private UserAuthoritySyncService authoritySyncService;
+    private AuthoritySyncService authoritySyncService;
 
     @Mock
     private JdbcAggregateTemplate jdbcAggregateTemplate;

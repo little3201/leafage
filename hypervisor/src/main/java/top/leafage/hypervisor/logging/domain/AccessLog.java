@@ -35,7 +35,7 @@ public class AccessLog extends AbstractAuditable<String, Long> {
 
     private String httpMethod;
 
-    private InetAddress ip;
+    private String ip;
 
     private String params;
 
@@ -64,11 +64,11 @@ public class AccessLog extends AbstractAuditable<String, Long> {
         this.httpMethod = httpMethod;
     }
 
-    public InetAddress getIp() {
+    public String getIp() {
         return ip;
     }
 
-    public void setIp(InetAddress ip) {
+    public void setIp(String ip) {
         this.ip = ip;
     }
 

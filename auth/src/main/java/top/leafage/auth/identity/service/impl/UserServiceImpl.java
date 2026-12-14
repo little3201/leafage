@@ -28,9 +28,7 @@ import org.springframework.data.relational.core.query.Criteria;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
-import top.leafage.auth.identity.domain.Role;
 import top.leafage.auth.identity.domain.User;
-import top.leafage.auth.identity.domain.UserRole;
 import top.leafage.auth.identity.domain.dto.UserDTO;
 import top.leafage.auth.identity.domain.vo.RoleVO;
 import top.leafage.auth.identity.domain.vo.UserVO;
@@ -40,7 +38,6 @@ import top.leafage.auth.identity.service.UserService;
 import top.leafage.common.logging.annotation.OperationLog;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Set;
@@ -48,8 +45,6 @@ import java.util.stream.Collectors;
 
 import static org.springframework.data.relational.core.query.Query.query;
 import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
-import static top.leafage.common.core.constants.GlobalConstant._MUST_NOT_BE_EMPTY;
-import static top.leafage.common.core.constants.GlobalConstant._MUST_NOT_BE_NULL;
 
 /**
  * user service impl.
@@ -63,7 +58,7 @@ public class UserServiceImpl implements UserService {
     private static final BeanCopier copier = BeanCopier.create(UserDTO.class, User.class, false);
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
-    private final UserAuthoritySyncService authoritySyncService;
+    private final AuthoritySyncService authoritySyncService;
     private final JdbcAggregateTemplate jdbcAggregateTemplate;
 
     /**
@@ -72,7 +67,7 @@ public class UserServiceImpl implements UserService {
      * @param userRepository a {@link UserRepository} object
      */
     public UserServiceImpl(UserRepository userRepository, RoleRepository roleRepository,
-                           UserAuthoritySyncService authoritySyncService,
+                           AuthoritySyncService authoritySyncService,
                            JdbcAggregateTemplate jdbcAggregateTemplate) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;

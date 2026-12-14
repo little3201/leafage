@@ -53,9 +53,6 @@ public class Group extends AbstractAuditable<String, Long> {
     @MappedCollection(idColumn = "group_id")
     private Set<GroupPrivilege> groupPrivileges;
 
-    private boolean enabled = true;
-
-
     public Group() {
     }
 
@@ -146,11 +143,4 @@ public class Group extends AbstractAuditable<String, Long> {
         this.groupPrivileges = groupPrivileges;
     }
 
-    public boolean isEnabled() {
-        return enabled;
-    }
-
-    public void setEnabled(boolean enabled) {
-        this.enabled = enabled;
-    }
 }

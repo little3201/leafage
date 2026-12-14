@@ -85,7 +85,7 @@ class RoleServiceImplTest {
     private RolePrivilegeRepository rolePrivilegeRepository;
 
     @Mock
-    private UserAuthoritySyncService userAuthoritySyncService;
+    private AuthoritySyncService userAuthoritySyncService;
 
     @InjectMocks
     private RoleServiceImpl roleService;
