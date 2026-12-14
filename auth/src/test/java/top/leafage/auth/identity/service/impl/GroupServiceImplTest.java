@@ -100,10 +100,10 @@ class GroupServiceImplTest {
         privilege = new Privilege();
         ReflectionTestUtils.setField(privilege, "id", 1L);
         privilege.setName("test");
-        privilege.setActions(Set.of(new PrivilegeAction("test")));
+        privilege.setActions(Set.of(new PrivilegeAction("view")));
 
-        role = new Role("role", "ROLE");
-        ReflectionTestUtils.setField(role, "id", 1L);
+        role = new Role("test", "TEST");
+        ReflectionTestUtils.setField(role, "id", 2L);
 
         privilegeActionsDto = new PrivilegeActionsDTO();
         privilegeActionsDto.setPrivilegeId(1L);
@@ -237,41 +237,6 @@ class GroupServiceImplTest {
     }
 
     @Test
-    void enable() {
-        when(groupRepository.existsById(anyLong())).thenReturn(true);
-        when(groupRepository.enableById(anyLong())).thenReturn(1);
-
-        boolean enabled = groupService.enable(1L);
-        assertTrue(enabled);
-    }
-
-    @Test
-    void enable_not_found() {
-        when(groupRepository.existsById(anyLong())).thenReturn(false);
-
-        NoSuchElementException exception = assertThrows(
-                NoSuchElementException.class,
-                () -> groupService.enable(1L)
-        );
-        assertEquals("group not found: 1", exception.getMessage());
-    }
-
-    @Test
-    void disable() {
-        when(groupRepository.existsById(anyLong())).thenReturn(true);
-        when(groupRepository.disableById(anyLong())).thenReturn(1);
-
-        assertTrue(groupService.disable(1L));
-    }
-
-    @Test
-    void disable_not_found() {
-        when(groupRepository.existsById(anyLong())).thenReturn(false);
-
-        assertThrows(NoSuchElementException.class, () -> groupService.disable(1L));
-    }
-
-    @Test
     void addMembers() {
         Group group = groupWithId();
         group.setMembers(new HashSet<>());
@@ -367,7 +332,7 @@ class GroupServiceImplTest {
         Group group = groupWithId();
         group.setGroupPrivileges(new HashSet<>());
         when(groupRepository.findById(1L)).thenReturn(Optional.of(group));
-        when(privilegeRepository.findAllById(Set.of(10L)))
+        when(privilegeRepository.findAllById(Set.of(1L)))
                 .thenReturn(List.of(privilege));
 
         groupService.authorize(1L, List.of(privilegeActionsDto));
@@ -381,7 +346,7 @@ class GroupServiceImplTest {
         Group group = groupWithId();
         group.setGroupPrivileges(new HashSet<>());
         when(groupRepository.findById(1L)).thenReturn(Optional.of(group));
-        when(privilegeRepository.findAllById(Set.of(10L)))
+        when(privilegeRepository.findAllById(Set.of(1L)))
                 .thenReturn(List.of(privilege));
 
         assertThrows(IllegalArgumentException.class,
@@ -391,7 +356,7 @@ class GroupServiceImplTest {
     @Test
     void privileges() {
         Group group = groupWithId();
-        GroupPrivilege groupPrivilege = new GroupPrivilege(10L, Set.of("view"));
+        GroupPrivilege groupPrivilege = new GroupPrivilege(1L, Set.of("view"));
         ReflectionTestUtils.setField(groupPrivilege, "id", 1L);
         group.setGroupPrivileges(Set.of(groupPrivilege));
         when(groupRepository.findById(1L)).thenReturn(Optional.of(group));
@@ -399,20 +364,20 @@ class GroupServiceImplTest {
         List<PrivilegeActionsVO> privileges = groupService.privileges(1L);
 
         assertEquals(1, privileges.size());
-        assertEquals(10L, privileges.getFirst().privilegeId());
+        assertEquals(1L, privileges.getFirst().privilegeId());
         assertEquals(Set.of("view"), privileges.getFirst().actions());
     }
 
     @Test
     void removePrivilege_action() {
         Group group = groupWithId();
-        GroupPrivilege groupPrivilege = new GroupPrivilege(10L, Set.of("view"));
+        GroupPrivilege groupPrivilege = new GroupPrivilege(1L, Set.of("view"));
         group.setGroupPrivileges(new HashSet<>(Set.of(groupPrivilege)));
         when(groupRepository.findById(1L)).thenReturn(Optional.of(group));
-        when(privilegeRepository.findById(10L))
+        when(privilegeRepository.findById(1L))
                 .thenReturn(Optional.of(privilege));
 
-        groupService.removePrivilege(1L, 10L, "view");
+        groupService.removePrivilege(1L, 1L, "view");
 
         assertTrue(groupPrivilege.getActions().isEmpty());
         verify(authoritySyncService).refreshGroup(group);
@@ -421,10 +386,10 @@ class GroupServiceImplTest {
     @Test
     void removePrivilege() {
         Group group = groupWithId();
-        group.setGroupPrivileges(new HashSet<>(Set.of(new GroupPrivilege(10L, Set.of("view")))));
+        group.setGroupPrivileges(new HashSet<>(Set.of(new GroupPrivilege(1L, Set.of("view")))));
         when(groupRepository.findById(1L)).thenReturn(Optional.of(group));
 
-        groupService.removePrivilege(1L, 10L, null);
+        groupService.removePrivilege(1L, 1L, null);
 
         assertTrue(group.getGroupPrivileges().isEmpty());
         verify(authoritySyncService).refreshGroup(group);

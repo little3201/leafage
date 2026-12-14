@@ -15,6 +15,7 @@
  */
 package top.leafage.auth.identity.domain.dto;
 
+import org.springframework.util.CollectionUtils;
 import top.leafage.auth.identity.domain.PrivilegeAction;
 
 import java.util.Set;
@@ -36,6 +37,9 @@ public class PrivilegeActionsDTO {
 
 
     public static Set<PrivilegeAction> toEntities(Set<String> actions) {
+        if (CollectionUtils.isEmpty(actions)) {
+            return null;
+        }
         return actions.stream().map(PrivilegeAction::new)
                 .collect(Collectors.toSet());
     }

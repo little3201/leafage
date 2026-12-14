@@ -73,7 +73,7 @@ class GroupControllerTest {
 
     @BeforeEach
     void setUp() {
-        vo = new GroupVO(1L, "test", 1L, true);
+        vo = new GroupVO(1L, "test", 1L);
 
         dto = new GroupDTO();
         dto.setName("test");

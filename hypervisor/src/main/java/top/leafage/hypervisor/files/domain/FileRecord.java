@@ -52,7 +52,7 @@ public class FileRecord extends AbstractAuditable<String, Long> {
     }
 
     public FileRecord(Long superiorId, String name, String extension, String path, String contentType, long size, boolean directory, boolean regularFile, boolean symbolicLink) {
-        this.superiorId = AggregateReference.to(superiorId);
+        this.superiorId = superiorId == null ? null : AggregateReference.to(superiorId);
         this.name = name;
         this.extension = extension;
         this.path = path;

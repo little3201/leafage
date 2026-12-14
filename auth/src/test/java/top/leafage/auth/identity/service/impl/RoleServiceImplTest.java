@@ -26,29 +26,17 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.jdbc.core.JdbcAggregateTemplate;
 import org.springframework.data.relational.core.query.Query;
 import org.springframework.test.util.ReflectionTestUtils;
-import top.leafage.auth.identity.domain.Group;
-import top.leafage.auth.identity.domain.Privilege;
-import top.leafage.auth.identity.domain.PrivilegeAction;
-import top.leafage.auth.identity.domain.Role;
-import top.leafage.auth.identity.domain.RolePrivilege;
-import top.leafage.auth.identity.domain.User;
+import top.leafage.auth.identity.domain.*;
 import top.leafage.auth.identity.domain.dto.PrivilegeActionsDTO;
 import top.leafage.auth.identity.domain.dto.RoleDTO;
 import top.leafage.auth.identity.domain.vo.PrivilegeActionsVO;
 import top.leafage.auth.identity.domain.vo.RoleVO;
 import top.leafage.auth.identity.repository.GroupRepository;
 import top.leafage.auth.identity.repository.PrivilegeRepository;
-import top.leafage.auth.identity.repository.RolePrivilegeRepository;
 import top.leafage.auth.identity.repository.RoleRepository;
 import top.leafage.auth.identity.repository.UserRepository;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -81,10 +69,7 @@ class RoleServiceImplTest {
     private GroupRepository groupRepository;
 
     @Mock
-    private RolePrivilegeRepository rolePrivilegeRepository;
-
-    @Mock
-    private AuthoritySyncService userAuthoritySyncService;
+    private AuthoritySyncService authoritySyncService;
 
     @InjectMocks
     private RoleServiceImpl roleService;
@@ -191,7 +176,7 @@ class RoleServiceImplTest {
         when(groupRepository.findAllByRoleId(anyLong())).thenReturn(Collections.singletonList(mock(Group.class)));
         roleService.remove(anyLong());
         verify(roleRepository).deleteById(anyLong());
-        verify(userAuthoritySyncService).refreshAll();
+        verify(authoritySyncService).refreshAll();
     }
 
     @Test
@@ -254,7 +239,7 @@ class RoleServiceImplTest {
 
         assertEquals(1, role.getRolePrivileges().size());
         verify(roleRepository).save(role);
-        verify(userAuthoritySyncService).refreshByRole(1L);
+        verify(authoritySyncService).refreshByRole(1L);
     }
 
     @Test

@@ -26,14 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
-import top.leafage.auth.identity.domain.Group;
-import top.leafage.auth.identity.domain.GroupMember;
-import top.leafage.auth.identity.domain.GroupPrivilege;
-import top.leafage.auth.identity.domain.GroupPrivilegeAction;
-import top.leafage.auth.identity.domain.Privilege;
-import top.leafage.auth.identity.domain.PrivilegeAction;
-import top.leafage.auth.identity.domain.Role;
-import top.leafage.auth.identity.domain.User;
+import top.leafage.auth.identity.domain.*;
 import top.leafage.auth.identity.domain.dto.GroupDTO;
 import top.leafage.auth.identity.domain.dto.PrivilegeActionsDTO;
 import top.leafage.auth.identity.domain.vo.GroupVO;
@@ -48,15 +41,7 @@ import top.leafage.auth.identity.service.GroupService;
 import top.leafage.common.data.core.domain.TreeNode;
 import top.leafage.common.logging.annotation.OperationLog;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.NoSuchElementException;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -140,26 +125,6 @@ public class GroupServiceImpl implements GroupService {
                 .orElseThrow(() -> new NoSuchElementException("group not found: " + id));
     }
 
-    @Transactional
-    @Override
-    public boolean enable(Long id) {
-        Assert.notNull(id, ID_MUST_NOT_BE_NULL);
-        if (!groupRepository.existsById(id)) {
-            throw new NoSuchElementException("group not found: " + id);
-        }
-        return groupRepository.enableById(id) > 0;
-    }
-
-    @Transactional
-    @Override
-    public boolean disable(Long id) {
-        Assert.notNull(id, ID_MUST_NOT_BE_NULL);
-        if (!groupRepository.existsById(id)) {
-            throw new NoSuchElementException("group not found: " + id);
-        }
-        return groupRepository.disableById(id) > 0;
-    }
-
     /**
      * {@inheritDoc}
      */
@@ -213,7 +178,7 @@ public class GroupServiceImpl implements GroupService {
     @Override
     public void addMembers(Long id, Set<String> usernames) {
         Assert.notNull(id, ID_MUST_NOT_BE_NULL);
-        Assert.notEmpty(usernames, String.format(_MUST_NOT_BE_EMPTY,"usernames"));
+        Assert.notEmpty(usernames, String.format(_MUST_NOT_BE_EMPTY, "usernames"));
 
         Group group = groupRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("group not found: " + id));
@@ -275,7 +240,7 @@ public class GroupServiceImpl implements GroupService {
     @Override
     public void addRoles(Long id, Set<Long> roleIds) {
         Assert.notNull(id, ID_MUST_NOT_BE_NULL);
-        Assert.notEmpty(roleIds, String.format(_MUST_NOT_BE_EMPTY,"roleIds"));
+        Assert.notEmpty(roleIds, String.format(_MUST_NOT_BE_EMPTY, "roleIds"));
 
         Group group = groupRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("group not found: " + id));

@@ -17,7 +17,7 @@
 package top.leafage.hypervisor.regions.domain;
 
 
-import org.jspecify.annotations.NonNull;
+import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.data.relational.core.mapping.Table;
 import top.leafage.common.data.jdbc.domain.AbstractAuditable;
 
@@ -31,7 +31,7 @@ public class Region extends AbstractAuditable<String, Long> {
 
     private String name;
 
-    private Long superiorId;
+    private AggregateReference<Region, Long> superiorId;
 
     private String areaCode;
 
@@ -45,7 +45,7 @@ public class Region extends AbstractAuditable<String, Long> {
 
     public Region(String name, Long superiorId, String areaCode, String postalCode) {
         this.name = name;
-        this.superiorId = superiorId;
+        this.superiorId = AggregateReference.to(superiorId);
         this.areaCode = areaCode;
         this.postalCode = postalCode;
     }
@@ -58,11 +58,11 @@ public class Region extends AbstractAuditable<String, Long> {
         this.name = name;
     }
 
-    public Long getSuperiorId() {
+    public AggregateReference<Region, Long> getSuperiorId() {
         return superiorId;
     }
 
-    public void setSuperiorId(Long superiorId) {
+    public void setSuperiorId(AggregateReference<Region, Long> superiorId) {
         this.superiorId = superiorId;
     }
 

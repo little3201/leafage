@@ -21,6 +21,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jdbc.core.JdbcAggregateTemplate;
+import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.data.relational.core.query.Criteria;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -112,7 +113,7 @@ public class RegionServiceImpl implements RegionService {
         if (id == null) {
             list = regionRepository.findAllBySuperiorIdIsNull();
         } else {
-            list = regionRepository.findAllBySuperiorId(id);
+            list = regionRepository.findAllBySuperiorId(AggregateReference.to(id));
         }
         if (CollectionUtils.isEmpty(list)) {
             return Collections.emptyList();

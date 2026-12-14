@@ -17,6 +17,7 @@
 package top.leafage.hypervisor.regions.repository;
 
 
+import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.data.jdbc.repository.query.Modifying;
 import org.springframework.data.jdbc.repository.query.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -58,7 +59,7 @@ public interface RegionRepository extends CrudRepository<Region, Long> {
      * @param superiorId the pk of superior.
      * @return the result.
      */
-    List<Region> findAllBySuperiorId(Long superiorId);
+    List<Region> findAllBySuperiorId(AggregateReference<Region, Long> superiorId);
 
     /**
      * Counts the number of records by superior ID.

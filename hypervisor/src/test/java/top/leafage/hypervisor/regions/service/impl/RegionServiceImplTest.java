@@ -24,13 +24,14 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.jdbc.core.JdbcAggregateTemplate;
+import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.data.relational.core.query.Query;
 import top.leafage.hypervisor.regions.domain.Region;
 import top.leafage.hypervisor.regions.domain.dto.RegionDTO;
 import top.leafage.hypervisor.regions.domain.vo.RegionVO;
 import top.leafage.hypervisor.regions.repository.RegionRepository;
-import top.leafage.hypervisor.regions.service.impl.RegionServiceImpl;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -105,6 +106,23 @@ class RegionServiceImplTest {
         );
         assertEquals("region not found: 0", exception.getMessage());
         verify(regionRepository).findById(anyLong());
+    }
+
+    @Test
+    void subset() {
+        when(regionRepository.findAllBySuperiorId(AggregateReference.to(1L))).thenReturn(List.of(entity));
+        when(regionRepository.countBySuperiorIdsGrouped(anySet())).thenReturn(Collections.emptyList());
+
+        List<RegionVO> voList = regionService.subset(1L);
+        assertEquals(1, voList.size());
+    }
+
+    @Test
+    void subset_id_null() {
+        when(regionRepository.findAllBySuperiorIdIsNull()).thenReturn(Collections.emptyList());
+
+        List<RegionVO> voList = regionService.subset(null);
+        assertEquals(Collections.emptyList(), voList);
     }
 
     @Test

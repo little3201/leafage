@@ -26,6 +26,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.jdbc.core.JdbcAggregateTemplate;
 import org.springframework.data.relational.core.query.Query;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.util.ReflectionTestUtils;
 import top.leafage.hypervisor.files.domain.FileRecord;
 import top.leafage.hypervisor.files.domain.vo.FileRecordVO;
 import top.leafage.hypervisor.files.repository.FileRecordRepository;
@@ -36,6 +37,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.BDDMockito.when;
 import static org.mockito.Mockito.verify;
 
@@ -61,7 +63,10 @@ class FileRecordServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        entity = new FileRecord(null, "test", ".txt", "/text/plain", "test", 121L, false, true, false);
+        entity = new FileRecord(null, "test", ".txt", "/text/plain",
+                "test", 121L, false, true, false);
+        ReflectionTestUtils.setField(entity, "id", 1L);
+        System.out.println("entity.id = " + entity.getId());
     }
 
     @Test
@@ -82,7 +87,7 @@ class FileRecordServiceImplTest {
     void fetch() {
         when(fileRecordRepository.findById(anyLong())).thenReturn(Optional.of(entity));
 
-        FileRecordVO vo = fileRecordService.fetch(anyLong());
+        FileRecordVO vo = fileRecordService.fetch(1L);
         assertNotNull(vo);
         assertEquals("test", vo.name());
         verify(fileRecordRepository).findById(anyLong());
@@ -116,7 +121,7 @@ class FileRecordServiceImplTest {
     void remove() {
         when(fileRecordRepository.existsById(anyLong())).thenReturn(true);
 
-        fileRecordService.remove(11L);
+        fileRecordService.remove(1L);
         verify(fileRecordRepository).deleteById(anyLong());
     }
 

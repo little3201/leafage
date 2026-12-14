@@ -118,12 +118,22 @@ class DictionaryControllerTest {
     void subset() {
         Mockito.when(dictionaryService.subset(ArgumentMatchers.anyLong())).thenReturn(List.of(vo));
 
-        Assertions.assertThat(mvc.get().uri("/dictionaries/{id}/subset", ArgumentMatchers.anyLong()))
+        Assertions.assertThat(mvc.get().uri("/dictionaries/subset")
+                        .param("id", "2"))
                 .hasStatusOk()
                 .bodyJson()
                 .convertTo(InstanceOfAssertFactories.list(DictionaryVO.class))
                 .hasSize(1)
                 .element(0).satisfies(vo -> assertThat(vo.name()).isEqualTo("test"));
+    }
+
+    @Test
+    void subset_error() {
+        Mockito.when(dictionaryService.subset(ArgumentMatchers.anyLong())).thenThrow(new RuntimeException());
+
+        Assertions.assertThat(mvc.get().uri("/dictionaries/subset")
+                        .param("id", "2"))
+                .hasStatus5xxServerError();
     }
 
     @Test
@@ -143,14 +153,6 @@ class DictionaryControllerTest {
 
         Assertions.assertThat(mvc.get().uri("/dictionaries/{id}", ArgumentMatchers.anyLong()))
                 .hasStatus(HttpStatus.NOT_FOUND);
-    }
-
-    @Test
-    void subset_error() {
-        Mockito.when(dictionaryService.subset(ArgumentMatchers.anyLong())).thenThrow(new RuntimeException());
-
-        Assertions.assertThat(mvc.get().uri("/dictionaries/{id}/subset", "1"))
-                .hasStatus5xxServerError();
     }
 
     @Test
