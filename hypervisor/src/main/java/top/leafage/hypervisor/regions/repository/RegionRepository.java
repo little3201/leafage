@@ -77,7 +77,7 @@ public interface RegionRepository extends CrudRepository<Region, Long> {
      * @param superiorId The superior ID.
      * @return The count of records.
      */
-    long countBySuperiorId(Long superiorId);
+    long countBySuperiorId(AggregateReference<Region, Long> superiorId);
 
     /**
      * enable a record by pk.

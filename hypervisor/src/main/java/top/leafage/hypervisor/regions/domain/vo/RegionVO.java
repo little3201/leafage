@@ -39,7 +39,7 @@ public record RegionVO(
     public static RegionVO from(Region entity, long count) {
         return new RegionVO(
                 entity.getId(),
-                entity.getSuperiorId(),
+                entity.getSuperiorId() == null ? null : entity.getSuperiorId().getId(),
                 entity.getName(),
                 entity.getAreaCode(),
                 entity.getPostalCode(),

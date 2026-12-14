@@ -74,8 +74,10 @@ public class RegionServiceImpl implements RegionService {
         }
 
         List<RegionVO> voList = jdbcAggregateTemplate.findAll(query(criteria).with(pageable), Region.class)
-                .stream().map(entity -> {
-                    long count = regionRepository.countBySuperiorId(entity.getId());
+                .stream()
+                .filter(entity -> Objects.nonNull(entity.getId()))
+                .map(entity -> {
+                    long count = regionRepository.countBySuperiorId(AggregateReference.to(entity.getId()));
                     return RegionVO.from(entity, count);
                 })
                 .toList();
