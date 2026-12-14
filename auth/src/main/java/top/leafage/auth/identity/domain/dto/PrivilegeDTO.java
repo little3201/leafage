@@ -19,10 +19,8 @@ package top.leafage.auth.identity.domain.dto;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import top.leafage.auth.identity.domain.Privilege;
-import top.leafage.auth.identity.domain.PrivilegeAction;
 
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * vo class for privilege.
@@ -52,30 +50,12 @@ public class PrivilegeDTO {
     public static Privilege toEntity(PrivilegeDTO dto) {
         return new Privilege(
                 dto.getName(),
-                toReference(dto.getSuperiorId()),
+                dto.getSuperiorId() == null ? null : AggregateReference.to(dto.getSuperiorId()),
                 dto.getPath(),
                 dto.getRedirect(),
                 dto.getComponent(),
-                toActions(dto.getActions())
+                PrivilegeActionsDTO.toEntities(dto.getActions())
         );
-    }
-
-    public void applyTo(Privilege entity) {
-        entity.setName(this.name);
-        entity.setSuperiorId(toReference(this.superiorId));
-        entity.setPath(this.path);
-        entity.setRedirect(this.redirect);
-        entity.setComponent(this.component);
-        entity.setActions(toActions(this.actions));
-    }
-
-    private static AggregateReference<Privilege, Long> toReference(Long id) {
-        return id == null ? null : AggregateReference.to(id);
-    }
-
-    private static Set<PrivilegeAction> toActions(Set<String> actions) {
-        return actions == null ? null
-                : actions.stream().map(PrivilegeAction::new).collect(Collectors.toSet());
     }
 
     public String getName() {

@@ -28,13 +28,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.jdbc.core.JdbcAggregateTemplate;
 import org.springframework.data.relational.core.query.Query;
+import top.leafage.common.logging.event.OperationLogEvent;
 import top.leafage.hypervisor.logging.domain.OperationLog;
 import top.leafage.hypervisor.logging.domain.vo.OperationLogVO;
 import top.leafage.hypervisor.logging.repository.OperationLogRepository;
-import top.leafage.hypervisor.logging.service.impl.OperationLogServiceImpl;
-import top.leafage.common.logging.event.OperationLogEvent;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -66,7 +64,7 @@ class OperationLogServiceImplTest {
         entity = new OperationLog();
         entity.setModule("test");
         entity.setResponse("body");
-        entity.setParams(new HashMap<>());
+        entity.setParams("");
         entity.setAction("test");
         entity.setStatus(OperationLogEvent.Status.SUCCEED);
     }
@@ -118,8 +116,7 @@ class OperationLogServiceImplTest {
     void remove_not_found() {
         Mockito.when(operationLogRepository.existsById(ArgumentMatchers.anyLong())).thenReturn(false);
 
-        NoSuchElementException exception = Assertions.assertThrows(
-                NoSuchElementException.class,
+        NoSuchElementException exception = Assertions.assertThrows(NoSuchElementException.class,
                 () -> operationLogService.remove(ArgumentMatchers.anyLong())
         );
         Assertions.assertEquals("operation log not found: 0", exception.getMessage());

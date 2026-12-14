@@ -16,6 +16,7 @@
 
 package top.leafage.auth.identity.service.impl;
 
+import org.springframework.cglib.beans.BeanCopier;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -52,6 +53,7 @@ import static top.leafage.common.data.core.converter.AbstractTreeNodeConverter.b
 @Service
 public class PrivilegeServiceImpl implements PrivilegeService {
 
+    private static final BeanCopier copier = BeanCopier.create(PrivilegeDTO.class, Privilege.class, false);
     private final RolePrivilegeRepository rolePrivilegeRepository;
     private final PrivilegeRepository privilegeRepository;
     private final GroupRepository groupRepository;
@@ -210,9 +212,10 @@ public class PrivilegeServiceImpl implements PrivilegeService {
                 privilegeRepository.existsByName(dto.getName())) {
             throw new IllegalArgumentException("name already exists: " + dto.getName());
         }
-        String previousName = existing.getName();
-        dto.applyTo(existing);
+        copier.copy(dto, existing, null);
         Privilege entity = privilegeRepository.save(existing);
+
+        String previousName = existing.getName();
         if (!previousName.equals(entity.getName())) {
             authoritySyncService.refreshAll();
         }

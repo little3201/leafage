@@ -35,8 +35,8 @@ public class PrivilegeActionsDTO {
     private Set<String> actions;
 
 
-    public static Set<PrivilegeAction> toEntities(PrivilegeActionsDTO dto) {
-        return dto.getActions().stream().map(PrivilegeAction::new)
+    public static Set<PrivilegeAction> toEntities(Set<String> actions) {
+        return actions.stream().map(PrivilegeAction::new)
                 .collect(Collectors.toSet());
     }
 
