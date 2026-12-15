@@ -20,7 +20,7 @@ import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
-import tools.jackson.databind.json.json.JsonMapper;
+import tools.jackson.databind.json.JsonMapper;
 import top.leafage.common.logging.constants.LoggingConstant;
 import top.leafage.common.logging.event.OperationLogEvent;
 
