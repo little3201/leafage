@@ -112,7 +112,7 @@ public class RegionServiceImpl implements RegionService {
     @Override
     public List<RegionVO> subset(Long id) {
         List<Region> list;
-        if (id == null) {
+        if (Objects.isNull(id)) {
             list = regionRepository.findAllBySuperiorIdIsNull();
         } else {
             list = regionRepository.findAllBySuperiorId(AggregateReference.to(id));

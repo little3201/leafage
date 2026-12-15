@@ -103,7 +103,7 @@ public class AuthorizationServerConfiguration {
     @Order(2)
     public SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http) {
         http
-                .securityMatcher("/login", "/assets/**", "/favicon.ico", "/actuator/**", "/logout", "/errpor")
+                .securityMatcher("/login", "/assets/**", "/favicon.ico", "/actuator/**", "/logout", "/error")
                 .authorizeHttpRequests((authorize) ->
                         authorize.requestMatchers("/actuator/**", "/assets/**", "/favicon.ico", "/login", "/error")
                                 .permitAll()

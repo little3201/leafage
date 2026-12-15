@@ -20,7 +20,7 @@ import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
-import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.json.JsonMapper;
 import top.leafage.common.logging.constants.LoggingConstant;
 import top.leafage.common.logging.event.OperationLogEvent;
 
@@ -30,11 +30,11 @@ import java.util.Map;
 public class OperationLogListener {
 
     private final JdbcTemplate jdbcTemplate;
+    private final JsonMapper jsonMapper;
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
-
-    public OperationLogListener(JdbcTemplate jdbcTemplate) {
+    public OperationLogListener(JdbcTemplate jdbcTemplate, JsonMapper jsonMapper) {
         this.jdbcTemplate = jdbcTemplate;
+        this.jsonMapper = jsonMapper;
     }
 
     @Async
@@ -56,6 +56,6 @@ public class OperationLogListener {
         if (params == null) {
             return null;
         }
-        return objectMapper.writeValueAsString(params);
+        return jsonMapper.writeValueAsString(params);
     }
 }

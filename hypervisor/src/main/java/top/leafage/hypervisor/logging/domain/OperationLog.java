@@ -18,6 +18,7 @@ package top.leafage.hypervisor.logging.domain;
 
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.relational.core.mapping.InsertOnlyProperty;
 import org.springframework.data.relational.core.mapping.Table;
 import top.leafage.common.data.jdbc.domain.AbstractPersistable;
 import top.leafage.common.logging.event.OperationLogEvent;
@@ -49,6 +50,7 @@ public class OperationLog extends AbstractPersistable<Long> {
     private String message;
 
     @CreatedBy
+    @InsertOnlyProperty
     private String operatedBy;
 
     @CreatedDate

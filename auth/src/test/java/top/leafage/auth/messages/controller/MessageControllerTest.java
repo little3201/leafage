@@ -32,7 +32,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
-import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import top.leafage.auth.messages.domain.dto.MessageDTO;
 import top.leafage.auth.messages.domain.vo.MessageVO;
 import top.leafage.auth.messages.service.MessageService;
@@ -55,7 +55,7 @@ class MessageControllerTest {
     private MockMvcTester mvc;
 
     @Autowired
-    private ObjectMapper mapper;
+    private JsonMapper mapper;
 
     @MockitoBean
     private MessageService messageService;

@@ -30,7 +30,7 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
-import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import top.leafage.auth.identity.domain.dto.PrivilegeActionsDTO;
 import top.leafage.auth.identity.domain.dto.RoleDTO;
 import top.leafage.auth.identity.domain.vo.PrivilegeActionsVO;
@@ -60,7 +60,7 @@ class RoleControllerTest {
     private MockMvcTester mvc;
 
     @Autowired
-    private ObjectMapper mapper;
+    private JsonMapper mapper;
 
     @MockitoBean
     private RoleService roleService;

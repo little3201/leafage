@@ -17,7 +17,7 @@
 package top.leafage.hypervisor.logging.domain.vo;
 
 import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import top.leafage.common.logging.event.OperationLogEvent;
 import top.leafage.hypervisor.logging.domain.OperationLog;
 
@@ -41,7 +41,7 @@ public record OperationLogVO(
         String operatedBy,
         Instant operatedAt
 ) {
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final JsonMapper MAPPER = new JsonMapper();
 
     public static OperationLogVO from(OperationLog entity) {
         return new OperationLogVO(

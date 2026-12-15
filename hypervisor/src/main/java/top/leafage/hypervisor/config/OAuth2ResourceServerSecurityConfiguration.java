@@ -69,12 +69,12 @@ public class OAuth2ResourceServerSecurityConfiguration {
 
     @Bean
     public JwtAuthenticationConverter jwtAuthenticationConverter(){
-        JwtGrantedAuthoritiesConverter grantedAuthoritiesConverter = new JwtGrantedAuthoritiesConverter();
-        grantedAuthoritiesConverter.setAuthoritiesClaimName("authorities");
-        grantedAuthoritiesConverter.setAuthorityPrefix("");
+        JwtGrantedAuthoritiesConverter authoritiesConverter  = new JwtGrantedAuthoritiesConverter();
+        authoritiesConverter .setAuthoritiesClaimName("authorities");
+        authoritiesConverter .setAuthorityPrefix("");
 
         JwtAuthenticationConverter jwtAuthenticationConverter = new JwtAuthenticationConverter();
-        jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(grantedAuthoritiesConverter);
+        jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(authoritiesConverter );
         return jwtAuthenticationConverter;
     }
 

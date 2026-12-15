@@ -37,7 +37,6 @@ import org.springframework.security.web.SecurityFilterChain;
  * @author wq li
  */
 @Configuration(proxyBeanMethods = false)
-@EnableWebSecurity
 @EnableMethodSecurity
 public class OAuth2ResourceServerSecurityConfiguration {
 
@@ -67,12 +66,12 @@ public class OAuth2ResourceServerSecurityConfiguration {
 
     @Bean
     public JwtAuthenticationConverter jwtAuthenticationConverter() {
-        JwtGrantedAuthoritiesConverter grantedAuthoritiesConverter = new JwtGrantedAuthoritiesConverter();
-        grantedAuthoritiesConverter.setAuthoritiesClaimName("authorities");
-        grantedAuthoritiesConverter.setAuthorityPrefix("");
+        JwtGrantedAuthoritiesConverter authoritiesConverter  = new JwtGrantedAuthoritiesConverter();
+        authoritiesConverter .setAuthoritiesClaimName("authorities");
+        authoritiesConverter .setAuthorityPrefix("");
 
         JwtAuthenticationConverter jwtAuthenticationConverter = new JwtAuthenticationConverter();
-        jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(grantedAuthoritiesConverter);
+        jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(authoritiesConverter );
         return jwtAuthenticationConverter;
     }
 
