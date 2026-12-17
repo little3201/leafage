@@ -57,7 +57,7 @@ public interface MessageInboxRepository extends JpaRepository<MessageInbox, Long
      * @return result.
      */
     @Modifying
-    @Query("UPDATE MessageInbox t SET t.status = 'READ', t.readAt = CURRENT_TIMESTAMP WHERE t.id = :id AND t.status = 'UNREAD'")
+    @Query("UPDATE MessageInbox t SET t.status = 'READ', t.readAt = CURRENT_TIMESTAMP WHERE t.id = :id AND t.status = 'UNREAD' and t.receiver = ?#{ principal?.name }")
     int updateStatusAndReadAtById(Long id);
 
     /**
@@ -67,7 +67,7 @@ public interface MessageInboxRepository extends JpaRepository<MessageInbox, Long
      * @return result.
      */
     @Modifying
-    @Query("UPDATE MessageInbox t SET t.status = 'READ', t.readAt = CURRENT_TIMESTAMP WHERE t.id in (:ids) AND t.status = 'UNREAD'")
+    @Query("UPDATE MessageInbox t SET t.status = 'READ', t.readAt = CURRENT_TIMESTAMP WHERE t.id in (:ids) AND t.status = 'UNREAD' and t.receiver = ?#{ principal?.name }")
     int updateStatusAndReadAtByIds(Collection<Long> ids);
 
     /**

@@ -55,6 +55,7 @@ public class MessageController {
      * @param filters    The filters.
      * @return A paginated list of records, or 204 status code if an error occurs.
      */
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('messages')")
     @GetMapping
     public ResponseEntity<Page<MessageVO>> retrieve(@RequestParam int page, @RequestParam int size,
                                                     String sortBy, boolean descending, String filters) {
@@ -68,6 +69,7 @@ public class MessageController {
      * @param id The pk.
      * @return the result.
      */
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('messages')")
     @GetMapping("/{id}")
     public ResponseEntity<MessageVO> fetch(@PathVariable Long id) {
         MessageVO vo = messageService.fetch(id);
@@ -80,6 +82,7 @@ public class MessageController {
      * @param dto the request body.
      * @return the result.
      */
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('messages:create')")
     @PostMapping
     public ResponseEntity<MessageVO> create(@Valid @RequestBody MessageDTO dto) {
         MessageVO vo = messageService.create(dto);

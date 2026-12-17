@@ -56,7 +56,7 @@ public class Privilege extends JpaAbstractAuditable<@NonNull String, @NonNull Lo
     public Privilege(String name, Long superiorId, String path, String redirect, String component, Set<String> actions) {
         this.name = name;
         this.superiorId = superiorId;
-        this.path = path;
+        this.path = path == null ? "" : path;
         this.redirect = redirect;
         this.component = component;
         this.actions = actions;
@@ -79,11 +79,11 @@ public class Privilege extends JpaAbstractAuditable<@NonNull String, @NonNull Lo
     }
 
     public String getPath() {
-        return path;
+        return path == null ? "" : path;
     }
 
     public void setPath(String path) {
-        this.path = path;
+        this.path = path == null ? "" : path;
     }
 
     public String getRedirect() {
