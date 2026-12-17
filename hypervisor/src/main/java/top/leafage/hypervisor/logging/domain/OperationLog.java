@@ -20,6 +20,7 @@ import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.relational.core.mapping.InsertOnlyProperty;
 import org.springframework.data.relational.core.mapping.Table;
+import tools.jackson.databind.JsonNode;
 import top.leafage.common.data.jdbc.domain.AbstractPersistable;
 import top.leafage.common.logging.event.OperationLogEvent;
 
@@ -39,7 +40,7 @@ public class OperationLog extends AbstractPersistable<Long> {
 
     private Long targetId;
 
-    private String params;
+    private JsonNode params;
 
     private String response;
 
@@ -59,7 +60,7 @@ public class OperationLog extends AbstractPersistable<Long> {
     public OperationLog() {
     }
 
-    public OperationLog(String module, String action, Long targetId, String params, String response, OperationLogEvent.Status status, long duration, String message) {
+    public OperationLog(String module, String action, Long targetId, JsonNode params, String response, OperationLogEvent.Status status, long duration, String message) {
         this.module = module;
         this.action = action;
         this.targetId = targetId;
@@ -86,11 +87,11 @@ public class OperationLog extends AbstractPersistable<Long> {
         this.action = action;
     }
 
-    public String getParams() {
+    public JsonNode getParams() {
         return params;
     }
 
-    public void setParams(String params) {
+    public void setParams(JsonNode params) {
         this.params = params;
     }
 

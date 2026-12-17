@@ -32,7 +32,6 @@ import javax.sql.DataSource;
  * @author wq li
  */
 @Configuration(proxyBeanMethods = false)
-@Import(MyBatisJdbcConfiguration.class)
 public class MyBatisConfiguration {
 
     @Bean
