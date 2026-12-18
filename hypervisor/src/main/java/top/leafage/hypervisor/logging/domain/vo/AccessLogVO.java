@@ -18,6 +18,8 @@ package top.leafage.hypervisor.logging.domain.vo;
 
 import top.leafage.hypervisor.logging.domain.AccessLog;
 
+import java.util.Map;
+
 /**
  * vo class for access log.
  *
@@ -29,7 +31,7 @@ public record AccessLogVO(
         String httpMethod,
         String ip,
         String params,
-        String body,
+        Map<String, Object> body,
         Integer statusCode,
         Long duration,
         String response

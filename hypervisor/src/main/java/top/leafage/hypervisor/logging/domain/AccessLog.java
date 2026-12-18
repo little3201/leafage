@@ -20,7 +20,7 @@ package top.leafage.hypervisor.logging.domain;
 import org.springframework.data.relational.core.mapping.Table;
 import top.leafage.common.data.jdbc.domain.AbstractAuditable;
 
-import java.net.InetAddress;
+import java.util.Map;
 
 /**
  * entity class for access log.
@@ -38,7 +38,7 @@ public class AccessLog extends AbstractAuditable<String, Long> {
 
     private String params;
 
-    private String body;
+    private Map<String, Object> body;
 
     private Integer statusCode;
 
@@ -79,11 +79,11 @@ public class AccessLog extends AbstractAuditable<String, Long> {
         this.params = params;
     }
 
-    public String getBody() {
+    public Map<String, Object> getBody() {
         return body;
     }
 
-    public void setBody(String body) {
+    public void setBody(Map<String, Object> body) {
         this.body = body;
     }
 

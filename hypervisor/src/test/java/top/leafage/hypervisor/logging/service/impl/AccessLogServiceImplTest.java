@@ -33,6 +33,7 @@ import top.leafage.hypervisor.logging.domain.vo.AccessLogVO;
 import top.leafage.hypervisor.logging.repository.AccessLogRepository;
 
 import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
@@ -63,6 +64,7 @@ class AccessLogServiceImplTest {
         entity.setUrl("test");
         entity.setHttpMethod("test");
         entity.setParams("test");
+        entity.setBody(Map.of("name", "test"));
     }
 
     @Test
@@ -85,6 +87,7 @@ class AccessLogServiceImplTest {
         AccessLogVO vo = accessLogService.fetch(ArgumentMatchers.anyLong());
         Assertions.assertNotNull(vo);
         assertEquals("test", vo.url());
+        assertEquals(Map.of("name", "test"), vo.body());
         Mockito.verify(accessLogRepository).findById(ArgumentMatchers.anyLong());
     }
 

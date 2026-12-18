@@ -35,6 +35,7 @@ import top.leafage.hypervisor.logging.domain.vo.AccessLogVO;
 import top.leafage.hypervisor.logging.service.AccessLogService;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -58,7 +59,8 @@ class AccessLogControllerTest {
 
     @BeforeEach
     void setUp() {
-        vo = new AccessLogVO(1L, "test", "POST", "127.0.0.1", "", "", 200, 230L, "");
+        vo = new AccessLogVO(1L, "test", "POST", "127.0.0.1", "",
+                Map.of("name", "test"), 200, 230L, "");
     }
 
     @Test
