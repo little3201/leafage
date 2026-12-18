@@ -71,7 +71,7 @@ public class JdbcOperationLogHandler implements OperationLogHandler {
             jsonb.setValue(jsonMapper.writeValueAsString(params));
             return jsonb;
         } catch (JacksonException | SQLException e) {
-            throw new IllegalStateException("操作日志参数序列化失败", e);
+            throw new IllegalStateException("Operation logs params serialization error: ", e);
         }
     }
 

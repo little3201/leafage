@@ -91,6 +91,6 @@ public class SchedulerLog extends AbstractAuditable<String, Long> {
     }
 
     public enum ScheduleStatus {
-        PENDING, RUNNING, SUCCESS, FAILED, CANCELED
+        PENDING, RUNNING, SUCCEED, FAILED, CANCELED
     }
 }
