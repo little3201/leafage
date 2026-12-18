@@ -62,9 +62,8 @@ public class AccessLog extends JpaAbstractAuditable<@NonNull String, @NonNull Lo
 
     private Long duration;
 
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(columnDefinition = "jsonb")
-    private Map<String, Object> response;
+    @Column(columnDefinition = "text")
+    private String response;
 
 
     public String getUrl() {
@@ -139,11 +138,11 @@ public class AccessLog extends JpaAbstractAuditable<@NonNull String, @NonNull Lo
         this.duration = responseTimes;
     }
 
-    public Map<String, Object> getResponse() {
+    public String getResponse() {
         return response;
     }
 
-    public void setResponse(Map<String, Object> responseMessage) {
-        this.response = responseMessage;
+    public void setResponse(String response) {
+        this.response = response;
     }
 }

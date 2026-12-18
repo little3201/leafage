@@ -13,55 +13,53 @@
  * limitations under the License.
  */
 
-package top.leafage.hypervisor.logging.listener;
+package top.leafage.auth.handler;
 
 import jakarta.transaction.Transactional;
+import org.postgresql.util.PGobject;
 import org.springframework.context.event.EventListener;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
-import tools.jackson.databind.ObjectMapper;
-import top.leafage.common.logging.constants.LoggingConstant;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 import top.leafage.common.logging.event.OperationLogEvent;
+import top.leafage.common.logging.handler.OperationLogHandler;
 
+import java.sql.SQLException;
 import java.util.Map;
 
 /**
- * Operation log listener.
+ * Persists operation logs.
  *
  * @author wq li
  */
 @Component
-public class OperationLogListener {
+public class JpaOperationLogHandler implements OperationLogHandler {
 
-    private final JdbcTemplate jdbcTemplate;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final JsonMapper jsonMapper;
 
-    public OperationLogListener(JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
+    public JpaOperationLogHandler(JsonMapper jsonMapper) {
+        this.jsonMapper = jsonMapper;
     }
 
-    @Async
-    @EventListener
-    @Transactional
+    @Override
     public void handle(OperationLogEvent event) {
-        jdbcTemplate.update(LoggingConstant.INSERT_SQL,
-                event.getModule(),
-                event.getAction(),
-                event.getTargetId(),
-                toJson(event.getParams()),
-                event.getResponse(),
-                event.getStatus() == null ? null : event.getStatus().name(),
-                event.getDuration(),
-                event.getMessage(),
-                event.getOperatedBy());
+        //
     }
 
-    private String toJson(Map<String, Object> params) {
+    private PGobject toJsonb(Map<String, Object> params) {
         if (params == null) {
             return null;
         }
-        return objectMapper.writeValueAsString(params);
+
+        try {
+            PGobject jsonb = new PGobject();
+            jsonb.setType("jsonb");
+            jsonb.setValue(jsonMapper.writeValueAsString(params));
+            return jsonb;
+        } catch (JacksonException | SQLException e) {
+            throw new IllegalStateException("Operation logs params serialization error:", e);
+        }
     }
 
 }

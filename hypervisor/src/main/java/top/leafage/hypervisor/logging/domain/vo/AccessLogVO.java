@@ -34,7 +34,7 @@ public record AccessLogVO(
         Map<String, Object> body,
         Integer statusCode,
         Long duration,
-        Map<String, Object> response
+        String response
 ) {
     public static AccessLogVO from(AccessLog entity) {
         return new AccessLogVO(

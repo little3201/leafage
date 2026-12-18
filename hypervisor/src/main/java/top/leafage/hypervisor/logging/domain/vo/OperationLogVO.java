@@ -35,7 +35,7 @@ public record OperationLogVO(
         String status,
         long duration,
         String message,
-        String operator,
+        String operatedBy,
         Instant operatedAt
 ) {
     public static OperationLogVO from(OperationLog entity) {
@@ -50,7 +50,7 @@ public record OperationLogVO(
                 entity.getDuration(),
                 entity.getMessage(),
                 entity.getOperatedBy(),
-                entity.getOperatedDate()
+                entity.getOperatedAt()
         );
     }
 }

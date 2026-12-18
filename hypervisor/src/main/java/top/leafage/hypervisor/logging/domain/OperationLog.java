@@ -20,8 +20,6 @@ import jakarta.persistence.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 import org.jspecify.annotations.NonNull;
-import org.springframework.data.annotation.CreatedBy;
-import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import top.leafage.common.data.jpa.domain.JpaAbstractPersistable;
 import top.leafage.common.logging.event.OperationLogEvent;
@@ -60,16 +58,15 @@ public class OperationLog extends JpaAbstractPersistable<@NonNull Long> {
     @Column(columnDefinition = "text")
     private String message;
 
-    @CreatedBy
-    private String operatedBy;
+    private String operatedBy = "";
 
-    @CreatedDate
-    private Instant operatedDate;
+    private Instant operatedAt = Instant.now();
 
     public OperationLog() {
     }
 
-    public OperationLog(String module, String action, Long targetId, Map<String, Object> params, String response, OperationLogEvent.Status status, long duration, String message) {
+    public OperationLog(String module, String action, Long targetId, Map<String, Object> params, String response,
+                        OperationLogEvent.Status status, long duration, String message, String operatedBy, Instant operatedAt) {
         this.module = module;
         this.action = action;
         this.targetId = targetId;
@@ -78,6 +75,8 @@ public class OperationLog extends JpaAbstractPersistable<@NonNull Long> {
         this.status = status;
         this.duration = duration;
         this.message = message;
+        this.operatedBy = operatedBy;
+        this.operatedAt = operatedAt;
     }
 
     public String getModule() {
@@ -148,15 +147,7 @@ public class OperationLog extends JpaAbstractPersistable<@NonNull Long> {
         return operatedBy;
     }
 
-    public void setOperatedBy(String operatedBy) {
-        this.operatedBy = operatedBy;
-    }
-
-    public Instant getOperatedDate() {
-        return operatedDate;
-    }
-
-    public void setOperatedDate(Instant operatedDate) {
-        this.operatedDate = operatedDate;
+    public Instant getOperatedAt() {
+        return operatedAt;
     }
 }
