@@ -20,20 +20,21 @@ import org.jspecify.annotations.NonNull;
 import org.postgresql.util.PGobject;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.data.convert.WritingConverter;
-import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.util.Map;
+
 @WritingConverter
-public class JsonNodeToJsonbConverter implements Converter<JsonNode, PGobject> {
+public class MapToJsonbConverter implements Converter<Map<String, Object>, PGobject> {
 
     private final JsonMapper jsonMapper;
 
-    public JsonNodeToJsonbConverter(JsonMapper jsonMapper) {
+    public MapToJsonbConverter(JsonMapper jsonMapper) {
         this.jsonMapper = jsonMapper;
     }
 
     @Override
-    public PGobject convert(@NonNull JsonNode source) {
+    public PGobject convert(@NonNull Map<String, Object> source) {
         try {
             PGobject target = new PGobject();
             target.setType("jsonb");

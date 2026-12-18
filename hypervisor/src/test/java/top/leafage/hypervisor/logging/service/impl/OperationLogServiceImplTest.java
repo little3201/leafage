@@ -34,6 +34,7 @@ import top.leafage.hypervisor.logging.domain.vo.OperationLogVO;
 import top.leafage.hypervisor.logging.repository.OperationLogRepository;
 
 import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
@@ -64,7 +65,7 @@ class OperationLogServiceImplTest {
         entity = new OperationLog();
         entity.setModule("test");
         entity.setResponse("body");
-        entity.setParams("");
+        entity.setParams(Map.of("id", "1"));
         entity.setAction("test");
         entity.setStatus(OperationLogEvent.Status.SUCCEED);
     }
@@ -89,6 +90,7 @@ class OperationLogServiceImplTest {
         OperationLogVO vo = operationLogService.fetch(ArgumentMatchers.anyLong());
         Assertions.assertNotNull(vo);
         assertEquals("test", vo.module());
+        assertEquals(Map.of("id","1"), vo.params());
         Mockito.verify(operationLogRepository).findById(ArgumentMatchers.anyLong());
     }
 

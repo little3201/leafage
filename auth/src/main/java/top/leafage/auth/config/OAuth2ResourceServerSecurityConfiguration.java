@@ -22,7 +22,6 @@ import org.springframework.core.annotation.Order;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.data.repository.query.SecurityEvaluationContextExtension;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
@@ -45,11 +44,10 @@ public class OAuth2ResourceServerSecurityConfiguration {
      *
      * @param http a {@link HttpSecurity} object
      * @return a {@link SecurityFilterChain} object
-     * @throws Exception if any.
      */
     @Bean
     @Order(3)
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) {
         http.authorizeHttpRequests((authorize) -> authorize.anyRequest().authenticated())
                 .csrf((csrf) -> csrf.ignoringRequestMatchers("/token"))
                 .httpBasic(Customizer.withDefaults())
@@ -66,12 +64,12 @@ public class OAuth2ResourceServerSecurityConfiguration {
 
     @Bean
     public JwtAuthenticationConverter jwtAuthenticationConverter() {
-        JwtGrantedAuthoritiesConverter authoritiesConverter  = new JwtGrantedAuthoritiesConverter();
-        authoritiesConverter .setAuthoritiesClaimName("authorities");
-        authoritiesConverter .setAuthorityPrefix("");
+        JwtGrantedAuthoritiesConverter authoritiesConverter = new JwtGrantedAuthoritiesConverter();
+        authoritiesConverter.setAuthoritiesClaimName("authorities");
+        authoritiesConverter.setAuthorityPrefix("");
 
         JwtAuthenticationConverter jwtAuthenticationConverter = new JwtAuthenticationConverter();
-        jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(authoritiesConverter );
+        jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(authoritiesConverter);
         return jwtAuthenticationConverter;
     }
 

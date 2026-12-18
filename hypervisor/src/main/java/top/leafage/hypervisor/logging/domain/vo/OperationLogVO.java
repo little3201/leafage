@@ -17,7 +17,6 @@
 package top.leafage.hypervisor.logging.domain.vo;
 
 import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import top.leafage.common.logging.event.OperationLogEvent;
 import top.leafage.hypervisor.logging.domain.OperationLog;
@@ -34,7 +33,7 @@ public record OperationLogVO(
         Long id,
         String module,
         String action,
-        JsonNode params,
+        Map<String, Object> params,
         String response,
         OperationLogEvent.Status status,
         long duration,
@@ -55,7 +54,7 @@ public record OperationLogVO(
                 entity.getDuration(),
                 entity.getMessage(),
                 entity.getOperatedBy(),
-                entity.getOperatedDate()
+                entity.getOperatedAt()
         );
     }
 

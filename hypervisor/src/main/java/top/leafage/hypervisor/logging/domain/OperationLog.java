@@ -20,11 +20,11 @@ import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.relational.core.mapping.InsertOnlyProperty;
 import org.springframework.data.relational.core.mapping.Table;
-import tools.jackson.databind.JsonNode;
 import top.leafage.common.data.jdbc.domain.AbstractPersistable;
 import top.leafage.common.logging.event.OperationLogEvent;
 
 import java.time.Instant;
+import java.util.Map;
 
 /**
  * entity class for operation log.
@@ -40,7 +40,7 @@ public class OperationLog extends AbstractPersistable<Long> {
 
     private Long targetId;
 
-    private JsonNode params;
+    private Map<String, Object> params;
 
     private String response;
 
@@ -55,12 +55,12 @@ public class OperationLog extends AbstractPersistable<Long> {
     private String operatedBy;
 
     @CreatedDate
-    private Instant operatedDate;
+    private Instant operatedAt;
 
     public OperationLog() {
     }
 
-    public OperationLog(String module, String action, Long targetId, JsonNode params, String response, OperationLogEvent.Status status, long duration, String message) {
+    public OperationLog(String module, String action, Long targetId, Map<String, Object> params, String response, OperationLogEvent.Status status, long duration, String message) {
         this.module = module;
         this.action = action;
         this.targetId = targetId;
@@ -87,11 +87,11 @@ public class OperationLog extends AbstractPersistable<Long> {
         this.action = action;
     }
 
-    public JsonNode getParams() {
+    public Map<String, Object> getParams() {
         return params;
     }
 
-    public void setParams(JsonNode params) {
+    public void setParams(Map<String, Object> params) {
         this.params = params;
     }
 
@@ -143,11 +143,11 @@ public class OperationLog extends AbstractPersistable<Long> {
         this.operatedBy = operatedBy;
     }
 
-    public Instant getOperatedDate() {
-        return operatedDate;
+    public Instant getOperatedAt() {
+        return operatedAt;
     }
 
-    public void setOperatedDate(Instant operatedDate) {
-        this.operatedDate = operatedDate;
+    public void setOperatedAt(Instant operatedAt) {
+        this.operatedAt = operatedAt;
     }
 }

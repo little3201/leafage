@@ -20,22 +20,25 @@ import org.jspecify.annotations.NonNull;
 import org.postgresql.util.PGobject;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.data.convert.ReadingConverter;
-import tools.jackson.databind.JsonNode;
+import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.util.Map;
+
 @ReadingConverter
-public class JsonbToJsonNodeConverter implements Converter<PGobject, JsonNode> {
+public class JsonbToMapConverter implements Converter<PGobject, Map<String, Object>> {
 
     private final JsonMapper jsonMapper;
 
-    public JsonbToJsonNodeConverter(JsonMapper jsonMapper) {
+    public JsonbToMapConverter(JsonMapper jsonMapper) {
         this.jsonMapper = jsonMapper;
     }
 
     @Override
-    public JsonNode convert(@NonNull PGobject source) {
+    public Map<String, Object> convert(@NonNull PGobject source) {
         try {
-            return jsonMapper.readTree(source.getValue());
+            return jsonMapper.readValue(source.getValue(), new TypeReference<>() {
+            });
         } catch (Exception e) {
             throw new IllegalArgumentException(
                     "Failed to convert jsonb to JsonNode", e);

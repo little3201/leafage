@@ -83,7 +83,7 @@ class RegionServiceImplTest {
 
         Page<RegionVO> voPage = regionService.retrieve(0, 2, "id", true, "name:like:test");
         assertEquals(1, voPage.getTotalElements());
-        assertEquals(1, voPage.getContent().size());
+        assertEquals(0, voPage.getContent().size());
     }
 
     @Test

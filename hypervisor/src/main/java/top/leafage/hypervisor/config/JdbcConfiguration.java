@@ -16,11 +16,12 @@
 
 package top.leafage.hypervisor.config;
 
+import org.jspecify.annotations.NullMarked;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.jdbc.repository.config.AbstractJdbcConfiguration;
 import tools.jackson.databind.json.JsonMapper;
-import top.leafage.hypervisor.config.converter.JsonNodeToJsonbConverter;
-import top.leafage.hypervisor.config.converter.JsonbToJsonNodeConverter;
+import top.leafage.hypervisor.config.converter.MapToJsonbConverter;
+import top.leafage.hypervisor.config.converter.JsonbToMapConverter;
 
 import java.util.List;
 
@@ -36,11 +37,12 @@ public class JdbcConfiguration extends AbstractJdbcConfiguration {
         this.jsonMapper = jsonMapper;
     }
 
+    @NullMarked
     @Override
     protected List<?> userConverters() {
         return List.of(
-                new JsonNodeToJsonbConverter(jsonMapper),
-                new JsonbToJsonNodeConverter(jsonMapper)
+                new MapToJsonbConverter(jsonMapper),
+                new JsonbToMapConverter(jsonMapper)
         );
     }
 }
