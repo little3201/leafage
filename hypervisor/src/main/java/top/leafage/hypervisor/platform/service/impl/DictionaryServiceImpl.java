@@ -28,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
+import top.leafage.common.logging.annotation.OperationLog;
 import top.leafage.hypervisor.platform.domain.Dictionary;
 import top.leafage.hypervisor.platform.domain.dto.DictionaryDTO;
 import top.leafage.hypervisor.platform.domain.vo.DictionaryVO;
@@ -45,6 +46,7 @@ import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NU
  *
  * @author wq li
  */
+@OperationLog("dictionaries")
 @Service
 public class DictionaryServiceImpl implements DictionaryService {
 

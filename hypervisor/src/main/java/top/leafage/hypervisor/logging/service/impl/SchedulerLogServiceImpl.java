@@ -24,6 +24,7 @@ import org.springframework.data.relational.core.query.Criteria;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
+import top.leafage.common.logging.annotation.OperationLog;
 import top.leafage.hypervisor.logging.domain.SchedulerLog;
 import top.leafage.hypervisor.logging.domain.vo.SchedulerLogVO;
 import top.leafage.hypervisor.logging.repository.SchedulerLogRepository;
@@ -40,6 +41,7 @@ import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NU
  *
  * @author wq li
  */
+@OperationLog("schedulerLogs")
 @Service
 public class SchedulerLogServiceImpl implements SchedulerLogService {
 

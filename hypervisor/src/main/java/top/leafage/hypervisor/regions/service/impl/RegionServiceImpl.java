@@ -28,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
+import top.leafage.common.logging.annotation.OperationLog;
 import top.leafage.hypervisor.regions.domain.Region;
 import top.leafage.hypervisor.regions.domain.dto.RegionDTO;
 import top.leafage.hypervisor.regions.domain.vo.RegionVO;
@@ -45,6 +46,7 @@ import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NU
  *
  * @author wq li
  */
+@OperationLog("regions")
 @Service
 public class RegionServiceImpl implements RegionService {
 

@@ -16,9 +16,6 @@
 
 package top.leafage.hypervisor.logging.domain;
 
-import org.springframework.data.annotation.CreatedBy;
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.relational.core.mapping.InsertOnlyProperty;
 import org.springframework.data.relational.core.mapping.Table;
 import top.leafage.common.data.jdbc.domain.AbstractPersistable;
 import top.leafage.common.logging.event.OperationLogEvent;
@@ -50,17 +47,15 @@ public class OperationLog extends AbstractPersistable<Long> {
 
     private String message;
 
-    @CreatedBy
-    @InsertOnlyProperty
     private String operatedBy;
 
-    @CreatedDate
     private Instant operatedAt;
 
     public OperationLog() {
     }
 
-    public OperationLog(String module, String action, Long targetId, Map<String, Object> params, String response, OperationLogEvent.Status status, long duration, String message) {
+    public OperationLog(String module, String action, Long targetId, Map<String, Object> params, String response,
+                        OperationLogEvent.Status status, long duration, String message, String operatedBy, Instant operatedAt) {
         this.module = module;
         this.action = action;
         this.targetId = targetId;
@@ -69,6 +64,8 @@ public class OperationLog extends AbstractPersistable<Long> {
         this.status = status;
         this.duration = duration;
         this.message = message;
+        this.operatedBy = operatedBy;
+        this.operatedAt = operatedAt;
     }
 
     public String getModule() {
@@ -139,15 +136,8 @@ public class OperationLog extends AbstractPersistable<Long> {
         return operatedBy;
     }
 
-    public void setOperatedBy(String operatedBy) {
-        this.operatedBy = operatedBy;
-    }
-
     public Instant getOperatedAt() {
         return operatedAt;
     }
 
-    public void setOperatedAt(Instant operatedAt) {
-        this.operatedAt = operatedAt;
-    }
 }

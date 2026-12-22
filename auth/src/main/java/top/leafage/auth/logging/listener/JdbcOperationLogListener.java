@@ -14,50 +14,50 @@
  *
  */
 
-package top.leafage.auth.handler;
+package top.leafage.auth.logging.listener;
 
 import org.postgresql.util.PGobject;
+import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
-import top.leafage.common.logging.constants.LoggingConstant;
 import top.leafage.common.logging.event.OperationLogEvent;
-import top.leafage.common.logging.handler.OperationLogHandler;
 
 import java.sql.SQLException;
-import java.sql.Timestamp;
 import java.util.Map;
 
 /**
  * Operation log configuration
  */
 @Component
-public class JdbcOperationLogHandler implements OperationLogHandler {
+public class JdbcOperationLogListener {
 
     private final JdbcTemplate jdbcTemplate;
     private final JsonMapper jsonMapper;
 
-    public JdbcOperationLogHandler(JdbcTemplate jdbcTemplate, JsonMapper jsonMapper) {
+    public JdbcOperationLogListener(JdbcTemplate jdbcTemplate, JsonMapper jsonMapper) {
         this.jdbcTemplate = jdbcTemplate;
         this.jsonMapper = jsonMapper;
     }
 
-    @Override
+    @Async
+    @EventListener
     public void handle(OperationLogEvent event) {
-        jdbcTemplate.update(
-                LoggingConstant.INSERT_SQL,
-                event.getModule(),
-                event.getAction(),
-                event.getTargetId(),
-                toJsonb(event.getParams()),
-                event.getResponse(),
-                event.getStatus() == null
-                        ? null : event.getStatus().name(),
-                event.getDuration(),
-                event.getMessage(),
-                event.getOperatedBy(),
-                Timestamp.from(event.getOperatedAt()));
+//        jdbcTemplate.update(
+//                LoggingConstant.INSERT_SQL,
+//                event.getModule(),
+//                event.getAction(),
+//                event.getTargetId(),
+//                toJsonb(event.getParams()),
+//                event.getResponse(),
+//                event.getStatus() == null
+//                        ? null : event.getStatus().name(),
+//                event.getDuration(),
+//                event.getMessage(),
+//                event.getOperatedBy(),
+//                Timestamp.from(event.getOperatedAt()));
     }
 
     private PGobject toJsonb(Map<String, Object> params) {

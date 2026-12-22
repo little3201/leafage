@@ -67,7 +67,7 @@ public interface RegionRepository extends CrudRepository<Region, Long> {
      * @param superiorIds The pk of superiors.
      * @return The count of records.
      */
-    @Query(value = "SELECT superior_id, COUNT(id) as count FROM dictionaries WHERE superior_id IN (:superiorIds) GROUP BY superior_id",
+    @Query(value = "SELECT superior_id, COUNT(id) as count FROM regions WHERE superior_id IN (:superiorIds) GROUP BY superior_id",
             rowMapperClass = SuperiorCountRowMapper.class)
     List<Object[]> countBySuperiorIdsGrouped(@Param("superiorIds") Collection<Long> superiorIds);
 
