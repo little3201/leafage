@@ -13,17 +13,13 @@
  * limitations under the License.
  */
 
-package top.leafage.auth.handler;
+package top.leafage.auth.logging.listener;
 
-import jakarta.transaction.Transactional;
 import org.postgresql.util.PGobject;
-import org.springframework.context.event.EventListener;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 import top.leafage.common.logging.event.OperationLogEvent;
-import top.leafage.common.logging.handler.OperationLogHandler;
 
 import java.sql.SQLException;
 import java.util.Map;
@@ -34,15 +30,15 @@ import java.util.Map;
  * @author wq li
  */
 @Component
-public class JpaOperationLogHandler implements OperationLogHandler {
+public class JpaOperationLogListener {
 
     private final JsonMapper jsonMapper;
 
-    public JpaOperationLogHandler(JsonMapper jsonMapper) {
+    public JpaOperationLogListener(JsonMapper jsonMapper) {
         this.jsonMapper = jsonMapper;
     }
 
-    @Override
+
     public void handle(OperationLogEvent event) {
         //
     }

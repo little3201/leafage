@@ -13,11 +13,12 @@
  * limitations under the License.
  */
 
-package top.leafage.hypervisor.handler;
+package top.leafage.hypervisor.logging.listener;
 
+import org.springframework.context.event.EventListener;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 import top.leafage.common.logging.event.OperationLogEvent;
-import top.leafage.common.logging.handler.OperationLogHandler;
 import top.leafage.hypervisor.logging.domain.OperationLog;
 import top.leafage.hypervisor.logging.repository.OperationLogRepository;
 
@@ -27,15 +28,16 @@ import top.leafage.hypervisor.logging.repository.OperationLogRepository;
  * @author wq li
  */
 @Component
-public class JpaOperationLogHandler implements OperationLogHandler {
+public class JpaOperationLogListener {
 
     private final OperationLogRepository operationLogRepository;
 
-    public JpaOperationLogHandler(OperationLogRepository operationLogRepository) {
+    public JpaOperationLogListener(OperationLogRepository operationLogRepository) {
         this.operationLogRepository = operationLogRepository;
     }
 
-    @Override
+    @Async
+    @EventListener
     public void handle(OperationLogEvent event) {
         OperationLog operationLog = new OperationLog(event.getModule(),
                 event.getAction(),
