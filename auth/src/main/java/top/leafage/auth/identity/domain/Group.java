@@ -124,11 +124,7 @@ public class Group extends JpaAbstractAuditable<@NonNull String, @NonNull Long> 
             if (!role.isEnabled()) {
                 continue;
             }
-            if (role.isBuiltIn()) {
-                this.getAuthorities().add(
-                        "ROLE_" + role.getCode()
-                );
-            }
+            this.getAuthorities().add("ROLE_" + role.getCode());
 
             for (RolePrivilege rp : role.getRolePrivileges()) {
                 if (!rp.getPrivilege().isEnabled()) {

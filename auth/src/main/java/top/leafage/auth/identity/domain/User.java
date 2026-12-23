@@ -96,11 +96,7 @@ public class User extends JpaAbstractAuditable<@NonNull String, @NonNull Long> {
             if (!role.isEnabled()) {
                 continue;
             }
-            if (role.isBuiltIn()) {
-                authorities.add(
-                        "ROLE_" + role.getCode()
-                );
-            }
+            authorities.add("ROLE_" + role.getCode());
 
             for (RolePrivilege rp : role.getRolePrivileges()) {
                 if (!rp.getPrivilege().isEnabled()) {

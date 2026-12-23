@@ -44,8 +44,6 @@ public class Role extends JpaAbstractAuditable<@NonNull String, @NonNull Long> {
     @Column(unique = true, nullable = false)
     private String code;
 
-    private boolean builtIn = false;
-
     private boolean enabled = true;
 
     public Role() {
@@ -71,14 +69,6 @@ public class Role extends JpaAbstractAuditable<@NonNull String, @NonNull Long> {
 
     public void setCode(String code) {
         this.code = code;
-    }
-
-    public boolean isBuiltIn() {
-        return builtIn;
-    }
-
-    public void setBuiltIn(boolean builtIn) {
-        this.builtIn = builtIn;
     }
 
     public boolean isEnabled() {

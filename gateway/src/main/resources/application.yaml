@@ -22,7 +22,7 @@ spring:
             - id: auth_route
               uri: ${AUTH_URI:http://127.0.0.1:8761}
               predicates:
-              - Path=/userinfo,/oauth2/**,/connect/logout
+              - Path=/oauth2/**
             - id: auth
               uri: ${AUTH_URI:http://127.0.0.1:8761}
               predicates:
