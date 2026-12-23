@@ -31,7 +31,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import top.leafage.hypervisor.logging.domain.vo.OperationLogVO;
 import top.leafage.hypervisor.logging.service.OperationLogService;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -59,7 +59,7 @@ class OperationLogControllerTest {
 
     @BeforeEach
     void setUp() {
-        vo = new OperationLogVO(1L, "test", "create", 1L, null, "test", "SUCCEED", 1234L, "test", "test", LocalDateTime.now());
+        vo = new OperationLogVO(1L, "test", "create", 1L, null, "test", "SUCCEED", 1234L, "test", "test", Instant.now());
     }
 
     @Test
