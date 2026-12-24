@@ -34,8 +34,6 @@ public class Role extends AbstractAuditable<String, Long> {
 
     private String code;
 
-    private boolean builtIn = false;
-
     @MappedCollection(idColumn = "role_id")
     private Set<RolePrivilege> rolePrivileges;
 
@@ -71,14 +69,6 @@ public class Role extends AbstractAuditable<String, Long> {
 
     public void setRolePrivileges(Set<RolePrivilege> rolePrivileges) {
         this.rolePrivileges = rolePrivileges;
-    }
-
-    public boolean isBuiltIn() {
-        return builtIn;
-    }
-
-    public void setBuiltIn(boolean builtIn) {
-        this.builtIn = builtIn;
     }
 
     public boolean isEnabled() {

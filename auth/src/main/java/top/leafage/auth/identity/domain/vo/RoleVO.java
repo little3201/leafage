@@ -26,7 +26,6 @@ public record RoleVO(
         Long id,
         String name,
         String code,
-        boolean builtIn,
         boolean enabled
 ) {
     public static RoleVO from(Role entity) {
@@ -34,7 +33,6 @@ public record RoleVO(
                 entity.getId(),
                 entity.getName(),
                 entity.getCode(),
-                entity.isBuiltIn(),
                 entity.isEnabled()
         );
     }
