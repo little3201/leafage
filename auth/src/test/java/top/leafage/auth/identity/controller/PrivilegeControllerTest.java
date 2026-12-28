@@ -29,11 +29,11 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
-import tools.jackson.databind.ObjectMapper;
-import top.leafage.common.data.core.domain.TreeNode;
+import tools.jackson.databind.json.JsonMapper;
 import top.leafage.auth.identity.domain.dto.PrivilegeDTO;
 import top.leafage.auth.identity.domain.vo.PrivilegeVO;
 import top.leafage.auth.identity.service.PrivilegeService;
+import top.leafage.common.data.core.domain.TreeNode;
 
 import java.util.Collections;
 import java.util.List;
@@ -60,7 +60,7 @@ class PrivilegeControllerTest {
     private MockMvcTester mvc;
 
     @Autowired
-    private ObjectMapper mapper;
+    private JsonMapper mapper;
 
     @MockitoBean
     private PrivilegeService privilegeService;

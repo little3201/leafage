@@ -30,10 +30,10 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.web.multipart.MultipartFile;
-import tools.jackson.databind.ObjectMapper;
-import top.leafage.hypervisor.files.domain.vo.FileStatisticsVO;
+import tools.jackson.databind.json.JsonMapper;
 import top.leafage.hypervisor.files.domain.dto.FileRecordDTO;
 import top.leafage.hypervisor.files.domain.vo.FileRecordVO;
+import top.leafage.hypervisor.files.domain.vo.FileStatisticsVO;
 import top.leafage.hypervisor.files.service.FileRecordService;
 
 import java.time.LocalDateTime;
@@ -59,7 +59,7 @@ class FileControllerTest {
     private MockMvcTester mvc;
 
     @Autowired
-    private ObjectMapper mapper;
+    private JsonMapper mapper;
 
     @MockitoBean
     private FileRecordService fileRecordService;

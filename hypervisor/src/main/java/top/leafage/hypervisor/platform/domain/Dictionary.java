@@ -19,7 +19,6 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
 import jakarta.persistence.Table;
-import org.jspecify.annotations.NonNull;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import top.leafage.common.data.jpa.domain.JpaAbstractAuditable;
 
@@ -31,7 +30,7 @@ import top.leafage.common.data.jpa.domain.JpaAbstractAuditable;
 @Entity
 @EntityListeners(AuditingEntityListener.class)
 @Table(name = "dictionaries")
-public class Dictionary extends JpaAbstractAuditable<@NonNull String, @NonNull Long> {
+public class Dictionary extends JpaAbstractAuditable<String, Long> {
 
     @Column(nullable = false, length = 50)
     private String name;

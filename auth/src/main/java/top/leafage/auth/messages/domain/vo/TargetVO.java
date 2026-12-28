@@ -28,7 +28,7 @@ public record TargetVO(
 ) {
     public static TargetVO from(MessageTarget entity, String name) {
         return new TargetVO(
-                entity.getId(),
+                entity.getTargetId(),
                 name
         );
     }

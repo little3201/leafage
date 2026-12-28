@@ -15,10 +15,10 @@
 package top.leafage.auth.identity.service;
 
 import org.jspecify.annotations.NonNull;
-import top.leafage.common.data.core.domain.TreeNode;
-import top.leafage.common.data.jpa.JpaCrudService;
 import top.leafage.auth.identity.domain.dto.PrivilegeDTO;
 import top.leafage.auth.identity.domain.vo.PrivilegeVO;
+import top.leafage.common.data.core.domain.TreeNode;
+import top.leafage.common.data.jpa.JpaCrudService;
 
 import java.util.List;
 

@@ -16,11 +16,10 @@
 package top.leafage.auth.messages.domain;
 
 import jakarta.persistence.*;
-import org.jspecify.annotations.NonNull;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import top.leafage.common.data.jpa.domain.JpaAbstractAuditable;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 /**
  * entity class for message.
@@ -30,7 +29,7 @@ import java.time.LocalDateTime;
 @Entity
 @EntityListeners(AuditingEntityListener.class)
 @Table(name = "message_inbox")
-public class MessageInbox extends JpaAbstractAuditable<@NonNull String, @NonNull Long> {
+public class MessageInbox extends JpaAbstractAuditable<String, Long> {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "message_id", nullable = false)
@@ -45,7 +44,7 @@ public class MessageInbox extends JpaAbstractAuditable<@NonNull String, @NonNull
     @Enumerated(EnumType.STRING)
     private Status status = Status.UNREAD;
 
-    private LocalDateTime readAt;
+    private Instant readAt;
 
     public MessageInbox() {
     }
@@ -84,11 +83,11 @@ public class MessageInbox extends JpaAbstractAuditable<@NonNull String, @NonNull
         this.status = status;
     }
 
-    public LocalDateTime getReadAt() {
+    public Instant getReadAt() {
         return readAt;
     }
 
-    public void setReadAt(LocalDateTime readAt) {
+    public void setReadAt(Instant readAt) {
         this.readAt = readAt;
     }
 }

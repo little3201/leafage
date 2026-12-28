@@ -15,9 +15,9 @@
 
 package top.leafage.auth.messages.service;
 
-import top.leafage.common.data.jpa.JpaCrudService;
 import top.leafage.auth.messages.domain.dto.MessageDTO;
 import top.leafage.auth.messages.domain.vo.MessageVO;
+import top.leafage.common.data.jpa.JpaCrudService;
 
 /**
  * Message service.

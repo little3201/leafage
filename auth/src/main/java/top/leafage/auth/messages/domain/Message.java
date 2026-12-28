@@ -16,11 +16,10 @@
 package top.leafage.auth.messages.domain;
 
 import jakarta.persistence.*;
-import org.jspecify.annotations.NonNull;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import top.leafage.common.data.jpa.domain.JpaAbstractAuditable;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -32,7 +31,7 @@ import java.util.Set;
 @Entity
 @EntityListeners(AuditingEntityListener.class)
 @Table(name = "messages")
-public class Message extends JpaAbstractAuditable<@NonNull String, @NonNull Long> {
+public class Message extends JpaAbstractAuditable<String, Long> {
 
     private String title;
 
@@ -46,15 +45,11 @@ public class Message extends JpaAbstractAuditable<@NonNull String, @NonNull Long
     @Enumerated(EnumType.STRING)
     private Status status = Status.DRAFT;
 
-    @OneToMany(
-            mappedBy = "message",
-            fetch = FetchType.LAZY,
-            cascade = CascadeType.ALL,
-            orphanRemoval = true
-    )
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "message_id")
     private Set<MessageTarget> targets = new HashSet<>();
 
-    private LocalDateTime publishedAt;
+    private Instant publishedAt;
 
     public Message() {
     }
@@ -81,7 +76,6 @@ public class Message extends JpaAbstractAuditable<@NonNull String, @NonNull Long
 
     public void addTarget(MessageTarget.TargetType type, Long targetId) {
         MessageTarget target = new MessageTarget(
-                this,
                 type,
                 targetId
         );
@@ -142,11 +136,11 @@ public class Message extends JpaAbstractAuditable<@NonNull String, @NonNull Long
         this.targets = targets;
     }
 
-    public LocalDateTime getPublishedAt() {
+    public Instant getPublishedAt() {
         return publishedAt;
     }
 
-    public void setPublishedAt(LocalDateTime publishedAt) {
+    public void setPublishedAt(Instant publishedAt) {
         this.publishedAt = publishedAt;
     }
 }

@@ -16,9 +16,8 @@
 package top.leafage.auth.messages.domain;
 
 import jakarta.persistence.*;
-import org.jspecify.annotations.NonNull;
-import org.springframework.data.jpa.domain.AbstractPersistable;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
+import top.leafage.common.data.jpa.domain.JpaAbstractPersistable;
 
 /**
  * entity class for message.
@@ -28,11 +27,7 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 @Entity
 @EntityListeners(AuditingEntityListener.class)
 @Table(name = "message_targets")
-public class MessageTarget extends AbstractPersistable<@NonNull Long> {
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "message_id")
-    private Message message;
+public class MessageTarget extends JpaAbstractPersistable<Long> {
 
     @Enumerated(EnumType.STRING)
     private TargetType type;
@@ -49,18 +44,9 @@ public class MessageTarget extends AbstractPersistable<@NonNull Long> {
     public MessageTarget() {
     }
 
-    public MessageTarget(Message message, TargetType type, Long targetId) {
-        this.message = message;
+    public MessageTarget(TargetType type, Long targetId) {
         this.type = type;
         this.targetId = targetId;
-    }
-
-    public Message getMessage() {
-        return message;
-    }
-
-    public void setMessage(Message message) {
-        this.message = message;
     }
 
     public TargetType getType() {

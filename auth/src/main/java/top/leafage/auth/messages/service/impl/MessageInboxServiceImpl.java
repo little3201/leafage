@@ -24,11 +24,11 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
-import top.leafage.common.logging.annotation.OperationLog;
 import top.leafage.auth.messages.domain.MessageInbox;
 import top.leafage.auth.messages.domain.vo.MessageInboxVO;
 import top.leafage.auth.messages.repository.MessageInboxRepository;
 import top.leafage.auth.messages.service.MessageInboxService;
+import top.leafage.common.logging.annotation.OperationLog;
 
 import java.util.List;
 import java.util.Objects;

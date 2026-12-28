@@ -16,7 +16,6 @@
 package top.leafage.hypervisor.docs.domain;
 
 import jakarta.persistence.*;
-import org.jspecify.annotations.NonNull;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import top.leafage.common.data.jpa.domain.JpaAbstractAuditable;
 
@@ -28,7 +27,7 @@ import top.leafage.common.data.jpa.domain.JpaAbstractAuditable;
 @Entity
 @EntityListeners(AuditingEntityListener.class)
 @Table(name = "reports")
-public class Report extends JpaAbstractAuditable<@NonNull String, @NonNull Long> {
+public class Report extends JpaAbstractAuditable<String, Long> {
 
     private String title;
 

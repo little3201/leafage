@@ -16,7 +16,6 @@
 package top.leafage.hypervisor.schedulers.domain;
 
 import jakarta.persistence.*;
-import org.jspecify.annotations.NonNull;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import top.leafage.common.data.jpa.domain.JpaAbstractAuditable;
 
@@ -30,7 +29,7 @@ import java.time.Instant;
 @Entity
 @EntityListeners(AuditingEntityListener.class)
 @Table(name = "schedulers")
-public class Scheduler extends JpaAbstractAuditable<@NonNull String, @NonNull Long> {
+public class Scheduler extends JpaAbstractAuditable<String, Long> {
 
     private String name;
 

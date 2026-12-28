@@ -15,6 +15,7 @@
 
 package top.leafage.hypervisor.docs.service.impl;
 
+import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -34,7 +35,6 @@ import top.leafage.hypervisor.docs.domain.vo.ArchiveVO;
 import top.leafage.hypervisor.docs.repository.ArchiveRepository;
 import top.leafage.hypervisor.docs.repository.SectionRepository;
 
-import jakarta.persistence.EntityNotFoundException;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;

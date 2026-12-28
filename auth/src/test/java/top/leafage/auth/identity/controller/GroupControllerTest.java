@@ -29,8 +29,7 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
-import tools.jackson.databind.ObjectMapper;
-import top.leafage.common.data.core.domain.TreeNode;
+import tools.jackson.databind.json.JsonMapper;
 import top.leafage.auth.identity.domain.dto.GroupDTO;
 import top.leafage.auth.identity.domain.dto.PrivilegeActionsDTO;
 import top.leafage.auth.identity.domain.vo.GroupVO;
@@ -38,6 +37,7 @@ import top.leafage.auth.identity.domain.vo.PrivilegeActionsVO;
 import top.leafage.auth.identity.domain.vo.RoleVO;
 import top.leafage.auth.identity.domain.vo.UserVO;
 import top.leafage.auth.identity.service.GroupService;
+import top.leafage.common.data.core.domain.TreeNode;
 
 import java.util.Collections;
 import java.util.List;
@@ -63,7 +63,7 @@ class GroupControllerTest {
     private MockMvcTester mvc;
 
     @Autowired
-    private ObjectMapper mapper;
+    private JsonMapper mapper;
 
     @MockitoBean
     private GroupService groupService;

@@ -17,7 +17,7 @@ package top.leafage.auth.messages.domain.vo;
 
 import top.leafage.auth.messages.domain.Message;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
 
@@ -35,7 +35,7 @@ public record MessageVO(
         Message.Scope scope,
         List<TargetVO> targets,
         Message.Status status,
-        LocalDateTime publishedAt
+        Instant publishedAt
 ) {
     public static MessageVO from(Message entity) {
         return MessageVO.from(entity, Collections.emptyList());

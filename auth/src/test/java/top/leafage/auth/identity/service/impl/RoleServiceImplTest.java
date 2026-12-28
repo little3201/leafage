@@ -28,12 +28,16 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.test.util.ReflectionTestUtils;
-import top.leafage.auth.identity.domain.*;
+import top.leafage.auth.identity.domain.Privilege;
+import top.leafage.auth.identity.domain.Role;
+import top.leafage.auth.identity.domain.RolePrivilege;
 import top.leafage.auth.identity.domain.dto.PrivilegeActionsDTO;
 import top.leafage.auth.identity.domain.dto.RoleDTO;
 import top.leafage.auth.identity.domain.vo.PrivilegeActionsVO;
 import top.leafage.auth.identity.domain.vo.RoleVO;
-import top.leafage.auth.identity.repository.*;
+import top.leafage.auth.identity.repository.PrivilegeRepository;
+import top.leafage.auth.identity.repository.RolePrivilegeRepository;
+import top.leafage.auth.identity.repository.RoleRepository;
 import top.leafage.auth.identity.service.AuthoritySyncService;
 
 import java.util.List;

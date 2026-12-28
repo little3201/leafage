@@ -27,8 +27,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
-import top.leafage.auth.identity.service.PatrolService;
 import top.leafage.auth.identity.domain.vo.UserVO;
+import top.leafage.auth.identity.service.PatrolService;
 import top.leafage.auth.identity.service.UserService;
 
 import java.util.List;

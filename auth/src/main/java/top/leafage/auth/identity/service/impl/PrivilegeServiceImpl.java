@@ -25,22 +25,22 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
 import org.springframework.util.CollectionUtils;
-import top.leafage.common.data.core.domain.TreeNode;
-import top.leafage.common.logging.annotation.OperationLog;
 import top.leafage.auth.identity.domain.Privilege;
 import top.leafage.auth.identity.domain.dto.PrivilegeDTO;
 import top.leafage.auth.identity.domain.vo.PrivilegeVO;
 import top.leafage.auth.identity.repository.PrivilegeRepository;
 import top.leafage.auth.identity.service.AuthoritySyncService;
 import top.leafage.auth.identity.service.PrivilegeService;
+import top.leafage.common.data.core.domain.TreeNode;
+import top.leafage.common.logging.annotation.OperationLog;
 
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static top.leafage.common.data.core.converter.ModelToTreeNodeConverter.toTree;
 import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
 import static top.leafage.common.core.constants.GlobalConstant._MUST_NOT_BE_NULL;
+import static top.leafage.common.data.core.converter.ModelToTreeNodeConverter.toTree;
 
 /**
  * Privilege service impl.

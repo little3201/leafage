@@ -28,7 +28,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
-import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import top.leafage.hypervisor.schedulers.domain.Scheduler;
 import top.leafage.hypervisor.schedulers.domain.dto.SchedulerDTO;
 import top.leafage.hypervisor.schedulers.domain.vo.SchedulerVO;
@@ -51,7 +51,7 @@ class SchedulerControllerTest {
     private MockMvcTester mvc;
 
     @Autowired
-    private ObjectMapper mapper;
+    private JsonMapper mapper;
 
     @MockitoBean
     private SchedulerService schedulerService;

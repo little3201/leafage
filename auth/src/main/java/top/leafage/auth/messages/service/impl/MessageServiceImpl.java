@@ -24,7 +24,6 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
-import org.springframework.util.CollectionUtils;
 import top.leafage.auth.identity.domain.Group;
 import top.leafage.auth.identity.domain.Role;
 import top.leafage.auth.identity.domain.User;
@@ -39,10 +38,10 @@ import top.leafage.auth.messages.domain.vo.MessageVO;
 import top.leafage.auth.messages.domain.vo.TargetVO;
 import top.leafage.auth.messages.repository.MessageInboxRepository;
 import top.leafage.auth.messages.repository.MessageRepository;
-import top.leafage.auth.messages.repository.MessageTargetRepository;
 import top.leafage.auth.messages.service.MessageService;
 import top.leafage.common.logging.annotation.OperationLog;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -62,7 +61,6 @@ public class MessageServiceImpl implements MessageService {
 
     private final MessageRepository messageRepository;
     private final MessageInboxRepository messageInboxRepository;
-    private final MessageTargetRepository messageTargetRepository;
 
     private final UserRepository userRepository;
     private final GroupRepository groupRepository;
@@ -71,15 +69,13 @@ public class MessageServiceImpl implements MessageService {
     /**
      * Constructor for MessageServiceImpl.
      *
-     * @param messageRepository       a {@link MessageRepository} object
-     * @param messageInboxRepository  a {@link MessageInboxRepository} object
-     * @param messageTargetRepository a {@link MessageTargetRepository} object
+     * @param messageRepository      a {@link MessageRepository} object
+     * @param messageInboxRepository a {@link MessageInboxRepository} object
      */
     public MessageServiceImpl(MessageRepository messageRepository, MessageInboxRepository messageInboxRepository,
-                              MessageTargetRepository messageTargetRepository, UserRepository userRepository, GroupRepository groupRepository, RoleRepository roleRepository) {
+                              UserRepository userRepository, GroupRepository groupRepository, RoleRepository roleRepository) {
         this.messageRepository = messageRepository;
         this.messageInboxRepository = messageInboxRepository;
-        this.messageTargetRepository = messageTargetRepository;
         this.userRepository = userRepository;
         this.groupRepository = groupRepository;
         this.roleRepository = roleRepository;
@@ -96,26 +92,20 @@ public class MessageServiceImpl implements MessageService {
                 buildPredicate(filters, cb, root).orElse(null);
 
         Page<Message> messagePage = messageRepository.findAll(spec, pageable);
-        List<Long> ids = messagePage.getContent()
+        List<MessageTarget> targets = messagePage.getContent()
                 .stream()
-                .map(Message::getId)
+                .flatMap(message -> message.getTargets().stream())
                 .toList();
-
-        List<MessageTarget> targets =
-                messageTargetRepository.findByMessageIdIn(ids);
-
-        Map<Long, List<MessageTarget>> targetMap =
-                targets.stream()
-                        .collect(Collectors.groupingBy(
-                                t -> t.getMessage().getId()
-                        ));
 
         Map<Long, String> users = resolveTargetUsers(targets);
         Map<Long, String> groups = resolveTargetGroups(targets);
         Map<Long, String> roles = resolveTargetRoles(targets);
 
         return messagePage.map(message ->
-                MessageVO.from(message, resolveTargets(targetMap.getOrDefault(message.getId(), List.of()), users, groups, roles))
+                MessageVO.from(
+                        message,
+                        resolveTargets(message.getTargets(), users, groups, roles)
+                )
         );
     }
 
@@ -253,7 +243,7 @@ public class MessageServiceImpl implements MessageService {
         return revoked > 0;
     }
 
-    private List<TargetVO> resolveTargets(List<MessageTarget> targets, Map<Long, String> userNames,
+    private List<TargetVO> resolveTargets(Collection<MessageTarget> targets, Map<Long, String> userNames,
                                           Map<Long, String> groupNames, Map<Long, String> roleNames) {
         return targets.stream()
                 .map(target -> {

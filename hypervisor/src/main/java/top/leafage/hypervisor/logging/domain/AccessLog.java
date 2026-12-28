@@ -22,7 +22,6 @@ import jakarta.persistence.EntityListeners;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
-import org.jspecify.annotations.NonNull;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import top.leafage.common.data.jpa.domain.JpaAbstractAuditable;
 
@@ -37,7 +36,7 @@ import java.util.Map;
 @Entity
 @EntityListeners(AuditingEntityListener.class)
 @Table(name = "access_logs")
-public class AccessLog extends JpaAbstractAuditable<@NonNull String, @NonNull Long> {
+public class AccessLog extends JpaAbstractAuditable<String, Long> {
 
     private String url;
 

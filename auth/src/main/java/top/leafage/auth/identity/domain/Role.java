@@ -15,7 +15,6 @@
 package top.leafage.auth.identity.domain;
 
 import jakarta.persistence.*;
-import org.jspecify.annotations.NonNull;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import top.leafage.common.data.jpa.domain.JpaAbstractAuditable;
 
@@ -30,7 +29,7 @@ import java.util.Set;
 @Entity
 @EntityListeners(AuditingEntityListener.class)
 @Table(name = "roles")
-public class Role extends JpaAbstractAuditable<@NonNull String, @NonNull Long> {
+public class Role extends JpaAbstractAuditable<String, Long> {
 
     /**
      * role privileges

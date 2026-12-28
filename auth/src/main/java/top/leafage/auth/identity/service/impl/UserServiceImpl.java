@@ -22,7 +22,6 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
-import top.leafage.common.logging.annotation.OperationLog;
 import top.leafage.auth.identity.domain.Role;
 import top.leafage.auth.identity.domain.User;
 import top.leafage.auth.identity.domain.dto.UserDTO;
@@ -31,6 +30,7 @@ import top.leafage.auth.identity.domain.vo.UserVO;
 import top.leafage.auth.identity.repository.RoleRepository;
 import top.leafage.auth.identity.repository.UserRepository;
 import top.leafage.auth.identity.service.UserService;
+import top.leafage.common.logging.annotation.OperationLog;
 
 import java.util.List;
 import java.util.Set;

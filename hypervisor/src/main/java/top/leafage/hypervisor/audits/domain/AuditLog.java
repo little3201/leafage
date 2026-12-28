@@ -19,7 +19,6 @@ package top.leafage.hypervisor.audits.domain;
 import jakarta.persistence.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
-import org.jspecify.annotations.NonNull;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import top.leafage.common.data.jpa.domain.JpaAbstractAuditable;
 
@@ -34,7 +33,7 @@ import java.util.Map;
 @Entity
 @EntityListeners(AuditingEntityListener.class)
 @Table(name = "audit_logs")
-public class AuditLog extends JpaAbstractAuditable<@NonNull String, @NonNull Long> {
+public class AuditLog extends JpaAbstractAuditable<String, Long> {
 
     private String module;
 

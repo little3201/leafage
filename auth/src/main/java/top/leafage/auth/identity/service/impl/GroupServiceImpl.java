@@ -26,10 +26,6 @@ import org.springframework.util.Assert;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 import top.leafage.auth.identity.domain.*;
-import top.leafage.auth.identity.repository.*;
-import top.leafage.common.data.core.domain.TreeNode;
-import top.leafage.common.logging.annotation.OperationLog;
-import top.leafage.auth.identity.domain.*;
 import top.leafage.auth.identity.domain.dto.GroupDTO;
 import top.leafage.auth.identity.domain.dto.PrivilegeActionsDTO;
 import top.leafage.auth.identity.domain.vo.GroupVO;
@@ -38,14 +34,16 @@ import top.leafage.auth.identity.domain.vo.RoleVO;
 import top.leafage.auth.identity.domain.vo.UserVO;
 import top.leafage.auth.identity.repository.*;
 import top.leafage.auth.identity.service.GroupService;
+import top.leafage.common.data.core.domain.TreeNode;
+import top.leafage.common.logging.annotation.OperationLog;
 
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import static top.leafage.common.data.core.converter.ModelToTreeNodeConverter.toTree;
 import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
 import static top.leafage.common.core.constants.GlobalConstant._MUST_NOT_BE_NULL;
+import static top.leafage.common.data.core.converter.ModelToTreeNodeConverter.toTree;
 
 
 /**

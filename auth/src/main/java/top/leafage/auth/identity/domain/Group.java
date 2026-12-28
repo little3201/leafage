@@ -15,7 +15,6 @@
 package top.leafage.auth.identity.domain;
 
 import jakarta.persistence.*;
-import org.jspecify.annotations.NonNull;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import top.leafage.common.data.jpa.domain.JpaAbstractAuditable;
 
@@ -30,7 +29,7 @@ import java.util.Set;
 @Entity
 @EntityListeners(AuditingEntityListener.class)
 @Table(name = "groups")
-public class Group extends JpaAbstractAuditable<@NonNull String, @NonNull Long> {
+public class Group extends JpaAbstractAuditable<String, Long> {
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(name = "group_members",

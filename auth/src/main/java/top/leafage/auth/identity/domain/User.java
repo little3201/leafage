@@ -16,7 +16,6 @@ package top.leafage.auth.identity.domain;
 
 
 import jakarta.persistence.*;
-import org.jspecify.annotations.NonNull;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import top.leafage.common.data.jpa.domain.JpaAbstractAuditable;
 
@@ -31,7 +30,7 @@ import java.util.Set;
 @Entity
 @EntityListeners(AuditingEntityListener.class)
 @Table(name = "users")
-public class User extends JpaAbstractAuditable<@NonNull String, @NonNull Long> {
+public class User extends JpaAbstractAuditable<String, Long> {
 
     @Column(unique = true, nullable = false)
     private String username;

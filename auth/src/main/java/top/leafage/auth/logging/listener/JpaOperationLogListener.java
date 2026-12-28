@@ -15,10 +15,10 @@
 
 package top.leafage.auth.logging.listener;
 
+import tools.jackson.databind.json.JsonMapper;
 import org.postgresql.util.PGobject;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
-import tools.jackson.databind.json.JsonMapper;
 import top.leafage.common.logging.event.OperationLogEvent;
 
 import java.sql.SQLException;

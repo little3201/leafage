@@ -22,12 +22,16 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentMatchers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.test.util.ReflectionTestUtils;
+import top.leafage.auth.identity.domain.Group;
+import top.leafage.auth.identity.domain.Role;
+import top.leafage.auth.identity.domain.User;
 import top.leafage.auth.identity.repository.GroupRepository;
 import top.leafage.auth.identity.repository.RoleRepository;
 import top.leafage.auth.identity.repository.UserRepository;
@@ -37,7 +41,6 @@ import top.leafage.auth.messages.domain.dto.MessageDTO;
 import top.leafage.auth.messages.domain.vo.MessageVO;
 import top.leafage.auth.messages.repository.MessageInboxRepository;
 import top.leafage.auth.messages.repository.MessageRepository;
-import top.leafage.auth.messages.repository.MessageTargetRepository;
 
 import java.util.List;
 import java.util.Optional;
@@ -62,9 +65,6 @@ class MessageServiceImplTest {
 
     @Mock
     private MessageInboxRepository messageInboxRepository;
-
-    @Mock
-    private MessageTargetRepository messageTargetRepository;
 
     @Mock
     private UserRepository userRepository;
@@ -96,22 +96,54 @@ class MessageServiceImplTest {
     @Test
     void retrieve() {
         ReflectionTestUtils.setField(entity, "id", 1L);
-        List<MessageTarget> targets = List.of(
-                new MessageTarget(entity, MessageTarget.TargetType.USER, 2L),
-                new MessageTarget(entity, MessageTarget.TargetType.GROUP, 3L),
-                new MessageTarget(entity, MessageTarget.TargetType.ROLE, 4L)
-        );
+
+        entity.addTarget(MessageTarget.TargetType.USER, 2L);
+        entity.addTarget(MessageTarget.TargetType.GROUP, 3L);
+        entity.addTarget(MessageTarget.TargetType.ROLE, 4L);
+
         Page<Message> page = new PageImpl<>(List.of(entity));
 
-        when(messageRepository.findAll(ArgumentMatchers.<Specification<Message>>any(),
-                any(Pageable.class))).thenReturn(page);
-        when(messageTargetRepository.findByMessageIdIn(anyList())).thenReturn(targets);
+        when(messageRepository.findAll(
+                ArgumentMatchers.<Specification<Message>>any(),
+                any(Pageable.class)
+        )).thenReturn(page);
 
-        Page<MessageVO> voPage = messageService.retrieve(0, 2, "id", true, "test");
+        User user = new User();
+        ReflectionTestUtils.setField(user, "id", 2L);
+        user.setUsername("user");
+
+        Group group = new Group();
+        ReflectionTestUtils.setField(group, "id", 3L);
+        group.setName("group");
+
+        Role role = new Role();
+        ReflectionTestUtils.setField(role, "id", 4L);
+        role.setName("role");
+
+        when(userRepository.findAllById(List.of(2L)))
+                .thenReturn(List.of(user));
+
+        when(groupRepository.findAllById(List.of(3L)))
+                .thenReturn(List.of(group));
+
+        when(roleRepository.findAllById(List.of(4L)))
+                .thenReturn(List.of(role));
+
+        Page<MessageVO> voPage =
+                messageService.retrieve(0, 2, "id", true, "test");
+
         assertEquals(1, voPage.getTotalElements());
         assertEquals(1, voPage.getContent().size());
         assertEquals(3, voPage.getContent().getFirst().targets().size());
-        verify(messageRepository).findAll(ArgumentMatchers.<Specification<Message>>any(), any(Pageable.class));
+
+        verify(messageRepository).findAll(
+                ArgumentMatchers.<Specification<Message>>any(),
+                any(Pageable.class)
+        );
+
+        verify(userRepository).findAllById(List.of(2L));
+        verify(groupRepository).findAllById(List.of(3L));
+        verify(roleRepository).findAllById(List.of(4L));
     }
 
     @Test
@@ -257,6 +289,7 @@ class MessageServiceImplTest {
         entity.addTarget(MessageTarget.TargetType.USER, 2L);
         when(messageRepository.findById(1L)).thenReturn(Optional.of(entity));
         when(messageRepository.updateStatusAndPublishedAtById(1L, Message.Status.PUBLISHED)).thenReturn(1);
+        when(userRepository.findAllById(Mockito.anyCollection())).thenReturn(List.of(Mockito.mock(User.class)));
 
         assertTrue(messageService.publish(1L));
         verify(messageInboxRepository).saveAll(anyList());
@@ -269,6 +302,7 @@ class MessageServiceImplTest {
         entity.addTarget(MessageTarget.TargetType.GROUP, 3L);
         when(messageRepository.findById(1L)).thenReturn(Optional.of(entity));
         when(messageRepository.updateStatusAndPublishedAtById(1L, Message.Status.PUBLISHED)).thenReturn(1);
+        when(groupRepository.findWithMembersByIdIn(Mockito.anyCollection())).thenReturn(List.of(Mockito.mock(Group.class)));
 
         assertTrue(messageService.publish(1L));
         verify(messageInboxRepository).saveAll(anyList());
@@ -281,6 +315,7 @@ class MessageServiceImplTest {
         entity.addTarget(MessageTarget.TargetType.ROLE, 4L);
         when(messageRepository.findById(1L)).thenReturn(Optional.of(entity));
         when(messageRepository.updateStatusAndPublishedAtById(1L, Message.Status.PUBLISHED)).thenReturn(1);
+        when(userRepository.findByRolesIdIn(Mockito.anyCollection())).thenReturn(List.of(Mockito.mock(User.class)));
 
         assertTrue(messageService.publish(1L));
         verify(messageInboxRepository).saveAll(anyList());

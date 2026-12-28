@@ -16,7 +16,6 @@
 package top.leafage.hypervisor.docs.domain;
 
 import jakarta.persistence.*;
-import org.jspecify.annotations.NonNull;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import top.leafage.common.data.jpa.domain.JpaAbstractAuditable;
 
@@ -28,7 +27,7 @@ import top.leafage.common.data.jpa.domain.JpaAbstractAuditable;
 @Entity
 @EntityListeners(AuditingEntityListener.class)
 @Table(name = "section_fields")
-public class SectionField extends JpaAbstractAuditable<@NonNull String, @NonNull Long> {
+public class SectionField extends JpaAbstractAuditable<String, Long> {
 
     private Long sectionId;
 

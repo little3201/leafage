@@ -28,7 +28,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.test.util.ReflectionTestUtils;
-import top.leafage.common.data.core.domain.TreeNode;
 import top.leafage.auth.identity.domain.*;
 import top.leafage.auth.identity.domain.dto.GroupDTO;
 import top.leafage.auth.identity.domain.dto.PrivilegeActionsDTO;
@@ -37,6 +36,7 @@ import top.leafage.auth.identity.domain.vo.PrivilegeActionsVO;
 import top.leafage.auth.identity.domain.vo.RoleVO;
 import top.leafage.auth.identity.domain.vo.UserVO;
 import top.leafage.auth.identity.repository.*;
+import top.leafage.common.data.core.domain.TreeNode;
 
 import java.util.List;
 import java.util.Optional;
