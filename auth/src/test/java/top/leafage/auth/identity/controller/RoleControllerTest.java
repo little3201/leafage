@@ -184,7 +184,7 @@ class RoleControllerTest {
     @Test
     void privileges() {
         when(roleService.privileges(1L))
-                .thenReturn(List.of(new PrivilegeActionsVO(1L, 1L, Set.of("create"))));
+                .thenReturn(List.of(new PrivilegeActionsVO(1L, Set.of("create"))));
 
         assertThat(mvc.get().uri("/roles/{id}/privileges", 1L))
                 .hasStatusOk()
