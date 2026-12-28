@@ -19,7 +19,7 @@ package top.leafage.auth.messages.domain;
 import org.springframework.data.relational.core.mapping.Table;
 import top.leafage.common.data.jdbc.domain.AbstractAuditable;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 /**
  * entity class for message.
@@ -38,7 +38,7 @@ public class MessageInbox extends AbstractAuditable<String, Long> {
 
     private Status status = Status.UNREAD;
 
-    private LocalDateTime readAt;
+    private Instant readAt;
 
     public MessageInbox() {
     }
@@ -77,11 +77,11 @@ public class MessageInbox extends AbstractAuditable<String, Long> {
         this.status = status;
     }
 
-    public LocalDateTime getReadAt() {
+    public Instant getReadAt() {
         return readAt;
     }
 
-    public void setReadAt(LocalDateTime readAt) {
+    public void setReadAt(Instant readAt) {
         this.readAt = readAt;
     }
 }

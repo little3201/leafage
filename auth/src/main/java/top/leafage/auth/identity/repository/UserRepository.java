@@ -17,7 +17,8 @@ package top.leafage.auth.identity.repository;
 
 import org.springframework.data.jdbc.repository.query.Modifying;
 import org.springframework.data.jdbc.repository.query.Query;
-import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.ListCrudRepository;
+import org.springframework.data.repository.query.ListQueryByExampleExecutor;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import top.leafage.auth.identity.domain.User;
@@ -32,7 +33,7 @@ import java.util.Optional;
  * @author wq li
  */
 @Repository
-public interface UserRepository extends CrudRepository<User, Long> {
+public interface UserRepository extends ListCrudRepository<User, Long>, ListQueryByExampleExecutor<User> {
 
     @Query("SELECT * from users WHERE username = :#{principal?.name}")
     Optional<User> findCurrentUser();
@@ -87,6 +88,15 @@ public interface UserRepository extends CrudRepository<User, Long> {
      */
     @Query("SELECT DISTINCT u.* FROM users u JOIN user_roles ur ON ur.user_id = u.id WHERE ur.role_id = :roleId")
     List<User> findAllByRoleId(@Param("roleId") Long roleId);
+
+    /**
+     * find users by role ids.
+     *
+     * @param roleIds role ids.
+     * @return the result.
+     */
+    @Query("SELECT DISTINCT u.* FROM users u JOIN user_roles ur ON ur.user_id = u.id WHERE ur.role_id IN (:roleIds)")
+    List<User> findByRolesIdIn(@Param("roleIds") Collection<Long> roleIds);
 
     /**
      * enable a record by pk.

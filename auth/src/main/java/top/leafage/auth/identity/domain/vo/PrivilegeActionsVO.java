@@ -15,7 +15,10 @@
  */
 package top.leafage.auth.identity.domain.vo;
 
-import top.leafage.auth.identity.domain.*;
+import top.leafage.auth.identity.domain.GroupPrivilege;
+import top.leafage.auth.identity.domain.GroupPrivilegeAction;
+import top.leafage.auth.identity.domain.RolePrivilege;
+import top.leafage.auth.identity.domain.RolePrivilegeAction;
 
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -26,13 +29,11 @@ import java.util.stream.Collectors;
  * @author wq li
  */
 public record PrivilegeActionsVO(
-        Long id,
         Long privilegeId,
         Set<String> actions
 ) {
     public static PrivilegeActionsVO from(RolePrivilege entity) {
         return new PrivilegeActionsVO(
-                entity.getId(),
                 entity.getPrivilegeId().getId(),
                 entity.getActions() == null ? Set.of() :
                         entity.getActions().stream().map(RolePrivilegeAction::getAction)
@@ -42,7 +43,6 @@ public record PrivilegeActionsVO(
 
     public static PrivilegeActionsVO from(GroupPrivilege entity) {
         return new PrivilegeActionsVO(
-                entity.getId(),
                 entity.getPrivilegeId().getId(),
                 entity.getActions() == null ? Set.of() :
                         entity.getActions().stream().map(GroupPrivilegeAction::getAction)

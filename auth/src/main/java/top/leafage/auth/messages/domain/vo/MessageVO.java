@@ -18,6 +18,10 @@ package top.leafage.auth.messages.domain.vo;
 
 import top.leafage.auth.messages.domain.Message;
 
+import java.time.Instant;
+import java.util.Collections;
+import java.util.List;
+
 /**
  * vo class for message.
  *
@@ -27,16 +31,28 @@ public record MessageVO(
         Long id,
         String title,
         String body,
-        String receiver,
-        boolean unread
+        String type,
+        String sender,
+        Message.Scope scope,
+        List<TargetVO> targets,
+        Message.Status status,
+        Instant publishedAt
 ) {
     public static MessageVO from(Message entity) {
+        return MessageVO.from(entity, Collections.emptyList());
+    }
+
+    public static MessageVO from(Message entity, List<TargetVO> targets) {
         return new MessageVO(
                 entity.getId(),
                 entity.getTitle(),
                 entity.getBody(),
-                entity.getReceiver(),
-                entity.isUnread()
+                entity.getType(),
+                entity.getCreatedBy().orElse(null),
+                entity.getScope(),
+                targets,
+                entity.getStatus(),
+                entity.getPublishedAt()
         );
     }
 }

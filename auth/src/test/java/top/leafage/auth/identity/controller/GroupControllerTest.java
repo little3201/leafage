@@ -214,7 +214,7 @@ class GroupControllerTest {
 
     @Test
     void roles() {
-        when(groupService.roles(1L)).thenReturn(List.of(new RoleVO(1L, "role", "ROLE", false, true)));
+        when(groupService.roles(1L)).thenReturn(List.of(new RoleVO(1L, "role", "ROLE", false)));
 
         assertThat(mvc.get().uri("/groups/{id}/roles", 1L))
                 .hasStatusOk()

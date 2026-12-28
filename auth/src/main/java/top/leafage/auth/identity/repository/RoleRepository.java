@@ -18,7 +18,7 @@ package top.leafage.auth.identity.repository;
 
 import org.springframework.data.jdbc.repository.query.Modifying;
 import org.springframework.data.jdbc.repository.query.Query;
-import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.ListCrudRepository;
 import org.springframework.stereotype.Repository;
 import top.leafage.auth.identity.domain.Role;
 
@@ -28,7 +28,7 @@ import top.leafage.auth.identity.domain.Role;
  * @author wq li
  */
 @Repository
-public interface RoleRepository extends CrudRepository<Role, Long> {
+public interface RoleRepository extends ListCrudRepository<Role, Long> {
 
     /**
      * is exists.

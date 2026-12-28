@@ -17,7 +17,10 @@
 package top.leafage.auth.messages.domain.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import top.leafage.auth.messages.domain.Message;
+
+import java.util.List;
 
 /**
  * vo class for message.
@@ -33,16 +36,18 @@ public class MessageDTO {
     private String body;
 
     @NotBlank
-    private String receiver;
+    private String type;
+
+    @NotNull
+    private Message.Scope scope;
+
+    private List<Long> targets;
 
 
     public static Message toEntity(MessageDTO dto) {
-        return new Message(
-                dto.getTitle(),
-                dto.getBody(),
-                dto.getReceiver()
-        );
+        return new Message(dto.getTitle(), dto.getBody(), dto.getType(), dto.getScope());
     }
+
 
     public String getTitle() {
         return title;
@@ -50,6 +55,22 @@ public class MessageDTO {
 
     public void setTitle(String title) {
         this.title = title;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public Message.Scope getScope() {
+        return scope;
+    }
+
+    public void setScope(Message.Scope scope) {
+        this.scope = scope;
     }
 
     public String getBody() {
@@ -60,11 +81,11 @@ public class MessageDTO {
         this.body = body;
     }
 
-    public String getReceiver() {
-        return receiver;
+    public List<Long> getTargets() {
+        return targets;
     }
 
-    public void setReceiver(String receiver) {
-        this.receiver = receiver;
+    public void setTargets(List<Long> targets) {
+        this.targets = targets;
     }
 }

@@ -18,7 +18,7 @@ package top.leafage.auth.messages.domain.vo;
 
 import top.leafage.auth.messages.domain.MessageInbox;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 /**
  * vo class for message.
@@ -29,7 +29,7 @@ public record MessageInboxVO(
         Long id,
         MessageVO message,
         MessageInbox.Status status,
-        LocalDateTime readAt
+        Instant readAt
 ) {
     public static MessageInboxVO from(MessageInbox entity) {
         return new MessageInboxVO(

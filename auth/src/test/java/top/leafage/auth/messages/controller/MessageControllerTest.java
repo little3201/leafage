@@ -33,6 +33,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import tools.jackson.databind.json.JsonMapper;
+import top.leafage.auth.messages.domain.Message;
 import top.leafage.auth.messages.domain.dto.MessageDTO;
 import top.leafage.auth.messages.domain.vo.MessageVO;
 import top.leafage.auth.messages.service.MessageService;
@@ -66,12 +67,14 @@ class MessageControllerTest {
 
     @BeforeEach
     void setUp() {
-        vo = new MessageVO(1L, "test", "test", "admin", false);
+        vo =  new MessageVO(1L, "test", "content", "notice", "admin",
+                Message.Scope.ALL, List.of(), Message.Status.DRAFT, null);
 
         dto = new MessageDTO();
         dto.setTitle("test");
-        dto.setReceiver("23234");
         dto.setBody("content");
+        dto.setType("notice");
+        dto.setScope(Message.Scope.ALL);
     }
 
     @Test
@@ -94,7 +97,8 @@ class MessageControllerTest {
                 .hasSize(1)
                 .element(0).satisfies(vo -> assertThat(vo.title()).isEqualTo("test"));
 
-        Mockito.verify(messageService).retrieve(ArgumentMatchers.anyInt(), ArgumentMatchers.anyInt(), ArgumentMatchers.anyString(), ArgumentMatchers.anyBoolean(), ArgumentMatchers.anyString());
+        Mockito.verify(messageService).retrieve(ArgumentMatchers.anyInt(), ArgumentMatchers.anyInt(), ArgumentMatchers.anyString(), ArgumentMatchers.anyBoolean(),
+                ArgumentMatchers.eq("title:like:test,created_by:eq:user"));
     }
 
     @Test

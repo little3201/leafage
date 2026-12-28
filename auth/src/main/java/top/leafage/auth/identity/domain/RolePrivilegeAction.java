@@ -20,7 +20,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import org.springframework.data.relational.core.mapping.Table;
 
 /**
- * entity class for privilege actions
+ * entity class for role privilege actions
  */
 @Table(name = "role_privilege_actions")
 public class RolePrivilegeAction {

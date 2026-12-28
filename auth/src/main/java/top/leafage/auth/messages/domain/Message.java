@@ -16,8 +16,15 @@
 
 package top.leafage.auth.messages.domain;
 
+import org.springframework.data.relational.core.mapping.MappedCollection;
 import org.springframework.data.relational.core.mapping.Table;
 import top.leafage.common.data.jdbc.domain.AbstractAuditable;
+
+import java.time.Instant;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
 
 /**
  * entity class for message.
@@ -31,17 +38,64 @@ public class Message extends AbstractAuditable<String, Long> {
 
     private String body;
 
-    private String receiver;
+    private String type;
 
-    private boolean unread = true;
+    private Scope scope;
+
+    private Status status = Status.DRAFT;
+
+    @MappedCollection(idColumn = "message_id")
+    private Set<MessageTarget> targets = new HashSet<>();
+
+    private Instant publishedAt;
 
     public Message() {
     }
 
-    public Message(String title, String body, String receiver) {
+    public Message(String title, String body, String type, Scope scope) {
         this.title = title;
         this.body = body;
-        this.receiver = receiver;
+        this.type = type;
+        this.scope = scope;
+    }
+
+    public enum Scope {
+        ALL,
+        USER,
+        GROUP,
+        ROLE;
+    }
+
+    public enum Status {
+        DRAFT,
+        PUBLISHED,
+        REVOKED;
+    }
+
+    public void addTarget(MessageTarget.TargetType type, Long targetId) {
+        MessageTarget target = new MessageTarget(
+                type,
+                targetId
+        );
+
+        targets.add(target);
+    }
+
+
+    public void clearTargets() {
+        targets.clear();
+    }
+
+    public void updateTargets(Scope scope, Collection<Long> targetIds) {
+        clearTargets();
+        if (scope == null || scope == Scope.ALL || targetIds == null) {
+            return;
+        }
+        MessageTarget.TargetType type = MessageTarget.TargetType.valueOf(scope.name());
+        targetIds.stream()
+                .filter(Objects::nonNull)
+                .distinct()
+                .forEach(id -> addTarget(type, id));
     }
 
     public String getTitle() {
@@ -60,19 +114,43 @@ public class Message extends AbstractAuditable<String, Long> {
         this.body = body;
     }
 
-    public String getReceiver() {
-        return receiver;
+    public Status getStatus() {
+        return status;
     }
 
-    public void setReceiver(String receiver) {
-        this.receiver = receiver;
+    public void setStatus(Status status) {
+        this.status = status;
     }
 
-    public boolean isUnread() {
-        return unread;
+    public String getType() {
+        return type;
     }
 
-    public void setUnread(boolean unread) {
-        this.unread = unread;
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public Scope getScope() {
+        return scope;
+    }
+
+    public void setScope(Scope scope) {
+        this.scope = scope;
+    }
+
+    public Set<MessageTarget> getTargets() {
+        return targets;
+    }
+
+    public void setTargets(Set<MessageTarget> targets) {
+        this.targets = targets;
+    }
+
+    public Instant getPublishedAt() {
+        return publishedAt;
+    }
+
+    public void setPublishedAt(Instant publishedAt) {
+        this.publishedAt = publishedAt;
     }
 }

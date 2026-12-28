@@ -16,7 +16,6 @@
 
 package top.leafage.auth.messages.service.impl;
 
-import org.springframework.cglib.beans.BeanCopier;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -25,15 +24,23 @@ import org.springframework.data.relational.core.query.Criteria;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
+import top.leafage.auth.identity.domain.Group;
+import top.leafage.auth.identity.domain.Role;
+import top.leafage.auth.identity.domain.User;
+import top.leafage.auth.identity.repository.GroupRepository;
+import top.leafage.auth.identity.repository.RoleRepository;
+import top.leafage.auth.identity.repository.UserRepository;
 import top.leafage.auth.messages.domain.Message;
+import top.leafage.auth.messages.domain.MessageTarget;
 import top.leafage.auth.messages.domain.dto.MessageDTO;
 import top.leafage.auth.messages.domain.vo.MessageVO;
+import top.leafage.auth.messages.domain.vo.TargetVO;
 import top.leafage.auth.messages.repository.MessageRepository;
 import top.leafage.auth.messages.service.MessageService;
 import top.leafage.common.logging.annotation.OperationLog;
 
-import java.util.List;
-import java.util.NoSuchElementException;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import static org.springframework.data.relational.core.query.Query.query;
 import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
@@ -47,18 +54,25 @@ import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NU
 @Service
 public class MessageServiceImpl implements MessageService {
 
-    private static final BeanCopier copier = BeanCopier.create(MessageDTO.class, Message.class, false);
     private final MessageRepository messageRepository;
     private final JdbcAggregateTemplate jdbcAggregateTemplate;
+
+    private final UserRepository userRepository;
+    private final GroupRepository groupRepository;
+    private final RoleRepository roleRepository;
 
     /**
      * Constructor for MessageServiceImpl.
      *
      * @param messageRepository a {@link MessageRepository} object
      */
-    public MessageServiceImpl(MessageRepository messageRepository, JdbcAggregateTemplate jdbcAggregateTemplate) {
+    public MessageServiceImpl(MessageRepository messageRepository, JdbcAggregateTemplate jdbcAggregateTemplate,
+                              UserRepository userRepository, GroupRepository groupRepository, RoleRepository roleRepository) {
         this.messageRepository = messageRepository;
         this.jdbcAggregateTemplate = jdbcAggregateTemplate;
+        this.userRepository = userRepository;
+        this.groupRepository = groupRepository;
+        this.roleRepository = roleRepository;
     }
 
     /**
@@ -69,10 +83,26 @@ public class MessageServiceImpl implements MessageService {
         Pageable pageable = pageable(page, size, sortBy, descending);
         Criteria criteria = buildCriteria(filters, Message.class);
 
-        List<MessageVO> voList = jdbcAggregateTemplate.findAll(query(criteria).with(pageable), Message.class)
-                .stream().map(MessageVO::from)
+        List<Message> messages = jdbcAggregateTemplate.findAll(query(criteria).with(pageable), Message.class);
+        long total = jdbcAggregateTemplate.count(query(criteria), Message.class);
+        if (messages.isEmpty()) {
+            return new PageImpl<>(List.of(), pageable, total);
+        }
+
+        List<MessageTarget> targets = messages.stream()
+                .flatMap(message -> message.getTargets().stream())
                 .toList();
-        return new PageImpl<>(voList, pageable, jdbcAggregateTemplate.count(query(criteria), Message.class));
+
+        Map<Long, String> users = resolveTargetUsers(targets);
+        Map<Long, String> groups = resolveTargetGroups(targets);
+        Map<Long, String> roles = resolveTargetRoles(targets);
+
+        List<MessageVO> voList = messages.stream()
+                .map(message -> MessageVO.from(message,
+                        resolveTargets(message.getTargets(), users, groups, roles)))
+                .toList();
+
+        return new PageImpl<>(voList, pageable, total);
     }
 
     /**
@@ -96,8 +126,11 @@ public class MessageServiceImpl implements MessageService {
         if (messageRepository.existsByTitle(dto.getTitle())) {
             throw new IllegalArgumentException("title already exists: " + dto.getTitle());
         }
-        Message entity = messageRepository.save(MessageDTO.toEntity(dto));
-        return MessageVO.from(entity);
+        validateTargets(dto);
+        Message entity = MessageDTO.toEntity(dto);
+        entity.updateTargets(dto.getScope(), dto.getTargets());
+        entity = messageRepository.save(entity);
+        return toVO(entity);
     }
 
     /**
@@ -106,15 +139,21 @@ public class MessageServiceImpl implements MessageService {
     @Transactional
     @Override
     public MessageVO modify(Long id, MessageDTO dto) {
+        Assert.notNull(id, ID_MUST_NOT_BE_NULL);
         Message existing = messageRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("message not found: " + id));
         if (!existing.getTitle().equals(dto.getTitle()) &&
                 messageRepository.existsByTitle(dto.getTitle())) {
             throw new IllegalArgumentException("title already exists: " + dto.getTitle());
         }
-        copier.copy(dto, existing, null);
+        validateTargets(dto);
+        existing.setTitle(dto.getTitle());
+        existing.setBody(dto.getBody());
+        existing.setType(dto.getType());
+        existing.setScope(dto.getScope());
+        existing.updateTargets(dto.getScope(), dto.getTargets());
         Message entity = messageRepository.save(existing);
-        return MessageVO.from(entity);
+        return toVO(entity);
     }
 
     /**
@@ -128,5 +167,81 @@ public class MessageServiceImpl implements MessageService {
             throw new NoSuchElementException("message not found: " + id);
         }
         messageRepository.deleteById(id);
+    }
+
+
+    private void validateTargets(MessageDTO dto) {
+        if (dto.getScope() != Message.Scope.ALL &&
+                (dto.getTargets() == null || dto.getTargets().isEmpty())) {
+            throw new IllegalArgumentException("targets must not be empty for scope: " + dto.getScope());
+        }
+    }
+
+    private MessageVO toVO(Message message) {
+        List<MessageTarget> targets = List.copyOf(message.getTargets());
+        return MessageVO.from(message, resolveTargets(targets,
+                resolveTargetUsers(targets), resolveTargetGroups(targets), resolveTargetRoles(targets)));
+    }
+
+    private List<TargetVO> resolveTargets(Collection<MessageTarget> targets, Map<Long, String> userNames,
+                                          Map<Long, String> groupNames, Map<Long, String> roleNames) {
+        return targets.stream()
+                .sorted(Comparator.comparing(MessageTarget::getType)
+                        .thenComparing(MessageTarget::getTargetId))
+                .map(target -> {
+                    String name = switch (target.getType()) {
+                        case USER -> userNames.get(target.getTargetId());
+                        case GROUP -> groupNames.get(target.getTargetId());
+                        case ROLE -> roleNames.get(target.getTargetId());
+                    };
+
+                    return TargetVO.from(target, name);
+                })
+                .toList();
+    }
+
+    private Map<Long, String> resolveTargetUsers(List<MessageTarget> targets) {
+        List<Long> ids = targets.stream()
+                .filter(t -> t.getType() == MessageTarget.TargetType.USER)
+                .map(MessageTarget::getTargetId)
+                .distinct()
+                .toList();
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+
+        return userRepository.findAllById(ids)
+                .stream()
+                .collect(Collectors.toMap(User::getId, User::getFullName));
+    }
+
+    private Map<Long, String> resolveTargetGroups(List<MessageTarget> targets) {
+        List<Long> ids = targets.stream()
+                .filter(t -> t.getType() == MessageTarget.TargetType.GROUP)
+                .map(MessageTarget::getTargetId)
+                .distinct()
+                .toList();
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+
+        return groupRepository.findAllById(ids)
+                .stream()
+                .collect(Collectors.toMap(Group::getId, Group::getName));
+    }
+
+    private Map<Long, String> resolveTargetRoles(List<MessageTarget> targets) {
+        List<Long> ids = targets.stream()
+                .filter(t -> t.getType() == MessageTarget.TargetType.ROLE)
+                .map(MessageTarget::getTargetId)
+                .distinct()
+                .toList();
+        if (ids.isEmpty()) {
+            return Map.of();
+        }
+
+        return roleRepository.findAllById(ids)
+                .stream()
+                .collect(Collectors.toMap(Role::getId, Role::getName));
     }
 }

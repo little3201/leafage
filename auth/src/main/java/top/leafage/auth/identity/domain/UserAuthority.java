@@ -18,12 +18,14 @@ package top.leafage.auth.identity.domain;
 import org.springframework.data.relational.core.mapping.Table;
 
 /**
- * entity class for user privileges.
+ * entity class for authorities.
  *
  * @author wq li
  */
 @Table(name = "authorities")
 public class UserAuthority {
+
+    private String username;
 
     private String authority;
 

@@ -22,6 +22,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import top.leafage.auth.identity.domain.Group;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -85,6 +86,16 @@ public interface GroupRepository extends ListCrudRepository<Group, Long> {
      */
     default Optional<Group> findWithMembersById(Long id) {
         return findById(id);
+    }
+
+    /**
+     * find groups with members by ids.
+     *
+     * @param ids the pks.
+     * @return the result.
+     */
+    default List<Group> findWithMembersByIdIn(Collection<Long> ids) {
+        return findAllById(ids);
     }
 
     /**

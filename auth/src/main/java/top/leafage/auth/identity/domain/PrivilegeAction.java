@@ -16,7 +16,6 @@
 
 package top.leafage.auth.identity.domain;
 
-import com.fasterxml.jackson.annotation.JsonValue;
 import org.springframework.data.relational.core.mapping.Table;
 
 /**
@@ -34,7 +33,6 @@ public class PrivilegeAction {
         this.action = action;
     }
 
-    @JsonValue
     public String getAction() {
         return action;
     }

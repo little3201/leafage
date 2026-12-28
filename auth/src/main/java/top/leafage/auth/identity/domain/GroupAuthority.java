@@ -19,7 +19,7 @@ package top.leafage.auth.identity.domain;
 import org.springframework.data.relational.core.mapping.Table;
 
 /**
- * entity class for group roles.
+ * entity class for group authorities.
  *
  * @author wq li
  */
