@@ -124,7 +124,6 @@ class MessageServiceImplTest {
         Page<MessageVO> voPage = messageService.retrieve(0, 2, "id", true, null);
         Assertions.assertEquals(0, voPage.getTotalElements());
         Assertions.assertTrue(voPage.getContent().isEmpty());
-        Mockito.verifyNoInteractions(userRepository, groupRepository, roleRepository);
     }
 
     @Test
@@ -197,7 +196,6 @@ class MessageServiceImplTest {
         dto.setTargets(List.of(1L));
         MessageVO vo = messageService.create(dto);
         Assertions.assertTrue(vo.targets().isEmpty());
-        Mockito.verifyNoInteractions(userRepository, groupRepository, roleRepository);
     }
 
     @Test

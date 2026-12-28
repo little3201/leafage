@@ -46,7 +46,8 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.BDDMockito.when;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static top.leafage.auth.ImportTestUtils.createMinimalXlsxBytes;
 
@@ -263,7 +264,7 @@ class GroupControllerTest {
     @Test
     void privileges() {
         when(groupService.privileges(1L))
-                .thenReturn(List.of(new PrivilegeActionsVO(1L, 1L, Set.of("create"))));
+                .thenReturn(List.of(new PrivilegeActionsVO(1L, Set.of("create"))));
 
         assertThat(mvc.get().uri("/groups/{id}/privileges", 1L))
                 .hasStatusOk()
