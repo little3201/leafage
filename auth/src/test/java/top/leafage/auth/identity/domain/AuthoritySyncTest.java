@@ -33,13 +33,13 @@ class AuthoritySyncTest {
         return role;
     }
 
-    private Privilege privilege(String name) {
-        return new Privilege(name, null, "/" + name, null, null, Set.of("read", "create"));
+    private Privilege privilege() {
+        return new Privilege("users", null, "/" + "users", null, null, Set.of("read", "create"));
     }
 
     @Test
     void userIgnoresDisabledRole() {
-        Role role = role(privilege("users"), Set.of("read"));
+        Role role = role(privilege(), Set.of("read"));
         role.setEnabled(false);
 
         User user = new User("test", "pwd", "Test", "test@example.com");
@@ -50,7 +50,7 @@ class AuthoritySyncTest {
 
     @Test
     void userSkipsDisabledPrivilege() {
-        Privilege privilege = privilege("users");
+        Privilege privilege = privilege();
         privilege.setEnabled(false);
         Role role = role(privilege, Set.of("read"));
 
@@ -62,7 +62,7 @@ class AuthoritySyncTest {
 
     @Test
     void userAddsEnabledRoleAndPrivilege() {
-        Role role = role(privilege("users"), Set.of("read"));
+        Role role = role(privilege(), Set.of("read"));
 
         User user = new User("test", "pwd", "Test", "test@example.com");
         user.addRole(role);
@@ -72,7 +72,7 @@ class AuthoritySyncTest {
 
     @Test
     void groupIgnoresDisabledRoleAndPrivilege() {
-        Privilege privilege = privilege("users");
+        Privilege privilege = privilege();
         privilege.setEnabled(false);
         Role role = role(privilege, Set.of("read"));
         role.setEnabled(false);
@@ -90,7 +90,7 @@ class AuthoritySyncTest {
     @Test
     void groupSkipsDisabledDirectPrivilege() {
         Group group = new Group("test", null);
-        Privilege privilege = privilege("users");
+        Privilege privilege = privilege();
         privilege.setEnabled(false);
         group.getGroupPrivileges().add(new GroupPrivilege(group, privilege, Set.of("read")));
 
