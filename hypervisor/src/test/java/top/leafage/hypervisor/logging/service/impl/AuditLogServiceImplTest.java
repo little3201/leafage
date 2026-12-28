@@ -33,6 +33,7 @@ import top.leafage.hypervisor.logging.domain.vo.AuditLogVO;
 import top.leafage.hypervisor.logging.repository.AuditLogRepository;
 
 import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
@@ -62,9 +63,9 @@ class AuditLogServiceImplTest {
         entity = new AuditLog();
         entity.setAction("test");
         entity.setModule("test");
-        entity.setOldValue("old");
-        entity.setNewValue("new");
-        entity.setStatus(200);
+        entity.setOldValue(Map.of("id", "1"));
+        entity.setNewValue(Map.of("id", "2"));
+        entity.setStatus(AuditLog.Status.SUCCEED);
     }
 
     @Test

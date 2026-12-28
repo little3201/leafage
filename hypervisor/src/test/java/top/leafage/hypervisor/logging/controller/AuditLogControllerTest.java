@@ -31,10 +31,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import top.leafage.hypervisor.logging.domain.AuditLog;
 import top.leafage.hypervisor.logging.domain.vo.AuditLogVO;
 import top.leafage.hypervisor.logging.service.AuditLogService;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -58,7 +60,8 @@ class AuditLogControllerTest {
 
     @BeforeEach
     void setUp() {
-        vo = new AuditLogVO(1L, "test", "test", 1L, "test", "test", "127.0.0.1", 200, 2132L);
+        vo = new AuditLogVO(1L, "test", "test", 1L, Map.of("id", "1"),
+                Map.of("id", "1"), "127.0.0.1", AuditLog.Status.SUCCEED.name(), 2132L);
     }
 
     @Test
