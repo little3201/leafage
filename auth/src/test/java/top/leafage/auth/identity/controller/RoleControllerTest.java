@@ -70,7 +70,7 @@ class RoleControllerTest {
 
     @BeforeEach
     void setUp() {
-        vo = new RoleVO(1L, "test", "TEST", true, true);
+        vo = new RoleVO(1L, "test", "TEST", true);
 
         dto = new RoleDTO();
         dto.setName("test");

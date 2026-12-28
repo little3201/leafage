@@ -241,7 +241,7 @@ class UserControllerTest {
 
     @Test
     void roles() {
-        when(userService.roles(anyLong())).thenReturn(List.of(new RoleVO(1L, "admin", "ADMIN", true, true)));
+        when(userService.roles(anyLong())).thenReturn(List.of(new RoleVO(1L, "admin", "ADMIN", true)));
 
         assertThat(mvc.get().uri("/users/{id}/roles", 1L))
                 .hasStatusOk()
