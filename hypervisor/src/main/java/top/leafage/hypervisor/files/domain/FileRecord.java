@@ -33,25 +33,23 @@ public class FileRecord extends AbstractAuditable<String, Long> {
 
     private String name;
 
-    private String extension;
-
     private String path;
 
     private String contentType;
 
     private long size;
 
+    private String extension;
+
     private boolean directory;
 
-    private boolean regularFile;
-
-    private boolean symbolicLink;
-
+    private boolean enabled = true;
 
     public FileRecord() {
     }
 
-    public FileRecord(Long superiorId, String name, String extension, String path, String contentType, long size, boolean directory, boolean regularFile, boolean symbolicLink) {
+    public FileRecord(Long superiorId, String name, String extension, String path, String contentType, long size,
+                      boolean directory, boolean enabled) {
         this.superiorId = superiorId == null ? null : AggregateReference.to(superiorId);
         this.name = name;
         this.extension = extension;
@@ -59,8 +57,7 @@ public class FileRecord extends AbstractAuditable<String, Long> {
         this.contentType = contentType;
         this.size = size;
         this.directory = directory;
-        this.regularFile = regularFile;
-        this.symbolicLink = symbolicLink;
+        this.enabled = enabled;
     }
 
     public AggregateReference<FileRecord, Long> getSuperiorId() {
@@ -119,19 +116,11 @@ public class FileRecord extends AbstractAuditable<String, Long> {
         this.directory = directory;
     }
 
-    public boolean isRegularFile() {
-        return regularFile;
+    public boolean isEnabled() {
+        return enabled;
     }
 
-    public void setRegularFile(boolean regularFile) {
-        this.regularFile = regularFile;
-    }
-
-    public boolean isSymbolicLink() {
-        return symbolicLink;
-    }
-
-    public void setSymbolicLink(boolean symbolicLink) {
-        this.symbolicLink = symbolicLink;
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
     }
 }

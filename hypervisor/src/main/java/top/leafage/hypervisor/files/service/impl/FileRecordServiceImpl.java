@@ -106,8 +106,6 @@ public class FileRecordServiceImpl implements FileRecordService {
         record.setContentType(Objects.requireNonNull(file.getContentType()));
         record.setSize(file.getSize());
         record.setDirectory(false);
-        record.setRegularFile(true);
-        record.setSymbolicLink(false);
         FileRecord entity = fileRecordRepository.save(record);
         return FileRecordVO.from(entity);
     }

@@ -28,26 +28,24 @@ import java.time.LocalDateTime;
 public record FileRecordVO(
         Long id,
         String name,
-        String extension,
         String path,
         String contentType,
         long size,
+        String extension,
         boolean directory,
-        boolean regularFile,
-        boolean symbolicLink,
+        boolean enabled,
         LocalDateTime lastModifiedDate
 ) {
     public static FileRecordVO from(FileRecord entity) {
         return new FileRecordVO(
                 entity.getId(),
                 entity.getName(),
-                entity.getExtension(),
                 entity.getPath(),
                 entity.getContentType(),
                 entity.getSize(),
+                entity.getExtension(),
                 entity.isDirectory(),
-                entity.isRegularFile(),
-                entity.isSymbolicLink(),
+                entity.isEnabled(),
                 entity.getLastModifiedDate().isPresent() ? entity.getLastModifiedDate().get() : null
         );
     }

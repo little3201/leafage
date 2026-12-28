@@ -64,9 +64,8 @@ class FileRecordServiceImplTest {
     @BeforeEach
     void setUp() {
         entity = new FileRecord(null, "test", ".txt", "/text/plain",
-                "test", 121L, false, true, false);
+                "test", 121L, false, true);
         ReflectionTestUtils.setField(entity, "id", 1L);
-        System.out.println("entity.id = " + entity.getId());
     }
 
     @Test

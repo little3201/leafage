@@ -128,7 +128,7 @@ public class FileController {
 
         if (!resource.exists() || !resource.isReadable()) {
             logger.warn("resource not exists or not readable: path={}", vo.path());
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.noContent().build();
         }
 
         String fileName = vo.name();

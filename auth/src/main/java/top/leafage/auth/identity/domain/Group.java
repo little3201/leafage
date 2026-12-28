@@ -77,7 +77,7 @@ public class Group extends AbstractAuditable<String, Long> {
     }
 
     public void addRole(Role role) {
-        if (roles == null) {
+        if (roles == null || role.getId() == null) {
             roles = new HashSet<>();
         }
         boolean exists = roles.stream()
