@@ -54,6 +54,7 @@ import static top.leafage.common.data.core.converter.AbstractTreeNodeConverter.b
 public class PrivilegeServiceImpl implements PrivilegeService {
 
     private static final BeanCopier copier = BeanCopier.create(PrivilegeDTO.class, Privilege.class, false);
+
     private final RolePrivilegeRepository rolePrivilegeRepository;
     private final PrivilegeRepository privilegeRepository;
     private final GroupRepository groupRepository;
@@ -91,13 +92,28 @@ public class PrivilegeServiceImpl implements PrivilegeService {
         Criteria criteria = buildCriteria(filters, Privilege.class);
         criteria = criteria.and("superior_id").isNull();
 
-        List<PrivilegeVO> voList = jdbcAggregateTemplate.findAll(query(criteria).with(pageable), Privilege.class)
-                .stream()
+        List<Privilege> privileges = jdbcAggregateTemplate.findAll(
+                query(criteria).with(pageable),
+                Privilege.class
+        );
+
+        Set<Long> ids = privileges.stream()
+                .map(Privilege::getId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        Map<Long, Long> countMap = privilegeRepository.countBySuperiorIdsGrouped(ids).stream()
+                .collect(Collectors.toMap(
+                        row -> (Long) row[0],  // superiorId
+                        row -> (Long) row[1]   // count
+                ));
+
+        List<PrivilegeVO> voList = privileges.stream()
                 .filter(entity -> Objects.nonNull(entity.getId()))
-                .map(entity -> {
-                    long count = privilegeRepository.countBySuperiorId(entity.getId());
-                    return PrivilegeVO.from(entity, count);
-                })
+                .map(entity -> PrivilegeVO.from(
+                        entity,
+                        countMap.getOrDefault(entity.getId(), 0L)
+                ))
                 .toList();
         return new PageImpl<>(voList, pageable, jdbcAggregateTemplate.count(query(criteria), Privilege.class));
     }
@@ -163,13 +179,26 @@ public class PrivilegeServiceImpl implements PrivilegeService {
     public List<PrivilegeVO> subset(Long superiorId) {
         Assert.notNull(superiorId, String.format(_MUST_NOT_BE_NULL, "superiorId"));
 
-        return privilegeRepository.findAllBySuperiorId(superiorId)
-                .stream()
+
+        List<Privilege> privileges = privilegeRepository.findAllBySuperiorId(superiorId);
+
+        Set<Long> ids = privileges.stream()
+                .map(Privilege::getId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        Map<Long, Long> countMap = privilegeRepository.countBySuperiorIdsGrouped(ids).stream()
+                .collect(Collectors.toMap(
+                        row -> (Long) row[0],  // superiorId
+                        row -> (Long) row[1]   // count
+                ));
+
+        return privileges.stream()
                 .filter(entity -> Objects.nonNull(entity.getId()))
-                .map(entity -> {
-                    long count = privilegeRepository.countBySuperiorId(entity.getId());
-                    return PrivilegeVO.from(entity, count);
-                })
+                .map(entity -> PrivilegeVO.from(
+                        entity,
+                        countMap.getOrDefault(entity.getId(), 0L)
+                ))
                 .toList();
     }
 
@@ -213,6 +242,11 @@ public class PrivilegeServiceImpl implements PrivilegeService {
             throw new IllegalArgumentException("name already exists: " + dto.getName());
         }
         copier.copy(dto, existing, null);
+        if (dto.getActions() != null) {
+            existing.setActions(dto.getActions().stream()
+                    .map(PrivilegeAction::new)
+                    .collect(Collectors.toSet()));
+        }
         Privilege entity = privilegeRepository.save(existing);
 
         String previousName = existing.getName();

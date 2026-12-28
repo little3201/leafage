@@ -71,14 +71,6 @@ public interface DictionaryRepository extends CrudRepository<Dictionary, Long> {
     List<Object[]> countBySuperiorIdsGrouped(@Param("superiorIds") Collection<Long> superiorIds);
 
     /**
-     * Counts the number of records by superior ID.
-     *
-     * @param superiorId The superior ID.
-     * @return The count of records.
-     */
-    long countBySuperiorId(AggregateReference<Dictionary, Long> superiorId);
-
-    /**
      * enable a record by pk..
      *
      * @param id the pk.

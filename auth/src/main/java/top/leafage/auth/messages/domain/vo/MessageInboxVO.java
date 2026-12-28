@@ -32,9 +32,13 @@ public record MessageInboxVO(
         Instant readAt
 ) {
     public static MessageInboxVO from(MessageInbox entity) {
+        return MessageInboxVO.from(entity, null);
+    }
+
+    public static MessageInboxVO from(MessageInbox entity, MessageVO message) {
         return new MessageInboxVO(
                 entity.getId(),
-                null,
+                message,
                 entity.getStatus(),
                 entity.getReadAt()
         );

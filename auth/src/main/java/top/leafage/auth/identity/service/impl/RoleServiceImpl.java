@@ -217,7 +217,7 @@ public class RoleServiceImpl implements RoleService {
             Set<String> allowed = privilege.getActions() == null ? Set.of()
                     : privilege.getActions().stream().map(PrivilegeAction::getAction).collect(Collectors.toSet());
             if (!allowed.containsAll(actions)) {
-                throw new IllegalArgumentException("Invalid action: " + actions);
+                throw new IllegalArgumentException("Invalid action: " + actions + " from: " + privilege.getName());
             }
 
             RolePrivilege rolePrivilege = existing.get(dto.getPrivilegeId());

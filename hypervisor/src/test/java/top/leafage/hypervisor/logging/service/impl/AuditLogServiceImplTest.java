@@ -61,10 +61,10 @@ class AuditLogServiceImplTest {
     void setUp() {
         entity = new AuditLog();
         entity.setAction("test");
-        entity.setResource("test");
+        entity.setModule("test");
         entity.setOldValue("old");
         entity.setNewValue("new");
-        entity.setStatusCode(200);
+        entity.setStatus(200);
     }
 
     @Test

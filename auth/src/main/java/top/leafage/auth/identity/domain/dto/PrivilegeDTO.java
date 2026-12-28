@@ -34,15 +34,11 @@ public class PrivilegeDTO {
 
     private Long superiorId;
 
-    @NotBlank
     private String path;
 
     private String redirect;
 
     private String component;
-
-    @NotBlank
-    private String icon;
 
     private Set<String> actions;
 
@@ -96,14 +92,6 @@ public class PrivilegeDTO {
 
     public void setComponent(String component) {
         this.component = component;
-    }
-
-    public String getIcon() {
-        return icon;
-    }
-
-    public void setIcon(String icon) {
-        this.icon = icon;
     }
 
     public Set<String> getActions() {

@@ -26,6 +26,7 @@ import org.springframework.data.relational.core.query.Criteria;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
+import top.leafage.auth.identity.domain.Role;
 import top.leafage.auth.identity.domain.User;
 import top.leafage.auth.identity.domain.dto.UserDTO;
 import top.leafage.auth.identity.domain.vo.RoleVO;
@@ -35,10 +36,7 @@ import top.leafage.auth.identity.repository.UserRepository;
 import top.leafage.auth.identity.service.UserService;
 import top.leafage.common.logging.annotation.OperationLog;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static org.springframework.data.relational.core.query.Query.query;
@@ -81,8 +79,30 @@ public class UserServiceImpl implements UserService {
         Pageable pageable = pageable(page, size, sortBy, descending);
         Criteria criteria = buildCriteria(filters, User.class);
 
-        List<UserVO> voList = jdbcAggregateTemplate.findAll(query(criteria).with(pageable), User.class)
-                .stream().map(entity -> UserVO.from(entity, rolesOf(entity), true))
+        List<User> users = jdbcAggregateTemplate.findAll(
+                query(criteria).with(pageable),
+                User.class
+        );
+
+        Set<Long> roleIds = users.stream()
+                .filter(user -> user.getRoles() != null)
+                .flatMap(user -> user.getRoles().stream())
+                .map(userRole -> userRole.getRoleId().getId())
+                .collect(Collectors.toSet());
+
+        Map<Long, RoleVO> roleMap = roleRepository.findAllById(roleIds).stream()
+                .collect(Collectors.toMap(Role::getId, RoleVO::from));
+
+        List<UserVO> voList = users.stream()
+                .map(user -> UserVO.from(
+                        user,
+                        user.getRoles() == null ? List.of() :
+                                user.getRoles().stream()
+                                        .map(userRole -> roleMap.get(userRole.getRoleId().getId()))
+                                        .filter(Objects::nonNull)
+                                        .toList(),
+                        true
+                ))
                 .toList();
         return new PageImpl<>(voList, pageable, jdbcAggregateTemplate.count(query(criteria), User.class));
     }

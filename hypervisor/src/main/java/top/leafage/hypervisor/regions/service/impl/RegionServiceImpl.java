@@ -75,13 +75,30 @@ public class RegionServiceImpl implements RegionService {
             criteria = criteria.and("superior_id").isNull();
         }
 
-        List<RegionVO> voList = jdbcAggregateTemplate.findAll(query(criteria).with(pageable), Region.class)
-                .stream()
+        List<Region> regions = jdbcAggregateTemplate.findAll(
+                query(criteria).with(pageable),
+                Region.class
+        );
+
+        Set<Long> ids = regions.stream()
+                .map(Region::getId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        Map<Long, Long> countMap = ids.isEmpty()
+                ? Map.of()
+                : regionRepository.countBySuperiorIdsGrouped(ids).stream()
+                .collect(Collectors.toMap(
+                        row -> (Long) row[0],  // superiorId
+                        row -> (Long) row[1]   // count
+                ));
+
+        List<RegionVO> voList = regions.stream()
                 .filter(entity -> Objects.nonNull(entity.getId()))
-                .map(entity -> {
-                    long count = regionRepository.countBySuperiorId(AggregateReference.to(entity.getId()));
-                    return RegionVO.from(entity, count);
-                })
+                .map(entity -> RegionVO.from(
+                        entity,
+                        countMap.getOrDefault(entity.getId(), 0L)
+                ))
                 .toList();
         return new PageImpl<>(voList, pageable, jdbcAggregateTemplate.count(query(criteria), Region.class));
     }

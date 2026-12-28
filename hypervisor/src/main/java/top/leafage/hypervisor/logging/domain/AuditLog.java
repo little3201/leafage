@@ -21,6 +21,7 @@ import org.springframework.data.relational.core.mapping.Table;
 import top.leafage.common.data.jdbc.domain.AbstractAuditable;
 
 import java.net.InetAddress;
+import java.util.Map;
 
 /**
  * entity class for audit log.
@@ -30,29 +31,38 @@ import java.net.InetAddress;
 @Table(name = "audit_logs")
 public class AuditLog extends AbstractAuditable<String, Long> {
 
-    private String resource;
+    private String module;
 
     private String action;
 
     private Long targetId;
 
-    private String oldValue;
+    private Map<String, Object> oldValue;
 
-    private String newValue;
+    private Map<String, Object> newValue;
 
     private InetAddress ip;
 
-    private Integer statusCode;
+    private Status status;
 
     private Long duration;
 
 
-    public String getResource() {
-        return resource;
+    public enum Status {
+        SUCCEED,
+        FAILED;
+
+        public static Status of(String value) {
+            return valueOf(value.toUpperCase());
+        }
     }
 
-    public void setResource(String resource) {
-        this.resource = resource;
+    public String getModule() {
+        return module;
+    }
+
+    public void setModule(String module) {
+        this.module = module;
     }
 
     public String getAction() {
@@ -71,19 +81,19 @@ public class AuditLog extends AbstractAuditable<String, Long> {
         this.targetId = objPk;
     }
 
-    public String getOldValue() {
+    public Map<String, Object> getOldValue() {
         return oldValue;
     }
 
-    public void setOldValue(String oldValue) {
+    public void setOldValue(Map<String, Object> oldValue) {
         this.oldValue = oldValue;
     }
 
-    public String getNewValue() {
+    public Map<String, Object> getNewValue() {
         return newValue;
     }
 
-    public void setNewValue(String newValue) {
+    public void setNewValue(Map<String, Object> newValue) {
         this.newValue = newValue;
     }
 
@@ -95,12 +105,12 @@ public class AuditLog extends AbstractAuditable<String, Long> {
         this.ip = ip;
     }
 
-    public Integer getStatusCode() {
-        return statusCode;
+    public Status getStatus() {
+        return status;
     }
 
-    public void setStatusCode(Integer statusCode) {
-        this.statusCode = statusCode;
+    public void setStatus(Status status) {
+        this.status = status;
     }
 
     public Long getDuration() {

@@ -16,7 +16,7 @@
 
 package top.leafage.auth.messages.repository;
 
-import org.springframework.data.repository.CrudRepository;
+import org.springframework.data.repository.ListCrudRepository;
 import org.springframework.stereotype.Repository;
 import top.leafage.auth.messages.domain.Message;
 
@@ -26,7 +26,7 @@ import top.leafage.auth.messages.domain.Message;
  * @author wq li
  */
 @Repository
-public interface MessageRepository extends CrudRepository<Message, Long> {
+public interface MessageRepository extends ListCrudRepository<Message, Long> {
 
     /**
      * is exists.

@@ -21,13 +21,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 import top.leafage.auth.messages.domain.dto.MessageDTO;
 import top.leafage.auth.messages.domain.vo.MessageVO;
 import top.leafage.auth.messages.service.MessageService;
-
-import java.security.Principal;
 
 /**
  * messages controller.
@@ -58,29 +55,14 @@ public class MessageController {
      * @param sortBy     The field to sort by.
      * @param descending Whether sorting should be in descending order.
      * @param filters    The filters.
-     * @param principal  The principal.
      * @return A paginated list of records, or 204 status code if an error occurs.
      */
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('messages')")
     @GetMapping
     public ResponseEntity<Page<MessageVO>> retrieve(@RequestParam int page, @RequestParam int size,
-                                                    String sortBy, boolean descending, String filters,
-                                                    Principal principal) {
-        String sender = String.format("created_by:eq:%s", principal.getName());
-        String combined = StringUtils.hasText(filters) ? filters + "," + sender : sender;
-        Page<MessageVO> voPage = messageService.retrieve(page, size, sortBy, descending, combined);
+                                                    String sortBy, boolean descending, String filters) {
+        Page<MessageVO> voPage = messageService.retrieve(page, size, sortBy, descending, filters);
         return ResponseEntity.ok(voPage);
-    }
-
-    /**
-     * fetch.
-     *
-     * @param id the pk.
-     * @return the result.
-     */
-    @GetMapping("/{id}")
-    public ResponseEntity<MessageVO> fetch(@PathVariable Long id) {
-        MessageVO vo = messageService.fetch(id);
-        return ResponseEntity.ok(vo);
     }
 
     /**
@@ -89,6 +71,7 @@ public class MessageController {
      * @param dto the request body.
      * @return the result.
      */
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('messages:create')")
     @PostMapping
     public ResponseEntity<MessageVO> create(@Valid @RequestBody MessageDTO dto) {
         MessageVO vo = messageService.create(dto);
@@ -102,7 +85,7 @@ public class MessageController {
      * @param dto the request body.
      * @return the result.
      */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_groups:modify')")
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_messages:modify')")
     @PutMapping("/{id}")
     public ResponseEntity<MessageVO> modify(@PathVariable Long id, @RequestBody MessageDTO dto) {
         MessageVO vo = messageService.modify(id, dto);
@@ -114,7 +97,7 @@ public class MessageController {
      *
      * @param id the pk.
      */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_groups:remove')")
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_messages:remove')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> remove(@PathVariable Long id) {
         messageService.remove(id);

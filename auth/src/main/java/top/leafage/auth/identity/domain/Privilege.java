@@ -43,7 +43,6 @@ public class Privilege extends AbstractAuditable<String, Long> {
     @MappedCollection(idColumn = "privilege_id")
     private Set<PrivilegeAction> actions;
 
-
     private boolean enabled = true;
 
 

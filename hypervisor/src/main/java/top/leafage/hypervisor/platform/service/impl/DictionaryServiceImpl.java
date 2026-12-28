@@ -75,11 +75,29 @@ public class DictionaryServiceImpl implements DictionaryService {
             criteria = criteria.and("superior_id").isNull();
         }
 
-        List<DictionaryVO> voList = jdbcAggregateTemplate.findAll(query(criteria).with(pageable), Dictionary.class)
-                .stream().map(entity -> {
-                    long count = dictionaryRepository.countBySuperiorId(AggregateReference.to(entity.getId()));
-                    return DictionaryVO.from(entity, count);
-                })
+        List<Dictionary> dictionaries = jdbcAggregateTemplate.findAll(
+                query(criteria).with(pageable),
+                Dictionary.class
+        );
+
+        Set<Long> ids = dictionaries.stream()
+                .map(Dictionary::getId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        Map<Long, Long> countMap = ids.isEmpty()
+                ? Map.of()
+                : dictionaryRepository.countBySuperiorIdsGrouped(ids).stream()
+                .collect(Collectors.toMap(
+                        row -> (Long) row[0],  // superiorId
+                        row -> (Long) row[1]   // count
+                ));
+
+        List<DictionaryVO> voList = dictionaries.stream()
+                .map(entity -> DictionaryVO.from(
+                        entity,
+                        countMap.getOrDefault(entity.getId(), 0L)
+                ))
                 .toList();
         return new PageImpl<>(voList, pageable, jdbcAggregateTemplate.count(query(criteria), Dictionary.class));
     }

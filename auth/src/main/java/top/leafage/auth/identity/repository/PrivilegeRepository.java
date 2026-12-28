@@ -21,8 +21,10 @@ import org.springframework.data.jdbc.repository.query.Query;
 import org.springframework.data.repository.ListCrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import top.leafage.auth.config.mapper.SuperiorCountRowMapper;
 import top.leafage.auth.identity.domain.Privilege;
 
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -50,14 +52,16 @@ public interface PrivilegeRepository extends ListCrudRepository<Privilege, Long>
     @Query("SELECT * FROM privileges WHERE superior_id = :superiorId")
     List<Privilege> findAllBySuperiorId(@Param("superiorId") Long superiorId);
 
+
     /**
      * Counts the number of records by superior ID.
      *
-     * @param superiorId The superior ID.
+     * @param superiorIds The pk of superiors.
      * @return The count of records.
      */
-    @Query("SELECT count(*) FROM privileges WHERE superior_id = :superiorId")
-    long countBySuperiorId(@Param("superiorId") Long superiorId);
+    @Query(value = "SELECT superior_id, COUNT(id) as count FROM privileges WHERE superior_id IN (:superiorIds) GROUP BY superior_id",
+            rowMapperClass = SuperiorCountRowMapper.class)
+    List<Object[]> countBySuperiorIdsGrouped(@Param("superiorIds") Collection<Long> superiorIds);
 
     /**
      * enable a record by pk.

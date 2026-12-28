@@ -24,7 +24,6 @@ import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import top.leafage.hypervisor.config.mapper.SuperiorCountRowMapper;
-import top.leafage.hypervisor.platform.domain.Dictionary;
 import top.leafage.hypervisor.regions.domain.Region;
 
 import java.util.Collection;
@@ -70,14 +69,6 @@ public interface RegionRepository extends CrudRepository<Region, Long> {
     @Query(value = "SELECT superior_id, COUNT(id) as count FROM regions WHERE superior_id IN (:superiorIds) GROUP BY superior_id",
             rowMapperClass = SuperiorCountRowMapper.class)
     List<Object[]> countBySuperiorIdsGrouped(@Param("superiorIds") Collection<Long> superiorIds);
-
-    /**
-     * Counts the number of records by superior ID.
-     *
-     * @param superiorId The superior ID.
-     * @return The count of records.
-     */
-    long countBySuperiorId(AggregateReference<Region, Long> superiorId);
 
     /**
      * enable a record by pk.

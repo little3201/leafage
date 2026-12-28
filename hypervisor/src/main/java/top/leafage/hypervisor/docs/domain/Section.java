@@ -19,9 +19,137 @@ package top.leafage.hypervisor.docs.domain;
 import org.springframework.data.relational.core.mapping.Table;
 import top.leafage.common.data.jdbc.domain.AbstractAuditable;
 
+import java.util.Map;
+
 /**
  * entity class for section.
  */
 @Table("sections")
 public class Section extends AbstractAuditable<String, Long> {
+
+    private Long superiorId;
+
+    // 归属对象主键（template, report）
+    private Long ownerId;
+
+    private OwnerType ownerType;
+
+    private String name;
+
+    private Integer sequence;
+
+    private Integer level;
+
+    private Map<String, Object> body;
+
+    private boolean enabled = true;
+
+
+    public Section() {
+    }
+
+    public Section(Long ownerId, OwnerType ownerType, Section section) {
+        this.ownerId = ownerId;
+        this.ownerType = ownerType;
+        this.superiorId = section.getSuperiorId();
+        this.name = section.getName();
+        this.sequence = section.getSequence();
+        this.level = section.getLevel();
+        this.body = section.getBody();
+    }
+
+    public Section(Long superiorId, Long ownerId, OwnerType ownerType, String name, Integer sequence, Integer level, Map<String, Object> body) {
+        this.superiorId = superiorId;
+        this.ownerId = ownerId;
+        this.ownerType = ownerType;
+        this.name = name;
+        this.sequence = sequence;
+        this.level = level;
+        this.body = body;
+    }
+
+    public Long getSuperiorId() {
+        return superiorId;
+    }
+
+    public void setSuperiorId(Long superiorId) {
+        this.superiorId = superiorId;
+    }
+
+    public Long getOwnerId() {
+        return ownerId;
+    }
+
+    public void setOwnerId(Long ownerId) {
+        this.ownerId = ownerId;
+    }
+
+    public OwnerType getOwnerType() {
+        return ownerType;
+    }
+
+    public void setOwnerType(OwnerType ownerType) {
+        this.ownerType = ownerType;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String title) {
+        this.name = title;
+    }
+
+    public Integer getSequence() {
+        return sequence;
+    }
+
+    public void setSequence(Integer sequence) {
+        this.sequence = sequence;
+    }
+
+    public Integer getLevel() {
+        return level;
+    }
+
+    public void setLevel(Integer level) {
+        this.level = level;
+    }
+
+    public Map<String, Object> getBody() {
+        return body;
+    }
+
+    public void setBody(Map<String, Object> body) {
+        this.body = body;
+    }
+
+    public boolean isEnabled() {
+        return enabled;
+    }
+
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
+    }
+
+   /* public enum Type {
+        HEADING,      // 标题
+        PARAGRAPH,    // 段落
+        TABLE,        // 表格
+        IMAGE;        // 图片
+
+        public static Type of(String value) {
+            return valueOf(value.toUpperCase());
+        }
+    }*/
+
+    public enum OwnerType {
+        ARCHIVE,
+        TEMPLATE,
+        REPORT;
+
+        public static OwnerType of(String value) {
+            return valueOf(value.toUpperCase());
+        }
+    }
 }

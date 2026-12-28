@@ -18,6 +18,8 @@ package top.leafage.hypervisor.logging.domain.vo;
 
 import top.leafage.hypervisor.logging.domain.AuditLog;
 
+import java.util.Map;
+
 /**
  * vo class for audit log.
  *
@@ -25,25 +27,25 @@ import top.leafage.hypervisor.logging.domain.AuditLog;
  */
 public record AuditLogVO(
         Long id,
-        String resource,
+        String module,
         String action,
         Long targetId,
-        String oldValue,
-        String newValue,
+        Map<String, Object> oldValue,
+        Map<String, Object> newValue,
         String ip,
-        Integer statusCode,
+        String status,
         Long duration
 ) {
     public static AuditLogVO from(AuditLog entity) {
         return new AuditLogVO(
                 entity.getId(),
-                entity.getResource(),
+                entity.getModule(),
                 entity.getAction(),
                 entity.getTargetId(),
                 entity.getOldValue(),
                 entity.getNewValue(),
                 entity.getIp() == null ? null : entity.getIp().getHostAddress(),
-                entity.getStatusCode(),
+                entity.getStatus().name(),
                 entity.getDuration()
         );
     }
