@@ -29,7 +29,6 @@ class AuthoritySyncTest {
 
     private Role role(Privilege privilege, Set<String> actions) {
         Role role = new Role("Admin", "ADMIN");
-        role.setBuiltIn(true);
         role.getRolePrivileges().add(new RolePrivilege(role, privilege, actions));
         return role;
     }
