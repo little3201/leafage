@@ -117,7 +117,7 @@ public class RegionServiceImpl implements RegionService {
         if (!regionRepository.existsById(id)) {
             throw new EntityNotFoundException("region not found: " + id);
         }
-        return regionRepository.enableById(id) > 0;
+        return regionRepository.updateEnabledById(id, Boolean.TRUE) > 0;
     }
 
     @Transactional
@@ -128,7 +128,7 @@ public class RegionServiceImpl implements RegionService {
         if (!regionRepository.existsById(id)) {
             throw new EntityNotFoundException("region not found: " + id);
         }
-        return regionRepository.disableById(id) > 0;
+        return regionRepository.updateEnabledById(id, Boolean.FALSE) > 0;
     }
 
     /**

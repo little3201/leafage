@@ -182,7 +182,7 @@ public class PrivilegeServiceImpl implements PrivilegeService {
         if (!privilegeRepository.existsById(id)) {
             throw new EntityNotFoundException("privilege not found: " + id);
         }
-        boolean updated = privilegeRepository.enableById(id) > 0;
+        boolean updated = privilegeRepository.updateEnabledById(id, Boolean.TRUE) > 0;
         authoritySyncService.syncPrivilege(privilegeRepository.findById(id).orElseThrow());
         return updated;
     }
@@ -195,7 +195,7 @@ public class PrivilegeServiceImpl implements PrivilegeService {
         if (!privilegeRepository.existsById(id)) {
             throw new EntityNotFoundException("privilege not found: " + id);
         }
-        boolean updated = privilegeRepository.disableById(id) > 0;
+        boolean updated = privilegeRepository.updateEnabledById(id, Boolean.FALSE) > 0;
         authoritySyncService.syncPrivilege(privilegeRepository.findById(id).orElseThrow());
         return updated;
     }

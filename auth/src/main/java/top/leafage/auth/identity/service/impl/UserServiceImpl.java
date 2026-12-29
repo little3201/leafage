@@ -104,7 +104,7 @@ public class UserServiceImpl implements UserService {
         if (!userRepository.existsById(id)) {
             throw new EntityNotFoundException("user not found: " + id);
         }
-        return userRepository.enableById(id) > 0;
+        return userRepository.updateEnabledById(id, Boolean.TRUE) > 0;
     }
 
     @Transactional
@@ -115,7 +115,7 @@ public class UserServiceImpl implements UserService {
         if (!userRepository.existsById(id)) {
             throw new EntityNotFoundException("user not found: " + id);
         }
-        return userRepository.disableById(id) > 0;
+        return userRepository.updateEnabledById(id, Boolean.FALSE) > 0;
     }
 
     /**

@@ -100,10 +100,10 @@ class SchedulerServiceImplTest {
     @Test
     void enable() {
         when(schedulerRepository.existsById(anyLong())).thenReturn(true);
-        when(schedulerRepository.enableById(anyLong())).thenReturn(1);
+        when(schedulerRepository.updateEnabledById(anyLong(), eq(true))).thenReturn(1);
 
         assertTrue(schedulerService.enable(1L));
-        verify(schedulerRepository).enableById(1L);
+        verify(schedulerRepository).updateEnabledById(1L, true);
     }
 
     @Test
@@ -118,10 +118,10 @@ class SchedulerServiceImplTest {
     @Test
     void disable() {
         when(schedulerRepository.existsById(anyLong())).thenReturn(true);
-        when(schedulerRepository.enableById(anyLong())).thenReturn(1);
+        when(schedulerRepository.updateEnabledById(anyLong(), eq(false))).thenReturn(1);
 
         assertTrue(schedulerService.disable(1L));
-        verify(schedulerRepository).enableById(1L);
+        verify(schedulerRepository).updateEnabledById(1L, false);
     }
 
     @Test

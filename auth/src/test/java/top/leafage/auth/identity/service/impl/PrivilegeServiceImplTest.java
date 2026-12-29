@@ -41,6 +41,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.when;
 import static org.mockito.Mockito.verify;
 
@@ -154,7 +155,7 @@ class PrivilegeServiceImplTest {
     @Test
     void enable() {
         when(privilegeRepository.existsById(anyLong())).thenReturn(true);
-        when(privilegeRepository.enableById(anyLong())).thenReturn(1);
+        when(privilegeRepository.updateEnabledById(anyLong(), eq(true))).thenReturn(1);
         when(privilegeRepository.findById(1L)).thenReturn(Optional.of(entity));
 
         boolean enabled = privilegeService.enable(1L);
@@ -176,7 +177,7 @@ class PrivilegeServiceImplTest {
     @Test
     void disable() {
         when(privilegeRepository.existsById(anyLong())).thenReturn(true);
-        when(privilegeRepository.disableById(anyLong())).thenReturn(1);
+        when(privilegeRepository.updateEnabledById(anyLong(), eq(false))).thenReturn(1);
         when(privilegeRepository.findById(1L)).thenReturn(Optional.of(entity));
 
         boolean disabled = privilegeService.disable(1L);

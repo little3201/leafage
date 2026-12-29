@@ -104,22 +104,13 @@ public interface PrivilegeRepository extends JpaRepository<Privilege, Long>, Jpa
     List<Object[]> countBySuperiorIdsGrouped(Collection<Long> superiorIds);
 
     /**
-     * enable a record by pk.
+     * Enable or disable a record by pk.
      *
-     * @param id The pk.
+     * @param id      The pk.
+     * @param enabled whether the record is enabled.
      * @return result.
      */
     @Modifying
-    @Query("UPDATE Privilege t SET t.enabled = true WHERE t.id = :id AND t.enabled = false")
-    int enableById(Long id);
-
-    /**
-     * disable a record by pk.
-     *
-     * @param id The pk.
-     * @return result.
-     */
-    @Modifying
-    @Query("UPDATE Privilege t SET t.enabled = false WHERE t.id = :id AND t.enabled = true")
-    int disableById(Long id);
+    @Query("UPDATE Privilege t SET t.enabled = :enabled WHERE t.id = :id AND t.enabled <> :enabled")
+    int updateEnabledById(Long id, boolean enabled);
 }

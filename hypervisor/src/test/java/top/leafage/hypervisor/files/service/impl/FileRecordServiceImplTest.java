@@ -41,6 +41,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.when;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -179,7 +180,7 @@ class FileRecordServiceImplTest {
     @Test
     void enable() {
         when(fileRecordRepository.existsById(anyLong())).thenReturn(true);
-        when(fileRecordRepository.enableById(anyLong())).thenReturn(1);
+        when(fileRecordRepository.updateEnabledById(anyLong(), eq(true))).thenReturn(1);
 
         boolean enabled = fileRecordService.enable(1L);
         assertTrue(enabled);
@@ -199,7 +200,7 @@ class FileRecordServiceImplTest {
     @Test
     void disable() {
         when(fileRecordRepository.existsById(anyLong())).thenReturn(true);
-        when(fileRecordRepository.disableById(anyLong())).thenReturn(1);
+        when(fileRecordRepository.updateEnabledById(anyLong(), eq(false))).thenReturn(1);
 
         boolean disabled = fileRecordService.disable(1L);
         assertTrue(disabled);

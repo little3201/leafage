@@ -95,7 +95,7 @@ public class TemplateServiceImpl implements TemplateService {
         if (!templateRepository.existsById(id)) {
             throw new EntityNotFoundException("template not found: " + id);
         }
-        return templateRepository.enableById(id) > 0;
+        return templateRepository.updateEnabledById(id, Boolean.TRUE) > 0;
     }
 
     @Transactional
@@ -106,7 +106,7 @@ public class TemplateServiceImpl implements TemplateService {
         if (!templateRepository.existsById(id)) {
             throw new EntityNotFoundException("template not found: " + id);
         }
-        return templateRepository.disableById(id) > 0;
+        return templateRepository.updateEnabledById(id, Boolean.FALSE) > 0;
     }
 
     /**

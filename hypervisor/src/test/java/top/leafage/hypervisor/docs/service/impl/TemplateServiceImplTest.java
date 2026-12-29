@@ -39,6 +39,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.when;
 import static org.mockito.Mockito.verify;
 
@@ -116,7 +117,7 @@ class TemplateServiceImplTest {
     @Test
     void enable() {
         when(templateRepository.existsById(anyLong())).thenReturn(true);
-        when(templateRepository.enableById(anyLong())).thenReturn(1);
+        when(templateRepository.updateEnabledById(anyLong(), eq(true))).thenReturn(1);
 
         assertTrue(templateService.enable(anyLong()));
     }
@@ -124,7 +125,7 @@ class TemplateServiceImplTest {
     @Test
     void disable() {
         when(templateRepository.existsById(anyLong())).thenReturn(true);
-        when(templateRepository.disableById(anyLong())).thenReturn(1);
+        when(templateRepository.updateEnabledById(anyLong(), eq(false))).thenReturn(1);
 
         assertTrue(templateService.disable(1L));
     }

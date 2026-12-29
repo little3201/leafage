@@ -109,7 +109,7 @@ public class RoleServiceImpl implements RoleService {
         if (!roleRepository.existsById(id)) {
             throw new EntityNotFoundException("role not found: " + id);
         }
-        boolean updated = roleRepository.enableById(id) > 0;
+        boolean updated = roleRepository.updateEnabledById(id, Boolean.TRUE) > 0;
         authoritySyncService.syncRole(roleRepository.findById(id).orElseThrow());
         return updated;
     }
@@ -122,7 +122,7 @@ public class RoleServiceImpl implements RoleService {
         if (!roleRepository.existsById(id)) {
             throw new EntityNotFoundException("role not found: " + id);
         }
-        boolean updated = roleRepository.disableById(id) > 0;
+        boolean updated = roleRepository.updateEnabledById(id, Boolean.FALSE) > 0;
         authoritySyncService.syncRole(roleRepository.findById(id).orElseThrow());
         return updated;
     }

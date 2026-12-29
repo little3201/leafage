@@ -16,6 +16,7 @@
 package top.leafage.auth.messages.service.impl;
 
 import jakarta.persistence.EntityNotFoundException;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -28,6 +29,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.authentication.TestingAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.util.ReflectionTestUtils;
 import top.leafage.auth.identity.domain.Group;
 import top.leafage.auth.identity.domain.Role;
@@ -91,6 +94,13 @@ class MessageServiceImplTest {
         dto.setTargets(List.of());
 
         entity = MessageDTO.toEntity(dto);
+        SecurityContextHolder.getContext()
+                .setAuthentication(new TestingAuthenticationToken("test", "password"));
+    }
+
+    @AfterEach
+    void tearDown() {
+        SecurityContextHolder.clearContext();
     }
 
     @Test

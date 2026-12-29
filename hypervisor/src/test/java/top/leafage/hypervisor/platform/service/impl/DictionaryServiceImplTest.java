@@ -39,6 +39,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.when;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -192,7 +193,7 @@ class DictionaryServiceImplTest {
     @Test
     void enable() {
         when(dictionaryRepository.existsById(anyLong())).thenReturn(true);
-        when(dictionaryRepository.enableById(anyLong())).thenReturn(1);
+        when(dictionaryRepository.updateEnabledById(anyLong(), eq(true))).thenReturn(1);
 
         boolean enabled = dictionaryService.enable(1L);
         assertTrue(enabled);
@@ -212,7 +213,7 @@ class DictionaryServiceImplTest {
     @Test
     void disable() {
         when(dictionaryRepository.existsById(anyLong())).thenReturn(true);
-        when(dictionaryRepository.disableById(anyLong())).thenReturn(1);
+        when(dictionaryRepository.updateEnabledById(anyLong(), eq(false))).thenReturn(1);
 
         boolean disabled = dictionaryService.disable(1L);
         assertTrue(disabled);

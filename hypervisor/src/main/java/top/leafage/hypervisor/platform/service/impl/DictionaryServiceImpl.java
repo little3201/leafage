@@ -118,7 +118,7 @@ public class DictionaryServiceImpl implements DictionaryService {
         if (!dictionaryRepository.existsById(id)) {
             throw new EntityNotFoundException("dictionary not found: " + id);
         }
-        return dictionaryRepository.enableById(id) > 0;
+        return dictionaryRepository.updateEnabledById(id, Boolean.TRUE) > 0;
     }
 
     @Transactional
@@ -129,7 +129,7 @@ public class DictionaryServiceImpl implements DictionaryService {
         if (!dictionaryRepository.existsById(id)) {
             throw new EntityNotFoundException("dictionary not found: " + id);
         }
-        return dictionaryRepository.disableById(id) > 0;
+        return dictionaryRepository.updateEnabledById(id, Boolean.FALSE) > 0;
     }
 
     /**

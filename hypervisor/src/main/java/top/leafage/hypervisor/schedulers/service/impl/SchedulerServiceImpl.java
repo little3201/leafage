@@ -80,7 +80,7 @@ public class SchedulerServiceImpl implements SchedulerService {
         if (!schedulerRepository.existsById(id)) {
             throw new EntityNotFoundException("scheduler not found: " + id);
         }
-        return schedulerRepository.enableById(id) > 0;
+        return schedulerRepository.updateEnabledById(id, Boolean.TRUE) > 0;
     }
 
     @Override
@@ -90,7 +90,7 @@ public class SchedulerServiceImpl implements SchedulerService {
         if (!schedulerRepository.existsById(id)) {
             throw new EntityNotFoundException("scheduler not found: " + id);
         }
-        return schedulerRepository.enableById(id) > 0;
+        return schedulerRepository.updateEnabledById(id, Boolean.FALSE) > 0;
     }
 
     @Override

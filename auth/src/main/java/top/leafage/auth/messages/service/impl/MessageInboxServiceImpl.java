@@ -29,7 +29,6 @@ import top.leafage.auth.messages.domain.MessageInbox;
 import top.leafage.auth.messages.domain.vo.MessageInboxVO;
 import top.leafage.auth.messages.repository.MessageInboxRepository;
 import top.leafage.auth.messages.service.MessageInboxService;
-import top.leafage.common.logging.annotation.OperationLog;
 
 import java.util.List;
 import java.util.Optional;
@@ -42,7 +41,6 @@ import static top.leafage.common.core.constants.GlobalConstant._MUST_NOT_BE_NULL
  *
  * @author wq li
  */
-@OperationLog("messageInbox")
 @Service
 public class MessageInboxServiceImpl implements MessageInboxService {
 
@@ -78,6 +76,19 @@ public class MessageInboxServiceImpl implements MessageInboxService {
 
         return messageInboxRepository.findAll(spec, pageable)
                 .map(MessageInboxVO::from);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Transactional(readOnly = true)
+    @Override
+    public MessageInboxVO fetch(Long id) {
+        Assert.notNull(id, ID_MUST_NOT_BE_NULL);
+
+        return messageInboxRepository.findById(id)
+                .map(MessageInboxVO::from)
+                .orElseThrow(() -> new EntityNotFoundException("message not found: " + id));
     }
 
     /**

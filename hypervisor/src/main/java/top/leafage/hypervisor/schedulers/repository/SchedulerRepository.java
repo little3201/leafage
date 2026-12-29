@@ -40,22 +40,13 @@ public interface SchedulerRepository extends JpaRepository<Scheduler, Long>, Jpa
     boolean existsByName(String name);
 
     /**
-     * enable a record by pk.
+     * Enable or disable a record by pk.
      *
-     * @param id The pk.
+     * @param id      The pk.
+     * @param enabled whether the record is enabled.
      * @return result.
      */
     @Modifying
-    @Query("UPDATE Scheduler t SET t.enabled = true WHERE t.id = :id AND t.enabled = false")
-    int enableById(Long id);
-
-    /**
-     * disable a record by pk.
-     *
-     * @param id The pk.
-     * @return result.
-     */
-    @Modifying
-    @Query("UPDATE Scheduler t SET t.enabled = false WHERE t.id = :id AND t.enabled = true")
-    int disableById(Long id);
+    @Query("UPDATE Scheduler t SET t.enabled = :enabled WHERE t.id = :id AND t.enabled <> :enabled")
+    int updateEnabledById(Long id, boolean enabled);
 }

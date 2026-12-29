@@ -202,7 +202,7 @@ public class FileRecordServiceImpl implements FileRecordService {
         if (!fileRecordRepository.existsById(id)) {
             throw new EntityNotFoundException("file not found: " + id);
         }
-        return fileRecordRepository.enableById(id) > 0;
+        return fileRecordRepository.updateEnabledById(id, Boolean.TRUE) > 0;
     }
 
     /**
@@ -216,7 +216,7 @@ public class FileRecordServiceImpl implements FileRecordService {
         if (!fileRecordRepository.existsById(id)) {
             throw new EntityNotFoundException("file not found: " + id);
         }
-        return fileRecordRepository.disableById(id) > 0;
+        return fileRecordRepository.updateEnabledById(id, Boolean.FALSE) > 0;
     }
 
     /**
