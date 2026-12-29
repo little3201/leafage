@@ -85,7 +85,7 @@ public class RegionController {
      * @param id th pk.
      * @return the result.
      */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_regions')")
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('regions')")
     @GetMapping("/subset")
     public ResponseEntity<List<RegionVO>> subset(Long id) {
         List<RegionVO> voList = regionService.subset(id);
@@ -134,7 +134,7 @@ public class RegionController {
      * @param id the pk.
      * @return the result.
      */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_regions:enable')")
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('regions:enable')")
     @PatchMapping("/{id}")
     public ResponseEntity<Boolean> enable(@PathVariable Long id) {
         boolean enabled = regionService.enable(id);
@@ -146,7 +146,7 @@ public class RegionController {
      *
      * @return the result.
      */
-    @PreAuthorize("hasAuthority('SCOPE_regions:import')")
+    @PreAuthorize("hasAuthority('regions:import')")
     @PostMapping("/import")
     public ResponseEntity<List<RegionVO>> importFromFile(MultipartFile file) throws IOException {
         List<RegionDTO> dtoList = ExcelReader.read(file.getInputStream(), RegionDTO.class);

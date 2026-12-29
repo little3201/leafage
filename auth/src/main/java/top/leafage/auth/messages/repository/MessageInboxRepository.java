@@ -70,10 +70,4 @@ public interface MessageInboxRepository extends CrudRepository<MessageInbox, Lon
     @Query("UPDATE message_inbox t SET status = 'READ', read_at = CURRENT_TIMESTAMP WHERE id in (:ids) AND status = 'UNREAD' and receiver = :#{principal?.name}")
     int updateStatusAndReadAtByIds(Collection<Long> ids);
 
-    /**
-     * Remove by th pk of message.
-     *
-     * @param messageId the pk of message.
-     */
-    void deleteByMessageId(Long messageId);
 }

@@ -54,7 +54,7 @@ public class AccessLogController {
      * @param filters    The filters.
      * @return A paginated list of records, or 204 status code if an error occurs.
      */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_accessLogs')")
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('accessLogs')")
     @GetMapping
     public ResponseEntity<Page<AccessLogVO>> retrieve(@RequestParam int page, @RequestParam int size,
                                                       String sortBy, boolean descending, String filters) {
@@ -68,7 +68,7 @@ public class AccessLogController {
      * @param id the pk.
      * @return 如果查询到数据，返回查询到的信息，否则返回204状态码
      */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_accessLogs')")
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('accessLogs')")
     @GetMapping("/{id}")
     public ResponseEntity<AccessLogVO> fetch(@PathVariable Long id) {
         AccessLogVO vo = accessLogService.fetch(id);
@@ -80,7 +80,7 @@ public class AccessLogController {
      *
      * @param id the pk.
      */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_accessLogs:remove')")
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('accessLogs:remove')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> remove(@PathVariable Long id) {
         accessLogService.remove(id);
@@ -91,7 +91,7 @@ public class AccessLogController {
      * 清空信息
      *
      */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_accessLogs:clear')")
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('accessLogs:clear')")
     @DeleteMapping
     public ResponseEntity<Void> clear() {
         accessLogService.clear();

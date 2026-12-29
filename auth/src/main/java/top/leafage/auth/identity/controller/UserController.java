@@ -88,6 +88,7 @@ public class UserController {
      *
      * @return the result.
      */
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/me")
     public ResponseEntity<UserVO> me() {
         UserVO vo = userService.fetch();

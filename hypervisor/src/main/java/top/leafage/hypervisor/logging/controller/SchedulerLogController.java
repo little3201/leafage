@@ -48,7 +48,7 @@ public class SchedulerLogController {
      * @param filters    The filters.
      * @return A paginated list of records, or 204 status code if an error occurs.
      */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_schedulerLogs')")
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('schedulerLogs')")
     @GetMapping
     public ResponseEntity<Page<SchedulerLogVO>> retrieve(@RequestParam int page, @RequestParam int size,
                                                          String sortBy, boolean descending, String filters) {
@@ -62,7 +62,7 @@ public class SchedulerLogController {
      * @param id the pk.
      * @return The record data, or 204 status code if an error occurs.
      */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_schedulerLogs')")
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('schedulerLogs')")
     @GetMapping("/{id}")
     public ResponseEntity<SchedulerLogVO> fetch(@PathVariable Long id) {
         SchedulerLogVO vo = schedulerLogService.fetch(id);
@@ -75,7 +75,7 @@ public class SchedulerLogController {
      * @param id the pk.
      * @return the result.
      */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_schedulerLogs:remove')")
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('schedulerLogs:remove')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> remove(@PathVariable Long id) {
         schedulerLogService.remove(id);
@@ -86,7 +86,7 @@ public class SchedulerLogController {
      * 清空信息
      *
      */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_operation_logs:clear')")
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('operation_logs:clear')")
     @DeleteMapping
     public ResponseEntity<Void> clear() {
         schedulerLogService.clear();

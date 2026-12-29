@@ -67,7 +67,7 @@ public class FileController {
      * @param descending 排序方向
      * @return 查询的数据集，异常时返回204状态码
      */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_files')")
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('files')")
     @GetMapping
     public ResponseEntity<Page<FileRecordVO>> retrieve(@RequestParam int page, @RequestParam int size,
                                                        String sortBy, boolean descending, String filters) {
@@ -93,7 +93,7 @@ public class FileController {
      * @param id th pk.
      * @return the result.
      */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_files')")
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('files')")
     @GetMapping("/{id}")
     public ResponseEntity<FileRecordVO> fetch(@PathVariable Long id) {
         FileRecordVO vo = fileRecordService.fetch(id);
@@ -106,7 +106,7 @@ public class FileController {
      * @param file the request body.
      * @return the result.
      */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_files:upload')")
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('files:upload')")
     @PostMapping("/upload")
     public ResponseEntity<FileRecordVO> upload(MultipartFile file, Long superiorId) {
         FileRecordVO vo = fileRecordService.upload(file, superiorId);
@@ -119,7 +119,7 @@ public class FileController {
      * @param id th pk.
      * @return the result.
      */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_files:download')")
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('files:download')")
     @GetMapping("/{id}/download")
     public ResponseEntity<Resource> download(@PathVariable Long id, HttpServletResponse response) throws IOException {
         response.setContentType(MediaType.APPLICATION_OCTET_STREAM_VALUE);
@@ -149,7 +149,7 @@ public class FileController {
      * @param id the pk.
      * @return 如果删除成功，返回200状态码，否则返回417状态码
      */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('SCOPE_files:remove')")
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('files:remove')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> remove(@PathVariable Long id) {
         fileRecordService.remove(id);

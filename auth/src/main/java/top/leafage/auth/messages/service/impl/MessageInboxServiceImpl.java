@@ -140,4 +140,6 @@ public class MessageInboxServiceImpl implements MessageInboxService {
                 .toList();
         messageInboxRepository.deleteAllById(ids);
     }
+
+
 }
