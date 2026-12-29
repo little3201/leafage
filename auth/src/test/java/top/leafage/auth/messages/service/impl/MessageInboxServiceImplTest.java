@@ -37,7 +37,6 @@ import top.leafage.auth.messages.domain.vo.MessageInboxVO;
 import top.leafage.auth.messages.repository.MessageInboxRepository;
 
 import java.util.List;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -54,13 +53,13 @@ class MessageInboxServiceImplTest {
     @InjectMocks
     private MessageInboxServiceImpl messageInboxService;
 
-    private MessageInbox inbox;
+    private MessageInbox entity;
 
     @BeforeEach
     void setUp() {
         Message message = new Message("test", "body", "notice", Message.Scope.ALL);
         ReflectionTestUtils.setField(message, "id", 1L);
-        inbox = new MessageInbox(message, "test");        ReflectionTestUtils.setField(inbox, "id", 2L);
+        entity = new MessageInbox(message, "test");        ReflectionTestUtils.setField(entity, "id", 2L);
         SecurityContextHolder.getContext()
                 .setAuthentication(new TestingAuthenticationToken("test", "password"));
     }
@@ -72,7 +71,7 @@ class MessageInboxServiceImplTest {
 
     @Test
     void retrieve() {
-        Page<MessageInbox> page = new PageImpl<>(List.of(inbox));
+        Page<MessageInbox> page = new PageImpl<>(List.of(entity));
         when(messageInboxRepository.findAll(ArgumentMatchers.<Specification<MessageInbox>>any(),
                 any(Pageable.class))).thenReturn(page);
 
@@ -108,7 +107,7 @@ class MessageInboxServiceImplTest {
 
     @Test
     void readAll() {
-        when(messageInboxRepository.findAllByStatus(MessageInbox.Status.UNREAD)).thenReturn(List.of(inbox));
+        when(messageInboxRepository.findAllByStatus(MessageInbox.Status.UNREAD)).thenReturn(List.of(entity));
         when(messageInboxRepository.updateStatusAndReadAtByIds(List.of(2L))).thenReturn(1);
 
         assertTrue(messageInboxService.readAll());
@@ -116,7 +115,7 @@ class MessageInboxServiceImplTest {
 
     @Test
     void clear() {
-        when(messageInboxRepository.findAllInbox()).thenReturn(List.of(inbox));
+        when(messageInboxRepository.findAllInbox()).thenReturn(List.of(entity));
 
         messageInboxService.clear();
         verify(messageInboxRepository).deleteAllById(List.of(2L));
