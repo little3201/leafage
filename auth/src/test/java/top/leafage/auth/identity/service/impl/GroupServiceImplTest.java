@@ -107,7 +107,7 @@ class GroupServiceImplTest {
 
         privilegeActionsDto = new PrivilegeActionsDTO();
         privilegeActionsDto.setPrivilegeId(1L);
-        privilegeActionsDto.setActions(Set.of("test"));
+        privilegeActionsDto.setActions(Set.of("view"));
     }
 
     @Test

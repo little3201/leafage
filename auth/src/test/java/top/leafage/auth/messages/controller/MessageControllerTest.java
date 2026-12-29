@@ -97,8 +97,8 @@ class MessageControllerTest {
                 .hasSize(1)
                 .element(0).satisfies(vo -> assertThat(vo.title()).isEqualTo("test"));
 
-        Mockito.verify(messageService).retrieve(ArgumentMatchers.anyInt(), ArgumentMatchers.anyInt(), ArgumentMatchers.anyString(), ArgumentMatchers.anyBoolean(),
-                ArgumentMatchers.eq("title:like:test,created_by:eq:user"));
+        Mockito.verify(messageService).retrieve(ArgumentMatchers.anyInt(), ArgumentMatchers.anyInt(), ArgumentMatchers.eq("id"), ArgumentMatchers.eq(true),
+                ArgumentMatchers.eq("title:like:test"));
     }
 
     @Test

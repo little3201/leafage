@@ -259,7 +259,7 @@ public class GroupServiceImpl implements GroupService {
             return List.of();
         }
         List<Role> roles = new ArrayList<>(roleIds.size());
-        roleRepository.findAllById(roleIds).forEach(roles::add);
+        roles.addAll(roleRepository.findAllById(roleIds));
         return roles.stream().map(RoleVO::from).toList();
     }
 
