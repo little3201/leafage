@@ -20,6 +20,7 @@ import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,17 +32,17 @@ import top.leafage.auth.messages.service.MessageInboxService;
 import top.leafage.common.logging.annotation.OperationLog;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 
 import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
+import static top.leafage.common.core.constants.GlobalConstant._MUST_NOT_BE_NULL;
 
 /**
  * message service impl.
  *
  * @author wq li
  */
-@OperationLog("messages")
+@OperationLog("messageInbox")
 @Service
 public class MessageInboxServiceImpl implements MessageInboxService {
 
@@ -63,36 +64,20 @@ public class MessageInboxServiceImpl implements MessageInboxService {
     @Override
     public Page<MessageInboxVO> retrieve(int page, int size, String sortBy, boolean descending, String filters) {
         Pageable pageable = pageable(page, size, sortBy, descending);
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        Assert.notNull(authentication, String.format(_MUST_NOT_BE_NULL, "authentication"));
 
         Specification<MessageInbox> spec = (root, _, cb) -> {
             Optional<Predicate> predicate = buildPredicate(filters, cb, root);
             Predicate basePredicate = predicate.orElse(cb.conjunction());
             // receiver
-            Predicate receiverPredicate = cb.equal(
-                    root.get("receiver"),
-                    Objects.requireNonNull(SecurityContextHolder
-                                    .getContext()
-                                    .getAuthentication())
-                            .getName()
-            );
+            Predicate receiverPredicate = cb.equal(root.get("receiver"), authentication.getName());
 
             return cb.and(basePredicate, receiverPredicate);
         };
 
         return messageInboxRepository.findAll(spec, pageable)
                 .map(MessageInboxVO::from);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public MessageInboxVO fetch(Long id) {
-        Assert.notNull(id, ID_MUST_NOT_BE_NULL);
-
-        return messageInboxRepository.findById(id)
-                .map(MessageInboxVO::from)
-                .orElseThrow(() -> new EntityNotFoundException("message not found: " + id));
     }
 
     /**

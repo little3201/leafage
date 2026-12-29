@@ -36,7 +36,7 @@ import java.util.Optional;
  *
  * @author wq li
  */
-@OperationLog("users")
+@OperationLog("patrols")
 @Service
 public class PatrolServiceImpl implements PatrolService {
 

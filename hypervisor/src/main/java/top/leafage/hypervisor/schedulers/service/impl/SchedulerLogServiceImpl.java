@@ -22,6 +22,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
+import top.leafage.common.logging.annotation.OperationLog;
 import top.leafage.hypervisor.schedulers.domain.SchedulerLog;
 import top.leafage.hypervisor.schedulers.domain.vo.SchedulerLogVO;
 import top.leafage.hypervisor.schedulers.repository.SchedulerLogRepository;
@@ -34,6 +35,7 @@ import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NU
  *
  * @author wq li
  */
+@OperationLog("schedulerLogs")
 @Service
 public class SchedulerLogServiceImpl implements SchedulerLogService {
 

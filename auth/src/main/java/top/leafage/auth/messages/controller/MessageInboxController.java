@@ -61,19 +61,6 @@ public class MessageInboxController {
     }
 
     /**
-     * Fetch.
-     *
-     * @param id The pk.
-     * @return the result.
-     */
-    @PreAuthorize("hasRole('USER')")
-    @GetMapping("/{id}")
-    public ResponseEntity<MessageInboxVO> fetch(@PathVariable Long id) {
-        MessageInboxVO vo = messageInboxService.fetch(id);
-        return ResponseEntity.ok(vo);
-    }
-
-    /**
      * Read.
      *
      * @param id The pk.

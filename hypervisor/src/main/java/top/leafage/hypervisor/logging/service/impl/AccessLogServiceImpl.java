@@ -22,6 +22,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
+import top.leafage.common.logging.annotation.OperationLog;
 import top.leafage.hypervisor.logging.domain.AccessLog;
 import top.leafage.hypervisor.logging.domain.vo.AccessLogVO;
 import top.leafage.hypervisor.logging.repository.AccessLogRepository;
@@ -34,6 +35,7 @@ import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NU
  *
  * @author wq li
  */
+@OperationLog("accessLogs")
 @Service
 public class AccessLogServiceImpl implements AccessLogService {
 

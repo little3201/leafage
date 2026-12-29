@@ -16,11 +16,14 @@
 package top.leafage.auth.messages.service.impl;
 
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.persistence.criteria.Predicate;
 import org.springframework.cglib.beans.BeanCopier;
 import org.springframework.data.domain.Example;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
@@ -44,9 +47,11 @@ import top.leafage.common.logging.annotation.OperationLog;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NULL;
+import static top.leafage.common.core.constants.GlobalConstant._MUST_NOT_BE_NULL;
 
 /**
  * message service impl.
@@ -87,9 +92,17 @@ public class MessageServiceImpl implements MessageService {
     @Override
     public Page<MessageVO> retrieve(int page, int size, String sortBy, boolean descending, String filters) {
         Pageable pageable = pageable(page, size, sortBy, descending);
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        Assert.notNull(authentication, String.format(_MUST_NOT_BE_NULL, "authentication"));
 
-        Specification<Message> spec = (root, _, cb) ->
-                buildPredicate(filters, cb, root).orElse(null);
+        Specification<Message> spec = (root, _, cb) -> {
+            Optional<Predicate> predicate = buildPredicate(filters, cb, root);
+            Predicate basePredicate = predicate.orElse(cb.conjunction());
+            // sender
+            Predicate receiverPredicate = cb.equal(root.get("sender"), authentication.getName());
+
+            return cb.and(basePredicate, receiverPredicate);
+        };
 
         Page<Message> messagePage = messageRepository.findAll(spec, pageable);
         List<MessageTarget> targets = messagePage.getContent()
