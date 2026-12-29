@@ -77,6 +77,6 @@ public interface DictionaryRepository extends CrudRepository<Dictionary, Long> {
      * @return result.
      */
     @Modifying
-    @Query("UPDATE dictionaries SET enabled = CASE WHEN enabled = true THEN false ELSE true END WHERE id = :id")
-    int updateEnabledById(Long id);
+    @Query("UPDATE dictionaries SET enabled = :enabled WHERE id = :id")
+    int updateEnabledById(Long id, boolean enabled);
 }

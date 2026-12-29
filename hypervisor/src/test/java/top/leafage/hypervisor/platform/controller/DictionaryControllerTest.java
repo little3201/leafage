@@ -209,7 +209,7 @@ class DictionaryControllerTest {
     void enable() {
         Mockito.when(dictionaryService.enable(ArgumentMatchers.anyLong())).thenReturn(true);
 
-        Assertions.assertThat(mvc.patch().uri("/dictionaries/{id}", ArgumentMatchers.anyLong()).with(csrf().asHeader()))
+        Assertions.assertThat(mvc.patch().uri("/dictionaries/{id}/enable", ArgumentMatchers.anyLong()).with(csrf().asHeader()))
                 .hasStatusOk();
     }
 

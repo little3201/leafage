@@ -70,6 +70,6 @@ public interface PrivilegeRepository extends ListCrudRepository<Privilege, Long>
      * @return result.
      */
     @Modifying
-    @Query("UPDATE privileges SET enabled = CASE WHEN enabled = true THEN false ELSE true END WHERE id = :id")
-    int updateEnabledById(Long id);
+    @Query("UPDATE privileges SET enabled = :enabled WHERE id = :id")
+    int updateEnabledById(Long id, boolean enabled);
 }

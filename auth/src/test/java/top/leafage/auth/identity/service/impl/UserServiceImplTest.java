@@ -42,6 +42,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anySet;
 import static org.mockito.BDDMockito.when;
@@ -213,7 +214,7 @@ class UserServiceImplTest {
     @Test
     void enable() {
         when(userRepository.existsById(anyLong())).thenReturn(true);
-        when(userRepository.updateEnabledById(anyLong())).thenReturn(1);
+        when(userRepository.updateEnabledById(anyLong(), anyBoolean())).thenReturn(1);
 
         boolean enabled = userService.enable(1L);
         assertTrue(enabled);

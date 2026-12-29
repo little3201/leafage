@@ -130,10 +130,23 @@ public class PrivilegeController {
      * @return 编辑后的信息，否则返回417状态码
      */
     @PreAuthorize("hasRole('ADMIN') || hasAuthority('privileges:enable')")
-    @PatchMapping("/{id}")
+    @PatchMapping("/{id}/enable")
     public ResponseEntity<Boolean> enable(@PathVariable Long id) {
         boolean enabled = privilegeService.enable(id);
         return ResponseEntity.ok(enabled);
+    }
+
+    /**
+     * disable.
+     *
+     * @param id the pk.
+     * @return the result.
+     */
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('privileges:disable')")
+    @PatchMapping("/{id}/disable")
+    public ResponseEntity<Boolean> disable(@PathVariable Long id) {
+        boolean disabled = privilegeService.disable(id);
+        return ResponseEntity.ok(disabled);
     }
 
     /**

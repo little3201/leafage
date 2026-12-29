@@ -38,6 +38,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.BDDMockito.when;
 import static org.mockito.Mockito.*;
@@ -196,7 +197,7 @@ class RegionServiceImplTest {
     @Test
     void enable() {
         when(regionRepository.existsById(anyLong())).thenReturn(true);
-        when(regionRepository.updateEnabledById(anyLong())).thenReturn(1);
+        when(regionRepository.updateEnabledById(anyLong(), anyBoolean())).thenReturn(1);
 
         boolean enabled = regionService.enable(1L);
         assertTrue(enabled);

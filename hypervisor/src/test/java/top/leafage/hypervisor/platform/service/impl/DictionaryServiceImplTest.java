@@ -39,6 +39,7 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.*;
 
@@ -195,7 +196,7 @@ class DictionaryServiceImplTest {
     @Test
     void enable() {
         when(dictionaryRepository.existsById(anyLong())).thenReturn(true);
-        when(dictionaryRepository.updateEnabledById(anyLong())).thenReturn(1);
+        when(dictionaryRepository.updateEnabledById(anyLong(), anyBoolean())).thenReturn(1);
 
         boolean enabled = dictionaryService.enable(1L);
         assertTrue(enabled);

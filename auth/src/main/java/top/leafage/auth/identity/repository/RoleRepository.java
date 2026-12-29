@@ -39,22 +39,14 @@ public interface RoleRepository extends ListCrudRepository<Role, Long> {
     boolean existsByName(String name);
 
     /**
-     * enable a record by pk.
+     * Enable or disable a record by primary key.
      *
-     * @param id the pk.
-     * @return result.
+     * @param id      the primary key.
+     * @param enabled whether the record is enabled.
+     * @return the number of affected rows.
      */
     @Modifying
-    @Query("UPDATE roles SET enabled = true WHERE id = :id")
-    int enableById(Long id);
+    @Query("UPDATE roles SET enabled = :enabled WHERE id = :id")
+    int updateEnabledById(Long id, boolean enabled);
 
-    /**
-     * disable a record by pk.
-     *
-     * @param id the pk.
-     * @return result.
-     */
-    @Modifying
-    @Query("UPDATE roles SET enabled = false WHERE id = :id")
-    int disableById(Long id);
 }

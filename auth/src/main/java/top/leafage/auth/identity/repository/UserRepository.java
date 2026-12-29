@@ -105,6 +105,6 @@ public interface UserRepository extends ListCrudRepository<User, Long>, ListQuer
      * @return result.
      */
     @Modifying
-    @Query("UPDATE users SET enabled = CASE WHEN enabled = true THEN false ELSE true END WHERE id = :id")
-    int updateEnabledById(Long id);
+    @Query("UPDATE users SET enabled = :enabled WHERE id = :id")
+    int updateEnabledById(Long id, boolean enabled);
 }

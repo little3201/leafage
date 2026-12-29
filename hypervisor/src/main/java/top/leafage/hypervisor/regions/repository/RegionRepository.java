@@ -77,6 +77,6 @@ public interface RegionRepository extends CrudRepository<Region, Long> {
      * @return result.
      */
     @Modifying
-    @Query("UPDATE regions SET enabled = CASE WHEN enabled = true THEN false ELSE true END WHERE id = :id")
-    int updateEnabledById(Long id);
+    @Query("UPDATE regions SET enabled = :enabled WHERE id = :id")
+    int updateEnabledById(Long id, boolean enabled);
 }

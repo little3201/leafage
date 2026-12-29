@@ -41,6 +41,7 @@ import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.BDDMockito.when;
 import static org.mockito.Mockito.*;
@@ -193,7 +194,7 @@ class RoleServiceImplTest {
     @Test
     void enable() {
         when(roleRepository.existsById(anyLong())).thenReturn(true);
-        when(roleRepository.enableById(anyLong())).thenReturn(1);
+        when(roleRepository.updateEnabledById(anyLong(), anyBoolean())).thenReturn(1);
 
         boolean enabled = roleService.enable(1L);
         assertTrue(enabled);
@@ -213,7 +214,7 @@ class RoleServiceImplTest {
     @Test
     void disable() {
         when(roleRepository.existsById(anyLong())).thenReturn(true);
-        when(roleRepository.disableById(anyLong())).thenReturn(1);
+        when(roleRepository.updateEnabledById(anyLong(), anyBoolean())).thenReturn(1);
 
         assertTrue(roleService.disable(1L));
     }

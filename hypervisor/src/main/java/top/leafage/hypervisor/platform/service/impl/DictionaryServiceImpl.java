@@ -121,7 +121,17 @@ public class DictionaryServiceImpl implements DictionaryService {
         if (!dictionaryRepository.existsById(id)) {
             throw new NoSuchElementException("dictionary not found: " + id);
         }
-        return dictionaryRepository.updateEnabledById(id) > 0;
+        return dictionaryRepository.updateEnabledById(id, Boolean.TRUE) > 0;
+    }
+
+    @Transactional
+    @Override
+    public boolean disable(Long id) {
+        Assert.notNull(id, ID_MUST_NOT_BE_NULL);
+        if (!dictionaryRepository.existsById(id)) {
+            throw new NoSuchElementException("dictionary not found: " + id);
+        }
+        return dictionaryRepository.updateEnabledById(id, Boolean.FALSE) > 0;
     }
 
     /**

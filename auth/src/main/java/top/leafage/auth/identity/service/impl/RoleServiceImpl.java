@@ -39,12 +39,7 @@ import top.leafage.auth.identity.repository.UserRepository;
 import top.leafage.auth.identity.service.RoleService;
 import top.leafage.common.logging.annotation.OperationLog;
 
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.NoSuchElementException;
-import java.util.Set;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -112,7 +107,7 @@ public class RoleServiceImpl implements RoleService {
         if (!roleRepository.existsById(id)) {
             throw new NoSuchElementException("role not found: " + id);
         }
-        return roleRepository.enableById(id) > 0;
+        return roleRepository.updateEnabledById(id, Boolean.TRUE) > 0;
     }
 
     @Transactional
@@ -122,7 +117,7 @@ public class RoleServiceImpl implements RoleService {
         if (!roleRepository.existsById(id)) {
             throw new NoSuchElementException("role not found: " + id);
         }
-        return roleRepository.disableById(id) > 0;
+        return roleRepository.updateEnabledById(id, Boolean.FALSE) > 0;
     }
 
     /**

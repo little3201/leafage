@@ -135,10 +135,23 @@ public class RegionController {
      * @return the result.
      */
     @PreAuthorize("hasRole('ADMIN') || hasAuthority('regions:enable')")
-    @PatchMapping("/{id}")
+    @PatchMapping("/{id}/enable")
     public ResponseEntity<Boolean> enable(@PathVariable Long id) {
         boolean enabled = regionService.enable(id);
         return ResponseEntity.ok(enabled);
+    }
+
+    /**
+     * disable.
+     *
+     * @param id the pk.
+     * @return the result.
+     */
+    @PreAuthorize("hasRole('ADMIN') || hasAuthority('regions:disable')")
+    @PatchMapping("/{id}/disable")
+    public ResponseEntity<Boolean> disable(@PathVariable Long id) {
+        boolean disabled = regionService.disable(id);
+        return ResponseEntity.ok(disabled);
     }
 
     /**

@@ -224,7 +224,17 @@ public class PrivilegeServiceImpl implements PrivilegeService {
         if (!privilegeRepository.existsById(id)) {
             throw new NoSuchElementException("privilege not found: " + id);
         }
-        return privilegeRepository.updateEnabledById(id) > 0;
+        return privilegeRepository.updateEnabledById(id, Boolean.TRUE) > 0;
+    }
+
+    @Transactional
+    @Override
+    public boolean disable(Long id) {
+        Assert.notNull(id, ID_MUST_NOT_BE_NULL);
+        if (!privilegeRepository.existsById(id)) {
+            throw new NoSuchElementException("privilege not found: " + id);
+        }
+        return privilegeRepository.updateEnabledById(id, Boolean.FALSE) > 0;
     }
 
     /**

@@ -126,7 +126,17 @@ public class UserServiceImpl implements UserService {
         if (!userRepository.existsById(id)) {
             throw new NoSuchElementException("user not found: " + id);
         }
-        return userRepository.updateEnabledById(id) > 0;
+        return userRepository.updateEnabledById(id, Boolean.TRUE) > 0;
+    }
+
+    @Transactional
+    @Override
+    public boolean disable(Long id) {
+        Assert.notNull(id, ID_MUST_NOT_BE_NULL);
+        if (!userRepository.existsById(id)) {
+            throw new NoSuchElementException("user not found: " + id);
+        }
+        return userRepository.updateEnabledById(id, Boolean.FALSE) > 0;
     }
 
     @Override

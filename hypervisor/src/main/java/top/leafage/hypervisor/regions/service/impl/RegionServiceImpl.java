@@ -122,7 +122,17 @@ public class RegionServiceImpl implements RegionService {
         if (!regionRepository.existsById(id)) {
             throw new NoSuchElementException("region not found: " + id);
         }
-        return regionRepository.updateEnabledById(id) > 0;
+        return regionRepository.updateEnabledById(id, Boolean.TRUE) > 0;
+    }
+
+    @Transactional
+    @Override
+    public boolean disable(Long id) {
+        Assert.notNull(id, ID_MUST_NOT_BE_NULL);
+        if (!regionRepository.existsById(id)) {
+            throw new NoSuchElementException("region not found: " + id);
+        }
+        return regionRepository.updateEnabledById(id, Boolean.FALSE) > 0;
     }
 
     /**
