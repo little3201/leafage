@@ -45,13 +45,15 @@ public interface RoleRepository extends ListCrudRepository<Role, Long> {
      * @return result.
      */
     @Modifying
-    @Query("UPDATE roles SET enabled = CASE WHEN enabled = true THEN false ELSE true END WHERE id = :id")
-    int updateEnabledById(Long id);
-
-    @Modifying
     @Query("UPDATE roles SET enabled = true WHERE id = :id")
     int enableById(Long id);
 
+    /**
+     * disable a record by pk.
+     *
+     * @param id the pk.
+     * @return result.
+     */
     @Modifying
     @Query("UPDATE roles SET enabled = false WHERE id = :id")
     int disableById(Long id);

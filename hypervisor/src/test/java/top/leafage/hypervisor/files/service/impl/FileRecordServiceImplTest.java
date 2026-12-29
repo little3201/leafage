@@ -19,6 +19,7 @@ package top.leafage.hypervisor.files.service.impl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -31,6 +32,8 @@ import top.leafage.hypervisor.files.domain.FileRecord;
 import top.leafage.hypervisor.files.domain.vo.FileRecordVO;
 import top.leafage.hypervisor.files.repository.FileRecordRepository;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -58,6 +61,8 @@ class FileRecordServiceImplTest {
     @InjectMocks
     private FileRecordServiceImpl fileRecordService;
 
+    @TempDir
+    private Path tempDir;
 
     private FileRecord entity;
 
@@ -105,7 +110,8 @@ class FileRecordServiceImplTest {
     }
 
     @Test
-    void upload() {
+    void upload() throws Exception {
+        ReflectionTestUtils.setField(fileRecordService, "uploadDir", tempDir.toString());
         when(fileRecordRepository.save(any(FileRecord.class))).thenReturn(entity);
 
         MockMultipartFile file = new MockMultipartFile("file", "test.txt", "text/plain", "Hello World".getBytes());
@@ -114,6 +120,10 @@ class FileRecordServiceImplTest {
         assertNotNull(vo);
         assertEquals("test", vo.name());
         verify(fileRecordRepository).save(any(FileRecord.class));
+        // uploaded file is persisted under configured dir
+        try (var stream = Files.list(tempDir)) {
+            assertEquals(1, stream.count());
+        }
     }
 
     @Test

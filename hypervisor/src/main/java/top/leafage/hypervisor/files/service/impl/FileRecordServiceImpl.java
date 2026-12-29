@@ -18,12 +18,14 @@ package top.leafage.hypervisor.files.service.impl;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jdbc.core.JdbcAggregateTemplate;
 import org.springframework.data.jdbc.core.mapping.AggregateReference;
 import org.springframework.data.relational.core.query.Criteria;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
@@ -37,6 +39,12 @@ import top.leafage.hypervisor.files.domain.vo.FileStatisticsVO;
 import top.leafage.hypervisor.files.repository.FileRecordRepository;
 import top.leafage.hypervisor.files.service.FileRecordService;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.*;
 
 import static org.springframework.data.relational.core.query.Query.query;
@@ -59,6 +67,9 @@ public class FileRecordServiceImpl implements FileRecordService {
 
     private final FileRecordRepository fileRecordRepository;
     private final JdbcAggregateTemplate jdbcAggregateTemplate;
+
+    @Value("${leafage.files.upload-dir:uploads}")
+    private String uploadDir = "uploads";
 
     public FileRecordServiceImpl(FileRecordRepository fileRecordRepository, JdbcAggregateTemplate jdbcAggregateTemplate) {
         this.fileRecordRepository = fileRecordRepository;
@@ -91,19 +102,34 @@ public class FileRecordServiceImpl implements FileRecordService {
     @Transactional
     @Override
     public FileRecordVO upload(MultipartFile file, Long superiorId) {
+        String originalFilename = StringUtils.hasText(file.getOriginalFilename())
+                ? file.getOriginalFilename() : file.getName();
         FileRecord record = new FileRecord();
-        record.setSuperiorId(AggregateReference.to(superiorId));
-        record.setName(file.getName());
-        // get extension
-        if (file.getOriginalFilename() != null) {
-            String originalFilename = file.getOriginalFilename();
+        record.setSuperiorId(superiorId == null ? null : AggregateReference.to(superiorId));
+        record.setName(originalFilename);
+        String extension = null;
+        if (originalFilename != null) {
             int lastDot = originalFilename.lastIndexOf('.');
             if (lastDot > 0) {
-                record.setExtension(originalFilename.substring(lastDot + 1));
+                extension = originalFilename.substring(lastDot + 1);
+                record.setExtension(extension);
             }
         }
-        record.setPath("");
-        record.setContentType(Objects.requireNonNull(file.getContentType()));
+
+        Path baseDir = Paths.get(uploadDir).toAbsolutePath().normalize();
+        String storedName = UUID.randomUUID() + (StringUtils.hasText(extension) ? "." + extension : "");
+        Path target = baseDir.resolve(storedName).normalize();
+        try {
+            Files.createDirectories(baseDir);
+            try (InputStream inputStream = file.getInputStream()) {
+                Files.copy(inputStream, target, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to upload file: " + originalFilename, e);
+        }
+
+        record.setPath(target.toString());
+        record.setContentType(Objects.requireNonNullElse(file.getContentType(), MediaType.APPLICATION_OCTET_STREAM_VALUE));
         record.setSize(file.getSize());
         record.setDirectory(false);
         FileRecord entity = fileRecordRepository.save(record);

@@ -89,7 +89,7 @@ public class DictionaryController {
      * @param id th pk.
      * @return the result.
      */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('dictionaries')")
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/subset")
     public ResponseEntity<List<DictionaryVO>> subset(Long id) {
         List<DictionaryVO> voList = dictionaryService.subset(id);

@@ -23,6 +23,7 @@ import org.springframework.stereotype.Repository;
 import top.leafage.hypervisor.files.domain.FileRecord;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * file repository.
@@ -39,6 +40,14 @@ public interface FileRecordRepository extends CrudRepository<FileRecord, Long> {
      * @return true-是，false-否
      */
     boolean existsByName(String name);
+
+    /**
+     * 按名称查询最新一条文件记录
+     *
+     * @param name name.
+     * @return result.
+     */
+    Optional<FileRecord> findFirstByNameOrderByIdDesc(String name);
 
     /**
      * 查询

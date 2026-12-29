@@ -27,4 +27,19 @@ import top.leafage.common.data.jdbc.JdbcCrudService;
  */
 public interface MessageService extends JdbcCrudService<MessageDTO, MessageVO> {
 
+    /**
+     * Publish.
+     *
+     * @param id the pk of the record.
+     * @return the result.
+     */
+    boolean publish(Long id);
+
+    /**
+     * Revoke.
+     *
+     * @param id the pk of the record.
+     * @return the result.
+     */
+    boolean revoke(Long id);
 }

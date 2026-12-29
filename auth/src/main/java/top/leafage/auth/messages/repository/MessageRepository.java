@@ -16,6 +16,8 @@
 
 package top.leafage.auth.messages.repository;
 
+import org.springframework.data.jdbc.repository.query.Modifying;
+import org.springframework.data.jdbc.repository.query.Query;
 import org.springframework.data.repository.ListCrudRepository;
 import org.springframework.stereotype.Repository;
 import top.leafage.auth.messages.domain.Message;
@@ -35,4 +37,26 @@ public interface MessageRepository extends ListCrudRepository<Message, Long> {
      * @return if exists return true or false.
      */
     boolean existsByTitle(String title);
+
+    /**
+     * Publish.
+     *
+     * @param id     The pk.
+     * @param status the status.
+     * @return result.
+     */
+    @Modifying
+    @Query("UPDATE messages SET status = :status, publishedAt = CURRENT_TIMESTAMP WHERE id = :id")
+    int updateStatusAndPublishedAtById(Long id, Message.Status status);
+
+    /**
+     * Revoke.
+     *
+     * @param id     The pk.
+     * @param status the status.
+     * @return result.
+     */
+    @Modifying
+    @Query("UPDATE messages SET status = :status, publishedAt = NULL WHERE id = :id")
+    int updateStatusAndPublishedAtNullById(Long id, Message.Status status);
 }

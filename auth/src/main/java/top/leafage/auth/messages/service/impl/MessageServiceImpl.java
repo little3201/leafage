@@ -16,6 +16,7 @@
 
 package top.leafage.auth.messages.service.impl;
 
+import org.springframework.data.domain.Example;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -24,6 +25,7 @@ import org.springframework.data.relational.core.query.Criteria;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
+import org.springframework.util.StringUtils;
 import top.leafage.auth.identity.domain.Group;
 import top.leafage.auth.identity.domain.Role;
 import top.leafage.auth.identity.domain.User;
@@ -31,10 +33,12 @@ import top.leafage.auth.identity.repository.GroupRepository;
 import top.leafage.auth.identity.repository.RoleRepository;
 import top.leafage.auth.identity.repository.UserRepository;
 import top.leafage.auth.messages.domain.Message;
+import top.leafage.auth.messages.domain.MessageInbox;
 import top.leafage.auth.messages.domain.MessageTarget;
 import top.leafage.auth.messages.domain.dto.MessageDTO;
 import top.leafage.auth.messages.domain.vo.MessageVO;
 import top.leafage.auth.messages.domain.vo.TargetVO;
+import top.leafage.auth.messages.repository.MessageInboxRepository;
 import top.leafage.auth.messages.repository.MessageRepository;
 import top.leafage.auth.messages.service.MessageService;
 import top.leafage.common.logging.annotation.OperationLog;
@@ -55,6 +59,7 @@ import static top.leafage.common.core.constants.GlobalConstant.ID_MUST_NOT_BE_NU
 public class MessageServiceImpl implements MessageService {
 
     private final MessageRepository messageRepository;
+    private final MessageInboxRepository messageInboxRepository;
     private final JdbcAggregateTemplate jdbcAggregateTemplate;
 
     private final UserRepository userRepository;
@@ -66,9 +71,10 @@ public class MessageServiceImpl implements MessageService {
      *
      * @param messageRepository a {@link MessageRepository} object
      */
-    public MessageServiceImpl(MessageRepository messageRepository, JdbcAggregateTemplate jdbcAggregateTemplate,
+    public MessageServiceImpl(MessageRepository messageRepository, MessageInboxRepository messageInboxRepository, JdbcAggregateTemplate jdbcAggregateTemplate,
                               UserRepository userRepository, GroupRepository groupRepository, RoleRepository roleRepository) {
         this.messageRepository = messageRepository;
+        this.messageInboxRepository = messageInboxRepository;
         this.jdbcAggregateTemplate = jdbcAggregateTemplate;
         this.userRepository = userRepository;
         this.groupRepository = groupRepository;
@@ -169,6 +175,47 @@ public class MessageServiceImpl implements MessageService {
         messageRepository.deleteById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    @Transactional
+    @Override
+    public boolean publish(Long id) {
+        Assert.notNull(id, ID_MUST_NOT_BE_NULL);
+
+        Message message = messageRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("message not found: " + id));
+        if (message.getStatus() != Message.Status.DRAFT) {
+            throw new IllegalStateException("message status is not draft, can not be published.");
+        }
+
+        int published = messageRepository.updateStatusAndPublishedAtById(id, Message.Status.PUBLISHED);
+        if (published > 0) {
+            List<User> receivers = resolveReceivers(message);
+            List<MessageInbox> inboxList = receivers.stream()
+                    .map(receiver -> new MessageInbox(message.getId(), receiver.getUsername()))
+                    .toList();
+            messageInboxRepository.saveAll(inboxList);
+        }
+
+        return published > 0;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    @Transactional
+    @Override
+    public boolean revoke(Long id) {
+        Assert.notNull(id, ID_MUST_NOT_BE_NULL);
+
+        int revoked = messageRepository.updateStatusAndPublishedAtNullById(id, Message.Status.REVOKED);
+        if (revoked > 0) {
+            messageInboxRepository.deleteByMessageId(id);
+        }
+
+        return revoked > 0;
+    }
 
     private void validateTargets(MessageDTO dto) {
         if (dto.getScope() != Message.Scope.ALL &&
@@ -243,5 +290,68 @@ public class MessageServiceImpl implements MessageService {
         return roleRepository.findAllById(ids)
                 .stream()
                 .collect(Collectors.toMap(Role::getId, Role::getName));
+    }
+
+    private List<User> resolveReceivers(Message message) {
+        return switch (message.getScope()) {
+            case ALL -> userRepository.findAll(Example.of(new User()));
+            case USER -> resolveUsers(message);
+            case GROUP -> resolveGroups(message);
+            case ROLE -> resolveRoles(message);
+        };
+    }
+
+    private List<User> resolveUsers(Message message) {
+        List<Long> ids = message.getTargets().stream()
+                .filter(target -> target.getType() == MessageTarget.TargetType.USER)
+                .map(MessageTarget::getTargetId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+
+        return userRepository.findAllById(ids);
+    }
+
+    private List<User> resolveGroups(Message message) {
+        List<Long> groupIds = message.getTargets().stream()
+                .filter(target -> target.getType() == MessageTarget.TargetType.GROUP)
+                .map(MessageTarget::getTargetId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+        if (groupIds.isEmpty()) {
+            return List.of();
+        }
+
+        List<String> usernames = groupRepository.findWithMembersByIdIn(groupIds).stream()
+                .map(Group::getMembers)
+                .filter(Objects::nonNull)
+                .flatMap(Collection::stream)
+                .map(member -> member.getUsername())
+                .filter(StringUtils::hasText)
+                .distinct()
+                .toList();
+        if (usernames.isEmpty()) {
+            return List.of();
+        }
+
+        return userRepository.findAllByUsernameIn(usernames);
+    }
+
+    private List<User> resolveRoles(Message message) {
+        List<Long> roleIds = message.getTargets().stream()
+                .filter(target -> target.getType() == MessageTarget.TargetType.ROLE)
+                .map(MessageTarget::getTargetId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+        if (roleIds.isEmpty()) {
+            return List.of();
+        }
+
+        return userRepository.findByRolesIdIn(roleIds);
     }
 }
