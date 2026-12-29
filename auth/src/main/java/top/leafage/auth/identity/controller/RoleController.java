@@ -71,19 +71,6 @@ public class RoleController {
     }
 
     /**
-     * fetch by id.
-     *
-     * @param id The pk.
-     * @return 如果查询到数据，返回查询到的信息，否则返回204状态码
-     */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('roles')")
-    @GetMapping("/{id}")
-    public ResponseEntity<RoleVO> fetch(@PathVariable Long id) {
-        RoleVO vo = roleService.fetch(id);
-        return ResponseEntity.ok(vo);
-    }
-
-    /**
      * create.
      *
      * @param dto the request body.

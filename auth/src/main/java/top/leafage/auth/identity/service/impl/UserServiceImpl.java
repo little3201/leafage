@@ -107,18 +107,6 @@ public class UserServiceImpl implements UserService {
         return new PageImpl<>(voList, pageable, jdbcAggregateTemplate.count(query(criteria), User.class));
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public UserVO fetch(Long id) {
-        Assert.notNull(id, ID_MUST_NOT_BE_NULL);
-
-        return userRepository.findById(id)
-                .map(entity -> UserVO.from(entity, rolesOf(entity), false))
-                .orElseThrow(() -> new NoSuchElementException("user not found: " + id));
-    }
-
     @Transactional
     @Override
     public boolean enable(Long id) {

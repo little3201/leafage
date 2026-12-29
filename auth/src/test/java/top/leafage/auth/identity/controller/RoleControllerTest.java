@@ -98,16 +98,6 @@ class RoleControllerTest {
     }
 
     @Test
-    void fetch() {
-        when(roleService.fetch(anyLong())).thenReturn(vo);
-
-        assertThat(mvc.get().uri("/roles/{id}", anyLong()))
-                .hasStatusOk()
-                .bodyJson().convertTo(RoleVO.class)
-                .satisfies(item -> assertThat(item.name()).isEqualTo("test"));
-    }
-
-    @Test
     void create() {
         when(roleService.create(any(RoleDTO.class))).thenReturn(vo);
 

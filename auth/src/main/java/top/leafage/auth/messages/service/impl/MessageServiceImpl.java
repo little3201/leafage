@@ -114,18 +114,6 @@ public class MessageServiceImpl implements MessageService {
     /**
      * {@inheritDoc}
      */
-    @Override
-    public MessageVO fetch(Long id) {
-        Assert.notNull(id, ID_MUST_NOT_BE_NULL);
-
-        return messageRepository.findById(id)
-                .map(MessageVO::from)
-                .orElseThrow(() -> new NoSuchElementException("message not found: " + id));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
     @Transactional
     @Override
     public MessageVO create(MessageDTO dto) {

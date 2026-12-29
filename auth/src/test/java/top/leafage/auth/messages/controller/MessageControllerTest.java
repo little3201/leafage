@@ -117,25 +117,6 @@ class MessageControllerTest {
     }
 
     @Test
-    void fetch() {
-        Mockito.when(messageService.fetch(ArgumentMatchers.anyLong())).thenReturn(vo);
-
-        Assertions.assertThat(mvc.get().uri("/messages/{id}", ArgumentMatchers.anyLong()))
-                .hasStatusOk()
-                .bodyJson()
-                .convertTo(MessageVO.class)
-                .satisfies(vo -> assertThat(vo.title()).isEqualTo("test"));
-    }
-
-    @Test
-    void fetch_error() {
-        Mockito.when(messageService.fetch(ArgumentMatchers.anyLong())).thenThrow(new RuntimeException());
-
-        Assertions.assertThat(mvc.get().uri("/messages/{id}", ArgumentMatchers.anyLong()))
-                .hasStatus5xxServerError();
-    }
-
-    @Test
     void create() {
         Mockito.when(messageService.create(ArgumentMatchers.any(MessageDTO.class))).thenReturn(vo);
 

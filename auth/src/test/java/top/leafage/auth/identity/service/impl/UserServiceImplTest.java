@@ -98,28 +98,6 @@ class UserServiceImplTest {
     }
 
     @Test
-    void fetch() {
-        when(userRepository.findById(anyLong())).thenReturn(Optional.of(entity));
-
-        UserVO vo = userService.fetch(anyLong());
-        assertNotNull(vo);
-        assertEquals("test", vo.username());
-        verify(userRepository).findById(anyLong());
-    }
-
-    @Test
-    void fetch_not_found() {
-        when(userRepository.findById(anyLong())).thenReturn(Optional.empty());
-
-        NoSuchElementException exception = assertThrows(
-                NoSuchElementException.class,
-                () -> userService.fetch(anyLong())
-        );
-        assertEquals("user not found: 0", exception.getMessage());
-        verify(userRepository).findById(anyLong());
-    }
-
-    @Test
     void create() {
         when(userRepository.existsByUsername("test")).thenReturn(false);
         when(userRepository.existsByEmail("test@example.com")).thenReturn(false);

@@ -127,28 +127,6 @@ class MessageServiceImplTest {
     }
 
     @Test
-    void fetch() {
-        Mockito.when(messageRepository.findById(ArgumentMatchers.anyLong())).thenReturn(Optional.of(entity));
-
-        MessageVO vo = messageService.fetch(ArgumentMatchers.anyLong());
-        Assertions.assertNotNull(vo);
-        assertEquals("test", vo.title());
-        Mockito.verify(messageRepository).findById(ArgumentMatchers.anyLong());
-    }
-
-    @Test
-    void fetch_not_found() {
-        Mockito.when(messageRepository.findById(ArgumentMatchers.anyLong())).thenReturn(Optional.empty());
-
-        NoSuchElementException exception = Assertions.assertThrows(
-                NoSuchElementException.class,
-                () -> messageService.fetch(ArgumentMatchers.anyLong())
-        );
-        Assertions.assertEquals("message not found: 0", exception.getMessage());
-        Mockito.verify(messageRepository).findById(ArgumentMatchers.anyLong());
-    }
-
-    @Test
     void create() {
         Mockito.when(messageRepository.existsByTitle("test")).thenReturn(false);
         Mockito.when(messageRepository.save(ArgumentMatchers.any(Message.class))).thenReturn(entity);

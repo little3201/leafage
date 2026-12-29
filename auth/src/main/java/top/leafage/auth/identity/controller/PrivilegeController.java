@@ -97,19 +97,6 @@ public class PrivilegeController {
     }
 
     /**
-     * fetch by id.
-     *
-     * @param id the pk.
-     * @return 查询到的信息，否则返回204状态码
-     */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('privileges')")
-    @GetMapping("/{id}")
-    public ResponseEntity<PrivilegeVO> fetch(@PathVariable Long id) {
-        PrivilegeVO vo = privilegeService.fetch(id);
-        return ResponseEntity.ok(vo);
-    }
-
-    /**
      * modify.
      *
      * @param id  the pk.

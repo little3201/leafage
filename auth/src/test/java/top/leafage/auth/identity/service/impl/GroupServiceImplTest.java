@@ -147,28 +147,6 @@ class GroupServiceImplTest {
     }
 
     @Test
-    void fetch() {
-        when(groupRepository.findById(anyLong())).thenReturn(Optional.of(entity));
-
-        GroupVO vo = groupService.fetch(anyLong());
-        assertNotNull(vo);
-        assertEquals("test", vo.name());
-        verify(groupRepository).findById(anyLong());
-    }
-
-    @Test
-    void fetch_not_found() {
-        when(groupRepository.findById(anyLong())).thenReturn(Optional.empty());
-
-        NoSuchElementException exception = assertThrows(
-                NoSuchElementException.class,
-                () -> groupService.fetch(anyLong())
-        );
-        assertEquals("group not found: 0", exception.getMessage());
-        verify(groupRepository).findById(anyLong());
-    }
-
-    @Test
     void create() {
         when(groupRepository.existsByName("test")).thenReturn(false);
         when(groupRepository.save(any(Group.class))).thenReturn(entity);

@@ -88,17 +88,6 @@ public class RoleServiceImpl implements RoleService {
         return new PageImpl<>(voList, pageable, jdbcAggregateTemplate.count(query(criteria), Role.class));
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public RoleVO fetch(Long id) {
-        Assert.notNull(id, ID_MUST_NOT_BE_NULL);
-
-        return roleRepository.findById(id)
-                .map(RoleVO::from)
-                .orElseThrow(() -> new NoSuchElementException("role not found: " + id));
-    }
 
     @Transactional
     @Override

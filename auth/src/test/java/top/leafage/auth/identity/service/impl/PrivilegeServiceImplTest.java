@@ -94,7 +94,6 @@ class PrivilegeServiceImplTest {
     void init() {
         dto = new PrivilegeDTO();
         dto.setName("test");
-        dto.setIcon("test");
         dto.setPath("/test");
         dto.setSuperiorId(1L);
 
@@ -113,16 +112,6 @@ class PrivilegeServiceImplTest {
         Page<PrivilegeVO> voPage = privilegeService.retrieve(0, 2, "id", true, null);
         assertEquals(1, voPage.getTotalElements());
         assertEquals(1, voPage.getContent().size());
-    }
-
-    @Test
-    void fetch() {
-        when(privilegeRepository.findById(anyLong())).thenReturn(Optional.of(entity));
-
-        PrivilegeVO vo = privilegeService.fetch(1L);
-        assertNotNull(vo);
-        assertEquals("test", vo.name());
-        verify(privilegeRepository).findById(anyLong());
     }
 
     @Test

@@ -71,19 +71,6 @@ public class UserController {
     }
 
     /**
-     * fetch by id.
-     *
-     * @param id The pk.
-     * @return the result.
-     */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('users')")
-    @GetMapping("/{id}")
-    public ResponseEntity<UserVO> fetch(@PathVariable Long id) {
-        UserVO vo = userService.fetch(id);
-        return ResponseEntity.ok(vo);
-    }
-
-    /**
      * fetch me.
      *
      * @return the result.

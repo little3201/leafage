@@ -114,25 +114,6 @@ class UserControllerTest {
     }
 
     @Test
-    void fetch() {
-        when(userService.fetch(anyLong())).thenReturn(vo);
-
-        assertThat(mvc.get().uri("/users/{id}", anyLong()))
-                .hasStatusOk()
-                .bodyJson()
-                .convertTo(UserVO.class)
-                .satisfies(vo -> assertThat(vo.username()).isEqualTo("test"));
-    }
-
-    @Test
-    void fetch_error() {
-        when(userService.fetch(anyLong())).thenThrow(new RuntimeException());
-
-        assertThat(mvc.get().uri("/users/{id}", anyLong()))
-                .hasStatus5xxServerError();
-    }
-
-    @Test
     void create() {
         when(userService.create(any(UserDTO.class))).thenReturn(vo);
 

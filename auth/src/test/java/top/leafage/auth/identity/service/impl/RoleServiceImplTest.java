@@ -100,28 +100,6 @@ class RoleServiceImplTest {
     }
 
     @Test
-    void fetch() {
-        when(roleRepository.findById(anyLong())).thenReturn(Optional.of(entity));
-
-        RoleVO vo = roleService.fetch(anyLong());
-        assertNotNull(vo);
-        assertEquals("test", vo.name());
-        verify(roleRepository).findById(anyLong());
-    }
-
-    @Test
-    void fetch_not_found() {
-        when(roleRepository.findById(anyLong())).thenReturn(Optional.empty());
-
-        NoSuchElementException exception = assertThrows(
-                NoSuchElementException.class,
-                () -> roleService.fetch(anyLong())
-        );
-        assertEquals("role not found: 0", exception.getMessage());
-        verify(roleRepository).findById(anyLong());
-    }
-
-    @Test
     void create() {
         when(roleRepository.existsByName("test")).thenReturn(false);
         when(roleRepository.save(any(Role.class))).thenReturn(entity);

@@ -78,7 +78,6 @@ class PrivilegeControllerTest {
         dto.setName("test");
         dto.setRedirect("redirect");
         dto.setPath("/test");
-        dto.setIcon("icon");
         dto.setSuperiorId(1L);
     }
 
@@ -117,25 +116,6 @@ class PrivilegeControllerTest {
                 .queryParam("descending", "true")
                 .queryParam("filters", "name:like:test")
         )
-                .hasStatus5xxServerError();
-    }
-
-    @Test
-    void fetch() {
-        when(privilegeService.fetch(anyLong())).thenReturn(vo);
-
-        assertThat(mvc.get().uri("/privileges/{id}", anyLong()))
-                .hasStatusOk()
-                .bodyJson()
-                .convertTo(PrivilegeVO.class)
-                .satisfies(vo -> assertThat(vo.name()).isEqualTo("test"));
-    }
-
-    @Test
-    void fetch_error() {
-        when(privilegeService.fetch(anyLong())).thenThrow(new RuntimeException());
-
-        assertThat(mvc.get().uri("/privileges/{id}", anyLong()))
                 .hasStatus5xxServerError();
     }
 
