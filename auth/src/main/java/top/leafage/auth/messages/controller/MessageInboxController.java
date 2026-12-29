@@ -52,7 +52,7 @@ public class MessageInboxController {
      * @param filters    The filters.
      * @return A paginated list of records, or 204 status code if an error occurs.
      */
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasRole('USER') || hasAuthority('inbox')")
     @GetMapping
     public ResponseEntity<Page<MessageInboxVO>> retrieve(@RequestParam int page, @RequestParam int size,
                                                          String sortBy, boolean descending, String filters) {
@@ -61,25 +61,12 @@ public class MessageInboxController {
     }
 
     /**
-     * Fetch.
-     *
-     * @param id The pk.
-     * @return the result.
-     */
-    @PreAuthorize("hasRole('USER')")
-    @GetMapping("/{id}")
-    public ResponseEntity<MessageInboxVO> fetch(@PathVariable Long id) {
-        MessageInboxVO vo = messageInboxService.fetch(id);
-        return ResponseEntity.ok(vo);
-    }
-
-    /**
      * Read.
      *
      * @param id The pk.
      * @return the result.
      */
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasRole('USER') || hasAuthority('inbox')")
     @PatchMapping("/{id}")
     public ResponseEntity<Boolean> read(@PathVariable Long id) {
         boolean read = messageInboxService.read(id);
@@ -91,7 +78,7 @@ public class MessageInboxController {
      *
      * @return the result.
      */
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasRole('USER') || hasAuthority('inbox')")
     @PatchMapping("/read")
     public ResponseEntity<Boolean> readAll() {
         boolean read = messageInboxService.readAll();
@@ -103,7 +90,7 @@ public class MessageInboxController {
      *
      * @param id The pk.
      */
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasRole('USER') || hasAuthority('inbox')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> remove(@PathVariable Long id) {
         messageInboxService.remove(id);
@@ -114,7 +101,7 @@ public class MessageInboxController {
      * Clear.
      *
      */
-    @PreAuthorize("hasRole('USER')")
+    @PreAuthorize("hasRole('USER') || hasAuthority('inbox')")
     @DeleteMapping("/clear")
     public ResponseEntity<Void> clear() {
         messageInboxService.clear();

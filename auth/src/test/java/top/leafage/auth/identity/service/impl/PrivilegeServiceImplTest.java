@@ -91,16 +91,6 @@ class PrivilegeServiceImplTest {
     }
 
     @Test
-    void fetch() {
-        when(privilegeRepository.findById(anyLong())).thenReturn(Optional.of(entity));
-
-        PrivilegeVO vo = privilegeService.fetch(1L);
-        assertNotNull(vo);
-        assertEquals("test", vo.name());
-        verify(privilegeRepository).findById(anyLong());
-    }
-
-    @Test
     void subset() {
         when(privilegeRepository.findAllBySuperiorId(anyLong())).thenReturn(List.of(entity));
 

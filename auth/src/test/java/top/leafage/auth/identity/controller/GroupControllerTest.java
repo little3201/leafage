@@ -136,25 +136,6 @@ class GroupControllerTest {
     }
 
     @Test
-    void fetch() {
-        when(groupService.fetch(anyLong())).thenReturn(vo);
-
-        assertThat(mvc.get().uri("/groups/{id}", anyLong()))
-                .hasStatusOk()
-                .bodyJson()
-                .convertTo(GroupVO.class)
-                .satisfies(vo -> assertThat(vo.name()).isEqualTo("test"));
-    }
-
-    @Test
-    void fetch_error() {
-        when(groupService.fetch(anyLong())).thenThrow(new RuntimeException());
-
-        assertThat(mvc.get().uri("/groups/{id}", anyLong()))
-                .hasStatus5xxServerError();
-    }
-
-    @Test
     void create() {
         when(groupService.create(any(GroupDTO.class))).thenReturn(vo);
 

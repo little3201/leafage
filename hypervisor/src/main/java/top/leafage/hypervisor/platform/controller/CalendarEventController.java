@@ -29,7 +29,7 @@ import java.util.Map;
  * @author wq li
  */
 @RestController
-@RequestMapping("calendar-events")
+@RequestMapping("/calendar-events")
 public class CalendarEventController {
 
     @GetMapping

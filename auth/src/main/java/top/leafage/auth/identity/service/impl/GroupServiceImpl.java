@@ -111,18 +111,6 @@ public class GroupServiceImpl implements GroupService {
     /**
      * {@inheritDoc}
      */
-    @Override
-    public GroupVO fetch(Long id) {
-        Assert.notNull(id, ID_MUST_NOT_BE_NULL);
-
-        return groupRepository.findById(id)
-                .map(GroupVO::from)
-                .orElseThrow(() -> new EntityNotFoundException("group not found: " + id));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
     @Transactional
     @Override
     public GroupVO create(GroupDTO dto) {

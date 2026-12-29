@@ -83,24 +83,6 @@ class MessageInboxServiceImplTest {
     }
 
     @Test
-    void fetch() {
-        when(messageInboxRepository.findById(anyLong())).thenReturn(Optional.of(inbox));
-
-        MessageInboxVO vo = messageInboxService.fetch(2L);
-        assertEquals(2L, vo.id());
-        assertEquals("test", vo.message().title());
-    }
-
-    @Test
-    void fetch_not_found() {
-        when(messageInboxRepository.findById(anyLong())).thenReturn(Optional.empty());
-
-        EntityNotFoundException exception = assertThrows(EntityNotFoundException.class,
-                () -> messageInboxService.fetch(2L));
-        assertEquals("message not found: 2", exception.getMessage());
-    }
-
-    @Test
     void remove() {
         when(messageInboxRepository.existsById(anyLong())).thenReturn(true);
 

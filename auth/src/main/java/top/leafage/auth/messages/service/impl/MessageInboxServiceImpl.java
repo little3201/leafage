@@ -81,19 +81,6 @@ public class MessageInboxServiceImpl implements MessageInboxService {
     /**
      * {@inheritDoc}
      */
-    @Transactional(readOnly = true)
-    @Override
-    public MessageInboxVO fetch(Long id) {
-        Assert.notNull(id, ID_MUST_NOT_BE_NULL);
-
-        return messageInboxRepository.findById(id)
-                .map(MessageInboxVO::from)
-                .orElseThrow(() -> new EntityNotFoundException("message not found: " + id));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
     @Transactional
     @Override
     public void remove(Long id) {

@@ -86,19 +86,6 @@ public class GroupController {
     }
 
     /**
-     * fetch by id.
-     *
-     * @param id The pk.
-     * @return 如果查询到数据，返回查询到的信息，否则返回204状态码
-     */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('groups')")
-    @GetMapping("/{id}")
-    public ResponseEntity<GroupVO> fetch(@PathVariable Long id) {
-        GroupVO vo = groupService.fetch(id);
-        return ResponseEntity.ok(vo);
-    }
-
-    /**
      * create.
      *
      * @param dto the request body.

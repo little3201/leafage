@@ -78,18 +78,6 @@ public class UserServiceImpl implements UserService {
                 .map(UserVO::from);
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public UserVO fetch(Long id) {
-        Assert.notNull(id, ID_MUST_NOT_BE_NULL);
-
-        return userRepository.findById(id)
-                .map(entity -> UserVO.from(entity, false))
-                .orElseThrow(() -> new EntityNotFoundException("user not found: " + id));
-    }
-
     @Transactional
     @Override
     public UserVO fetch() {

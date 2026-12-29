@@ -64,19 +64,6 @@ public class MessageController {
     }
 
     /**
-     * Fetch.
-     *
-     * @param id The pk.
-     * @return the result.
-     */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('messages')")
-    @GetMapping("/{id}")
-    public ResponseEntity<MessageVO> fetch(@PathVariable Long id) {
-        MessageVO vo = messageService.fetch(id);
-        return ResponseEntity.ok(vo);
-    }
-
-    /**
      * Create.
      *
      * @param dto the request body.

@@ -88,6 +88,7 @@ public class DictionaryController {
      * @param id The pk.
      * @return the result.
      */
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/subset")
     public ResponseEntity<List<DictionaryVO>> subset(Long id) {
         List<DictionaryVO> voList = dictionaryService.subset(id);

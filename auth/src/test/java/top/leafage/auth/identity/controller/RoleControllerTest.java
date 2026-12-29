@@ -121,25 +121,6 @@ class RoleControllerTest {
     }
 
     @Test
-    void fetch() {
-        when(roleService.fetch(anyLong())).thenReturn(vo);
-
-        assertThat(mvc.get().uri("/roles/{id}", anyLong()))
-                .hasStatusOk()
-                .bodyJson()
-                .convertTo(RoleVO.class)
-                .satisfies(vo -> assertThat(vo.name()).isEqualTo("test"));
-    }
-
-    @Test
-    void fetch_error() {
-        when(roleService.fetch(anyLong())).thenThrow(new RuntimeException());
-
-        assertThat(mvc.get().uri("/roles/{id}", anyLong()))
-                .hasStatus5xxServerError();
-    }
-
-    @Test
     void create() {
         when(roleService.create(any(RoleDTO.class))).thenReturn(vo);
 

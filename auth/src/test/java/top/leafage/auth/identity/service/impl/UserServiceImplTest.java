@@ -90,26 +90,6 @@ class UserServiceImplTest {
     }
 
     @Test
-    void fetch() {
-        when(userRepository.findById(anyLong())).thenReturn(Optional.of(entity));
-
-        UserVO vo = userService.fetch(anyLong());
-        assertNotNull(vo);
-        assertEquals("test", vo.username());
-        verify(userRepository).findById(anyLong());
-    }
-
-    @Test
-    void fetch_current_user() {
-        when(userRepository.findCurrentUser()).thenReturn(Optional.of(entity));
-
-        UserVO vo = userService.fetch();
-        assertNotNull(vo);
-        assertEquals("test", vo.username());
-        verify(userRepository).findCurrentUser();
-    }
-
-    @Test
     void fetch_current_user_not_found() {
         when(userRepository.findCurrentUser()).thenReturn(Optional.empty());
 

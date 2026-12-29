@@ -120,25 +120,6 @@ class PrivilegeControllerTest {
     }
 
     @Test
-    void fetch() {
-        when(privilegeService.fetch(anyLong())).thenReturn(vo);
-
-        assertThat(mvc.get().uri("/privileges/{id}", anyLong()))
-                .hasStatusOk()
-                .bodyJson()
-                .convertTo(PrivilegeVO.class)
-                .satisfies(vo -> assertThat(vo.name()).isEqualTo("test"));
-    }
-
-    @Test
-    void fetch_error() {
-        when(privilegeService.fetch(anyLong())).thenThrow(new RuntimeException());
-
-        assertThat(mvc.get().uri("/privileges/{id}", anyLong()))
-                .hasStatus5xxServerError();
-    }
-
-    @Test
     void subset() {
         when(privilegeService.subset(anyLong())).thenReturn(List.of(vo));
 

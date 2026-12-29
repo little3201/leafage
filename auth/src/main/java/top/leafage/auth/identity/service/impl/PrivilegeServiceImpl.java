@@ -162,18 +162,6 @@ public class PrivilegeServiceImpl implements PrivilegeService {
     /**
      * {@inheritDoc}
      */
-    @Override
-    public PrivilegeVO fetch(Long id) {
-        Assert.notNull(id, ID_MUST_NOT_BE_NULL);
-
-        return privilegeRepository.findById(id)
-                .map(PrivilegeVO::from)
-                .orElseThrow(() -> new EntityNotFoundException("privilege log not found: " + id));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
     @Transactional
     @Override
     public boolean enable(Long id) {

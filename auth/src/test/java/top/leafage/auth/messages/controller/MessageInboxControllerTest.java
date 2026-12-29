@@ -79,17 +79,6 @@ class MessageInboxControllerTest {
     }
 
     @Test
-    void fetch() {
-        when(messageInboxService.fetch(anyLong())).thenReturn(vo);
-
-        assertThat(mvc.get().uri("/message-inbox/{id}", 2L))
-                .hasStatusOk()
-                .bodyJson()
-                .convertTo(MessageInboxVO.class)
-                .satisfies(vo -> assertThat(vo.status()).isEqualTo(MessageInbox.Status.UNREAD));
-    }
-
-    @Test
     void read() {
         when(messageInboxService.read(anyLong())).thenReturn(true);
 

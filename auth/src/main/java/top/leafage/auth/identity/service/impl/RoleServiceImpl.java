@@ -89,18 +89,6 @@ public class RoleServiceImpl implements RoleService {
                 .map(RoleVO::from);
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public RoleVO fetch(Long id) {
-        Assert.notNull(id, ID_MUST_NOT_BE_NULL);
-
-        return roleRepository.findById(id)
-                .map(RoleVO::from)
-                .orElseThrow(() -> new EntityNotFoundException("role not found: " + id));
-    }
-
     @Transactional
     @Override
     public boolean enable(Long id) {

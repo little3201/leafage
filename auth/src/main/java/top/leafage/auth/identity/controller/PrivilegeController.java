@@ -74,6 +74,7 @@ public class PrivilegeController {
      *
      * @return the result.
      */
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/tree")
     public ResponseEntity<List<TreeNode<Long>>> tree() {
         List<TreeNode<Long>> treeNodes = privilegeService.tree();

@@ -157,28 +157,6 @@ class MessageServiceImplTest {
     }
 
     @Test
-    void fetch() {
-        when(messageRepository.findById(anyLong())).thenReturn(Optional.of(entity));
-
-        MessageVO vo = messageService.fetch(anyLong());
-        assertNotNull(vo);
-        assertEquals("test", vo.title());
-        verify(messageRepository).findById(anyLong());
-    }
-
-    @Test
-    void fetch_not_found() {
-        when(messageRepository.findById(anyLong())).thenReturn(Optional.empty());
-
-        EntityNotFoundException exception = assertThrows(
-                EntityNotFoundException.class,
-                () -> messageService.fetch(anyLong())
-        );
-        assertEquals("message not found: 0", exception.getMessage());
-        verify(messageRepository).findById(anyLong());
-    }
-
-    @Test
     void create() {
         when(messageRepository.existsByTitle("test")).thenReturn(false);
         when(messageRepository.save(any(Message.class))).thenReturn(entity);

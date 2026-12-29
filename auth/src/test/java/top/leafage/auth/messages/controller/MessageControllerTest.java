@@ -115,25 +115,6 @@ class MessageControllerTest {
     }
 
     @Test
-    void fetch() {
-        when(messageService.fetch(anyLong())).thenReturn(vo);
-
-        assertThat(mvc.get().uri("/messages/{id}", anyLong()))
-                .hasStatusOk()
-                .bodyJson()
-                .convertTo(MessageVO.class)
-                .satisfies(vo -> assertThat(vo.title()).isEqualTo("test"));
-    }
-
-    @Test
-    void fetch_error() {
-        when(messageService.fetch(anyLong())).thenThrow(new RuntimeException());
-
-        assertThat(mvc.get().uri("/messages/{id}", anyLong()))
-                .hasStatus5xxServerError();
-    }
-
-    @Test
     void create() {
         when(messageService.create(any(MessageDTO.class))).thenReturn(vo);
 

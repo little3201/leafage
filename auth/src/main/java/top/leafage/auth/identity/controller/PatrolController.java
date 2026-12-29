@@ -64,19 +64,6 @@ public class PatrolController {
     }
 
     /**
-     * fetch by id.
-     *
-     * @param id The pk.
-     * @return the result.
-     */
-    @PreAuthorize("hasRole('ADMIN') || hasAuthority('partols')")
-    @GetMapping("/{id}")
-    public ResponseEntity<UserVO> fetch(@PathVariable Long id) {
-        UserVO vo = userService.fetch(id);
-        return ResponseEntity.ok(vo);
-    }
-
-    /**
      * Enable.
      *
      * @param id The pk.
