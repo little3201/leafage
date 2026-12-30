@@ -79,15 +79,17 @@ public class RegionServiceImpl implements RegionService {
                 query(criteria).with(pageable),
                 Region.class
         );
+        long total = jdbcAggregateTemplate.count(query(criteria), Region.class);
+        if (CollectionUtils.isEmpty(regions)) {
+            return new PageImpl<>(Collections.emptyList(), pageable, total);
+        }
 
         Set<Long> ids = regions.stream()
                 .map(Region::getId)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
 
-        Map<Long, Long> countMap = ids.isEmpty()
-                ? Map.of()
-                : regionRepository.countBySuperiorIdsGrouped(ids).stream()
+        Map<Long, Long> countMap = regionRepository.countBySuperiorIdsGrouped(ids).stream()
                 .collect(Collectors.toMap(
                         row -> (Long) row[0],  // superiorId
                         row -> (Long) row[1]   // count
@@ -100,7 +102,7 @@ public class RegionServiceImpl implements RegionService {
                         countMap.getOrDefault(entity.getId(), 0L)
                 ))
                 .toList();
-        return new PageImpl<>(voList, pageable, jdbcAggregateTemplate.count(query(criteria), Region.class));
+        return new PageImpl<>(voList, pageable, total);
     }
 
     /**

@@ -26,6 +26,7 @@ import org.springframework.data.relational.core.query.Criteria;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
+import org.springframework.util.CollectionUtils;
 import top.leafage.auth.identity.domain.GroupPrivilegeAction;
 import top.leafage.auth.identity.domain.Privilege;
 import top.leafage.auth.identity.domain.PrivilegeAction;
@@ -96,6 +97,11 @@ public class PrivilegeServiceImpl implements PrivilegeService {
                 query(criteria).with(pageable),
                 Privilege.class
         );
+        // 查询总数
+        long total = jdbcAggregateTemplate.count(query(criteria), Privilege.class);
+        if (CollectionUtils.isEmpty(privileges)) {
+            return new PageImpl<>(Collections.emptyList(), pageable, total);
+        }
 
         Set<Long> ids = privileges.stream()
                 .map(Privilege::getId)
@@ -115,7 +121,7 @@ public class PrivilegeServiceImpl implements PrivilegeService {
                         countMap.getOrDefault(entity.getId(), 0L)
                 ))
                 .toList();
-        return new PageImpl<>(voList, pageable, jdbcAggregateTemplate.count(query(criteria), Privilege.class));
+        return new PageImpl<>(voList, pageable, total);
     }
 
     /**
@@ -179,8 +185,10 @@ public class PrivilegeServiceImpl implements PrivilegeService {
     public List<PrivilegeVO> subset(Long superiorId) {
         Assert.notNull(superiorId, String.format(_MUST_NOT_BE_NULL, "superiorId"));
 
-
         List<Privilege> privileges = privilegeRepository.findAllBySuperiorId(superiorId);
+        if (CollectionUtils.isEmpty(privileges)) {
+            return Collections.emptyList();
+        }
 
         Set<Long> ids = privileges.stream()
                 .map(Privilege::getId)

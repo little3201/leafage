@@ -79,15 +79,17 @@ public class DictionaryServiceImpl implements DictionaryService {
                 query(criteria).with(pageable),
                 Dictionary.class
         );
+        long total = jdbcAggregateTemplate.count(query(criteria), Dictionary.class);
+        if (CollectionUtils.isEmpty(dictionaries)) {
+            return new PageImpl<>(Collections.emptyList(), pageable, total);
+        }
 
         Set<Long> ids = dictionaries.stream()
                 .map(Dictionary::getId)
                 .filter(Objects::nonNull)
                 .collect(Collectors.toSet());
 
-        Map<Long, Long> countMap = ids.isEmpty()
-                ? Map.of()
-                : dictionaryRepository.countBySuperiorIdsGrouped(ids).stream()
+        Map<Long, Long> countMap = dictionaryRepository.countBySuperiorIdsGrouped(ids).stream()
                 .collect(Collectors.toMap(
                         row -> (Long) row[0],  // superiorId
                         row -> (Long) row[1]   // count
@@ -99,7 +101,7 @@ public class DictionaryServiceImpl implements DictionaryService {
                         countMap.getOrDefault(entity.getId(), 0L)
                 ))
                 .toList();
-        return new PageImpl<>(voList, pageable, jdbcAggregateTemplate.count(query(criteria), Dictionary.class));
+        return new PageImpl<>(voList, pageable, total);
     }
 
     /**
@@ -139,17 +141,17 @@ public class DictionaryServiceImpl implements DictionaryService {
      */
     @Override
     public List<DictionaryVO> subset(Long id) {
-        List<Dictionary> list;
+        List<Dictionary> dictionaries;
         if (id == null) {
-            list = dictionaryRepository.findAllBySuperiorIdIsNull();
+            dictionaries = dictionaryRepository.findAllBySuperiorIdIsNull();
         } else {
-            list = dictionaryRepository.findAllBySuperiorId(AggregateReference.to(id));
+            dictionaries = dictionaryRepository.findAllBySuperiorId(AggregateReference.to(id));
         }
-        if (CollectionUtils.isEmpty(list)) {
+        if (CollectionUtils.isEmpty(dictionaries)) {
             return Collections.emptyList();
         }
 
-        Set<Long> ids = list.stream()
+        Set<Long> ids = dictionaries.stream()
                 .map(Dictionary::getId)
                 .collect(Collectors.toSet());
 
@@ -160,7 +162,7 @@ public class DictionaryServiceImpl implements DictionaryService {
                         row -> (Long) row[1]   // count
                 ));
 
-        return list.stream()
+        return dictionaries.stream()
                 .map(entity -> {
                     long count = countMap.getOrDefault(entity.getId(), 0L);
                     return DictionaryVO.from(entity, count);
